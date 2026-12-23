@@ -17,7 +17,11 @@
     flex-grow: 1;
     background-color: var(--charcoal);
     color: var(--paper);
-    padding: var(--space-6);
+    padding-top: 36px;
+    padding-right: 28px;
+    padding-bottom: 28px;
+    padding-left: 28px;
+    overflow: visible;
 }
 
 .safe-area {
@@ -29,7 +33,9 @@
     font-size: 16px;
     letter-spacing: 3px;
     -unity-font-style: bold;
+    margin-top: 4px;
     margin-bottom: var(--space-2);
+    overflow: visible;
 }
 
 .title {
@@ -123,6 +129,94 @@
     width: 180px;
     color: var(--paper);
     font-size: 18px;
+}
+
+.unity-base-field__label,
+.unity-base-popup-field__text,
+.unity-toggle__label,
+.unity-base-slider {
+    color: var(--paper);
+    font-size: 18px;
+}
+
+.unity-base-popup-field__input,
+.unity-base-text-field__input,
+.unity-toggle__checkmark {
+    background-color: var(--navy);
+    color: var(--paper);
+    border-color: #3E5166;
+    min-height: 48px;
+}
+
+.unity-base-slider__tracker {
+    background-color: #3E5166;
+    height: 8px;
+}
+
+.unity-base-slider__dragger {
+    background-color: var(--brass);
+    border-color: var(--brass);
+    width: 28px;
+    height: 28px;
+}
+
+.scene-stage {
+    flex-grow: 1;
+    min-height: 420px;
+    background-color: #10151C;
+    border-width: 1px;
+    border-color: #3E5166;
+    overflow: hidden;
+    margin-bottom: var(--space-3);
+}
+
+.scene-canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1400px;
+    height: 780px;
+}
+
+.hotspot {
+    position: absolute;
+    background-color: rgba(196, 165, 116, 0.18);
+    border-width: 2px;
+    border-color: var(--brass);
+    color: var(--paper);
+    font-size: 16px;
+    -unity-text-align: middle-center;
+}
+
+.hotspot-hidden {
+    background-color: rgba(163, 84, 76, 0.16);
+    border-color: var(--contradiction);
+}
+
+.inspect-object {
+    width: 280px;
+    height: 180px;
+    background-color: var(--navy);
+    border-width: 2px;
+    border-color: var(--brass);
+    align-self: center;
+    margin-top: var(--space-4);
+    margin-bottom: var(--space-4);
+    color: var(--paper);
+    -unity-text-align: middle-center;
+    font-size: 22px;
+}
+
+.record-button {
+    min-height: 52px;
+    margin-bottom: 8px;
+    background-color: var(--navy);
+    color: var(--paper);
+    border-width: 1px;
+    border-color: #3E5166;
+    -unity-text-align: middle-left;
+    padding-left: 16px;
+    white-space: normal;
 }
 
 .fade {

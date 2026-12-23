@@ -10,7 +10,12 @@ namespace DetectiveFiles.Save
         CaseFiles = 2,
         Briefing = 3,
         InvestigationHub = 4,
-        Settings = 5
+        Settings = 5,
+        Location = 6,
+        Inspect = 7,
+        Inventory = 8,
+        Device = 9,
+        Forensic = 10
     }
 
     [Serializable]
@@ -20,7 +25,11 @@ namespace DetectiveFiles.Save
         public string caseId;
         public AppScreen screen = AppScreen.MainMenu;
         public DifficultyLevel difficulty = DifficultyLevel.Detective;
+        public string currentSceneId;
+        public string currentHotspotId;
+        public string currentDeviceId;
         public string[] collectedEvidenceIds = Array.Empty<string>();
+        public string[] examinedHotspotIds = Array.Empty<string>();
         public string[] discoveredContradictionIds = Array.Empty<string>();
         public string[] unlockedDialogueIds = Array.Empty<string>();
         public string updatedUtc;

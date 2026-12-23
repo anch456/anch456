@@ -55,6 +55,9 @@ namespace DetectiveFiles.Data
         public CaseMode mode;
         public DifficultyLevel recommendedDifficulty;
         public SceneData[] scenes = Array.Empty<SceneData>();
+        public HotspotData[] hotspots = Array.Empty<HotspotData>();
+        public DeviceData[] devices = Array.Empty<DeviceData>();
+        public DeviceRecord[] records = Array.Empty<DeviceRecord>();
         public EvidenceData[] evidence = Array.Empty<EvidenceData>();
         public SuspectData[] suspects = Array.Empty<SuspectData>();
         public DialogueNode[] dialogue = Array.Empty<DialogueNode>();
@@ -72,6 +75,46 @@ namespace DetectiveFiles.Data
         public string summary;
         public string[] hotspotEvidenceIds = Array.Empty<string>();
         public string[] hiddenEvidenceIds = Array.Empty<string>();
+    }
+
+    [Serializable]
+    public class HotspotData
+    {
+        public string id;
+        public string sceneId;
+        public string evidenceId;
+        public string label;
+        public float x;
+        public float y;
+        public float width;
+        public float height;
+        public bool hidden;
+        public float revealZoom = 1.45f;
+        public string requiredEvidenceId;
+        public bool inspectable = true;
+        public bool forensic;
+    }
+
+    [Serializable]
+    public class DeviceData
+    {
+        public string id;
+        public string displayName;
+        public string kind;
+    }
+
+    [Serializable]
+    public class DeviceRecord
+    {
+        public string id;
+        public string deviceId;
+        public string app;
+        public string title;
+        public string body;
+        public string timestamp;
+        public string evidenceId;
+        public bool locked;
+        public string unlockEvidenceId;
     }
 
     [Serializable]

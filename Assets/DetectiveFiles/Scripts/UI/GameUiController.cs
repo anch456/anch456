@@ -13,6 +13,8 @@ namespace DetectiveFiles.UI
         readonly AppNavigator _navigator;
         readonly SaveService _save;
         readonly CaseCatalog _catalog;
+        readonly CaseLibrary _library;
+        InvestigationUi _investigation;
         readonly IMonetizationGateway _monetization;
         readonly VisualElement _root;
         readonly Label _status;
@@ -26,6 +28,7 @@ namespace DetectiveFiles.UI
             AppNavigator navigator,
             SaveService save,
             CaseCatalog catalog,
+            CaseLibrary library,
             IMonetizationGateway monetization,
             GameSettings settings)
         {
@@ -33,6 +36,7 @@ namespace DetectiveFiles.UI
             _navigator = navigator;
             _save = save;
             _catalog = catalog;
+            _library = library;
             _monetization = monetization;
             _settings = settings;
             _reducedMotion = settings.reducedMotion;
@@ -57,10 +61,15 @@ namespace DetectiveFiles.UI
             var safe = Screen.safeArea;
             var width = Mathf.Max(1f, Screen.width);
             var height = Mathf.Max(1f, Screen.height);
-            _root.style.paddingLeft = safe.xMin / width * 100f;
-            _root.style.paddingRight = (width - safe.xMax) / width * 100f;
-            _root.style.paddingTop = (height - safe.yMax) / height * 100f;
-            _root.style.paddingBottom = safe.yMin / height * 100f;
+            var panelWidth = _root.resolvedStyle.width > 1f ? _root.resolvedStyle.width : 1920f;
+            var panelHeight = _root.resolvedStyle.height > 1f ? _root.resolvedStyle.height : 1080f;
+            var scaleX = panelWidth / width;
+            var scaleY = panelHeight / height;
+            _root.style.paddingLeft = Mathf.Max(28f, safe.xMin * scaleX + 16f);
+            _root.style.paddingRight = Mathf.Max(28f, (width - safe.xMax) * scaleX + 16f);
+            _root.style.paddingTop = Mathf.Max(40f, (height - safe.yMax) * scaleY + 20f);
+            _root.style.paddingBottom = Mathf.Max(24f, safe.yMin * scaleY + 12f);
+            _root.style.overflow = Overflow.Visible;
         }
 
         public void ShowStatus(string message, bool warning = false)
@@ -91,6 +100,13 @@ namespace DetectiveFiles.UI
                 case AppScreen.InvestigationHub:
                     BuildHub();
                     break;
+                case AppScreen.Location:
+                case AppScreen.Inspect:
+                case AppScreen.Inventory:
+                case AppScreen.Device:
+                case AppScreen.Forensic:
+                    BuildInvestigation();
+                    break;
                 case AppScreen.Settings:
                     BuildSettings();
                     break;
@@ -107,7 +123,7 @@ namespace DetectiveFiles.UI
             _root.Add(Kicker("CASE ARCHIVE"));
             _root.Add(Title("Detective Files"));
             _root.Add(Subtitle("Hidden Truth"));
-            _root.Add(Subtitle("A sealed investigation desk. The first case file is still being prepared."));
+            _root.Add(Subtitle("A sealed investigation desk. Open a case, search the rooms, and check the devices."));
             _root.Add(Button("Open the desk", () => Go(AppScreen.MainMenu), true));
         }
 
@@ -137,7 +153,7 @@ namespace DetectiveFiles.UI
             _root.Add(Kicker("CASE FILES"));
             _root.Add(Title("Available investigations"));
             _root.Add(Subtitle(_catalog.LoadMessage));
-            _root.Add(Subtitle("The Missing Blue Diamond is planned as the first full case. It is not installed in this build."));
+            _root.Add(Subtitle("Search the locations and devices. Interviews and the final accusation are not in this build."));
 
             if (_catalog.Cases != null)
             {
@@ -158,8 +174,8 @@ namespace DetectiveFiles.UI
         void BuildBriefing()
         {
             _root.Add(Kicker("BRIEFING"));
-            _root.Add(Title(string.IsNullOrWhiteSpace(_progress?.caseId) ? "No case selected" : _progress.caseId));
-            _root.Add(Subtitle("The briefing shell is ready. Case text will load from the case file when that investigation is installed."));
+            _root.Add(Title(_library.ActiveCase?.title ?? "No case selected"));
+            _root.Add(Subtitle(_library.ActiveCase?.briefing ?? "The case file could not be loaded."));
             var row = Row();
             row.Add(Button("Open investigation desk", () => Go(AppScreen.InvestigationHub), true));
             row.Add(Button("Back", () => _navigator.Back()));
@@ -169,28 +185,57 @@ namespace DetectiveFiles.UI
 
         void BuildHub()
         {
-            _root.Add(Kicker("INVESTIGATION"));
-            _root.Add(Title("Desk overview"));
-            _root.Add(Subtitle("Later phases unlock locations, devices, interrogations, the evidence board, and the timeline."));
-            foreach (var label in new[]
-                     {
-                         "Locations — locked until crime-scene investigation is installed",
-                         "Devices — locked until digital investigation is installed",
-                         "Suspects — locked until interrogation is installed",
-                         "Evidence board — locked until board review is installed",
-                         "Timeline — locked until reconstruction is installed"
-                     })
+            EnsureInvestigation();
+            if (_library.ActiveCase == null)
             {
-                var locked = new Label(label);
-                locked.AddToClassList("locked");
-                _root.Add(locked);
+                _root.Add(Kicker("INVESTIGATION"));
+                _root.Add(Title("Desk overview"));
+                _root.Add(Subtitle(_library.LoadError ?? "Open a case file before investigating."));
+            }
+            else
+            {
+                _investigation.BuildHub(_root, screen => Go(screen));
             }
 
             var row = Row();
             row.Add(Button("Save and return to menu", ReturnToMenu, true));
             row.Add(Button("Back", () => _navigator.Back()));
             _root.Add(row);
-            ShowStatus("Investigation tools are not part of this phase.");
+        }
+
+        void BuildInvestigation()
+        {
+            EnsureInvestigation();
+            if (_library.ActiveCase == null || _progress == null)
+            {
+                _root.Add(Subtitle("No active investigation."));
+                return;
+            }
+
+            switch (_navigator.Current)
+            {
+                case AppScreen.Location:
+                    _investigation.BuildLocation(_root, screen => Go(screen));
+                    break;
+                case AppScreen.Inspect:
+                    _investigation.BuildInspect(_root, screen => Go(screen));
+                    break;
+                case AppScreen.Forensic:
+                    _investigation.BuildForensic(_root, screen => Go(screen));
+                    break;
+                case AppScreen.Inventory:
+                    _investigation.BuildInventory(_root, screen => Go(screen));
+                    break;
+                case AppScreen.Device:
+                    _investigation.BuildDevice(_root, screen => Go(screen));
+                    break;
+            }
+        }
+
+        void EnsureInvestigation()
+        {
+            if (_progress == null) return;
+            _investigation = new InvestigationUi(_library, _progress, message => ShowStatus(message), Render, Persist);
         }
 
         void BuildSettings()
@@ -210,6 +255,10 @@ namespace DetectiveFiles.UI
             _root.Add(motion);
 
             var difficulty = new DropdownField("Difficulty", new System.Collections.Generic.List<string> { "Story", "Detective", "Inspector" }, (int)_settings.difficulty);
+            difficulty.style.minHeight = 52;
+            difficulty.style.marginBottom = 12;
+            difficulty.style.color = new Color(0.90f, 0.88f, 0.84f);
+            difficulty.style.backgroundColor = new Color(0.11f, 0.16f, 0.22f);
             difficulty.RegisterValueChangedCallback(evt =>
             {
                 _settings.difficulty = (DetectiveFiles.Data.DifficultyLevel)difficulty.index;
@@ -233,6 +282,7 @@ namespace DetectiveFiles.UI
             }
 
             _progress = load.progress;
+            _library.Activate(_progress.caseId);
             _settings.difficulty = load.progress.difficulty;
             var screen = load.progress.screen;
             if (screen == AppScreen.Title || screen == AppScreen.MainMenu || screen == AppScreen.Settings)
@@ -244,11 +294,18 @@ namespace DetectiveFiles.UI
 
         void StartCase(string caseId)
         {
+            if (!_library.Activate(caseId))
+            {
+                ShowStatus(_library.LoadError, true);
+                return;
+            }
+
             _progress = new PlayerProgress
             {
                 caseId = caseId,
                 screen = AppScreen.Briefing,
-                difficulty = _settings.difficulty
+                difficulty = _settings.difficulty,
+                currentSceneId = "study"
             };
             _navigator.Push(AppScreen.Briefing);
             Persist();

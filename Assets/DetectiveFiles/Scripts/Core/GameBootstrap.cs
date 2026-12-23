@@ -5,6 +5,7 @@ using DetectiveFiles.Navigation;
 using DetectiveFiles.Save;
 using DetectiveFiles.UI;
 using UnityEngine;
+using UnityEngine.InputSystem.EnhancedTouch;
 using UnityEngine.UIElements;
 
 namespace DetectiveFiles.Core
@@ -25,13 +26,17 @@ namespace DetectiveFiles.Core
 
         AppNavigator _navigator;
         SaveService _save;
+        CaseCatalog _catalog;
+        CaseLibrary _library;
         GameUiController _ui;
         PanelRenderer _panelRenderer;
         int _uiVersion = -1;
+        bool _casesReady;
 
         void Awake()
         {
             Application.targetFrameRate = 60;
+            EnhancedTouchSupport.Enable();
             Screen.orientation = ScreenOrientation.LandscapeLeft;
             Screen.autorotateToLandscapeLeft = true;
             Screen.autorotateToLandscapeRight = true;
@@ -42,8 +47,9 @@ namespace DetectiveFiles.Core
             _save = new SaveService(new FileSaveStore(saveRoot));
             _navigator = new AppNavigator(AppScreen.Title);
 
-            var catalog = new CaseCatalog();
-            catalog.LoadFromDirectory(Path.Combine(Application.streamingAssetsPath, "Cases"));
+            _catalog = new CaseCatalog();
+            _library = new CaseLibrary();
+            StartCoroutine(LoadCases());
 
             EnsurePanel();
             _panelRenderer = gameObject.GetComponent<PanelRenderer>();
@@ -57,9 +63,31 @@ namespace DetectiveFiles.Core
                 new VisualElement(),
                 _navigator,
                 _save,
-                catalog,
+                _catalog,
+                _library,
                 new OfflineMonetizationGateway(),
                 settings);
+        }
+
+        System.Collections.IEnumerator LoadCases()
+        {
+            string catalogJson = null;
+            yield return StreamingAssetsText.Read("Cases/catalog.json", text => catalogJson = text);
+            _catalog.LoadFromJson(catalogJson);
+            if (_catalog.Cases != null)
+            {
+                foreach (var summary in _catalog.Cases)
+                {
+                    if (summary == null || string.IsNullOrWhiteSpace(summary.folder)) continue;
+                    string caseJson = null;
+                    yield return StreamingAssetsText.Read("Cases/" + summary.folder + "/case.json", text => caseJson = text);
+                    _library.Store(summary.id, caseJson);
+                }
+            }
+
+            _casesReady = true;
+            if (_ui != null && _panelRenderer != null)
+                _ui.ShowStatus(_catalog.LoadMessage);
         }
 
         void OnDestroy()
@@ -104,15 +132,16 @@ namespace DetectiveFiles.Core
             host.style.flexGrow = 1;
             root.Add(host);
 
-            var catalog = new CaseCatalog();
-            catalog.LoadFromDirectory(Path.Combine(Application.streamingAssetsPath, "Cases"));
             _ui = new GameUiController(
                 host,
                 _navigator,
                 _save,
-                catalog,
+                _catalog,
+                _library,
                 new OfflineMonetizationGateway(),
                 _save.LoadSettings());
+            if (!_casesReady)
+                _ui.ShowStatus("Loading case files.");
             _ui.Attach();
             IsInterfaceReady = true;
             CurrentHeading = _ui.CurrentHeading;

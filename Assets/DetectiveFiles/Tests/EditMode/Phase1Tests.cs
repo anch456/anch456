@@ -110,6 +110,35 @@ namespace DetectiveFiles.Tests
         }
 
         [Test]
+        public void HiddenHotspot_StaysHiddenUntilTheViewIsClose()
+        {
+            var hotspot = new HotspotData { hidden = true, revealZoom = 1.5f };
+            Assert.IsFalse(DetectiveFiles.Investigation.InvestigationRules.IsHotspotVisible(hotspot, new string[0], 1f));
+            Assert.IsTrue(DetectiveFiles.Investigation.InvestigationRules.IsHotspotVisible(hotspot, new string[0], 1.6f));
+        }
+
+        [Test]
+        public void LockedRecord_OpensOnlyAfterRequiredEvidence()
+        {
+            var record = new DeviceRecord { locked = true, unlockEvidenceId = "ev_pay" };
+            Assert.IsFalse(DetectiveFiles.Investigation.InvestigationRules.IsRecordUnlocked(record, new string[0]));
+            Assert.IsTrue(DetectiveFiles.Investigation.InvestigationRules.IsRecordUnlocked(record, new[] { "ev_pay" }));
+        }
+
+        [Test]
+        public void BlueDiamondCaseFile_PassesValidation()
+        {
+            var path = System.IO.Path.Combine(UnityEngine.Application.dataPath, "StreamingAssets", "Cases", "blue_diamond", "case.json");
+            var json = System.IO.File.ReadAllText(path);
+            var data = UnityEngine.JsonUtility.FromJson<CaseData>(json);
+            var result = CaseValidator.Validate(data);
+            Assert.IsTrue(result.IsValid, string.Join(" | ", result.Errors));
+            Assert.GreaterOrEqual(data.evidence.Length, 15);
+            Assert.AreEqual(3, data.scenes.Length);
+            Assert.Greater(data.records.Length, 5);
+        }
+
+        [Test]
         public void Validator_AcceptsAConsistentFixture()
         {
             var result = CaseValidator.Validate(ValidFixture());
