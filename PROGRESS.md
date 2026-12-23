@@ -1,10 +1,10 @@
 # Progress
 
-Last updated: 23 Dec 2026, 09:05 IST
+Last updated: 23 Dec 2026, 09:11 IST
 
 ## Current status
 
-Phase 1 is planned and **not implemented**. The Unity project has not been created.
+Phase 1 is planned and **not implemented**. Unity 6000.7.1f1 is installed and the Editor terms are accepted. The Unity project has not been created, because the Editor exits with a licensing failure until a Personal license is active.
 
 The repository contained only `README.md`. There is no existing game functionality to preserve.
 
@@ -12,10 +12,11 @@ The repository contained only `README.md`. There is no existing game functionali
 
 | Check | Result |
 |---|---|
-| Unity Editor installed | No |
-| Unity CLI | 1.4.0 installed during inspection |
-| Signed in to Unity | No |
+| Unity Editor installed | Yes, 6000.7.1f1 |
+| Unity CLI | 1.4.0 |
+| Signed in to Unity | No. The CLI login is still waiting for confirmation. |
 | Active license | None |
+| Editor terms | Accepted for 6000.7.1f1 |
 | Unity MCP | Not configured |
 | Android SDK | Not installed |
 | Display available | Yes, for a later Editor session |
@@ -24,7 +25,7 @@ The repository contained only `README.md`. There is no existing game functionali
 
 | Phase | Status | Verified |
 |---|---|---|
-| 1. Architecture, navigation, mobile UI, save | Blocked on Editor install and license | No |
+| 1. Architecture, navigation, mobile UI, save | Blocked on Unity sign-in and Personal license | No |
 | 2. Crime scene and evidence | Not started | No |
 | 3. Digital investigation | Not started | No |
 | 4. Interrogation | Not started | No |
@@ -49,7 +50,7 @@ There is nothing to open in Unity yet. After Phase 1 is implemented and compiled
 
 ## Blockers
 
-Creating the project, compiling, and running tests requires installing Unity 6000.7.1f1 and activating a license. That step is waiting on approval, because it installs the Editor and accepts the Unity Editor terms.
+Project creation failed with Editor exit 198: no valid Unity license. `unity auth status` still reports signed out, and the waiting `unity auth login` session has not received confirmation. Personal license activation cannot run until that sign-in completes.
 
 ## Not done
 
