@@ -1,0 +1,11 @@
+{
+  "cases": [
+    {
+      "id": "blue_diamond",
+      "title": "The Missing Blue Diamond",
+      "folder": "blue_diamond",
+      "mode": 4,
+      "unlockedByDefault": true
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "id": "blue_diamond",
+  "title": "The Missing Blue Diamond",
+  "briefing": "The Hartwell Foundation kept the Blue Diamond in the study safe before a charity viewing. Overnight the stone disappeared. Search the study, the service corridor, and the terrace, then check the phones and the security computer. Interrogation and the final accusation come later.",
+  "mode": 4,
+  "recommendedDifficulty": 1,
+  "scenes": [
+    { "id": "study", "displayName": "Hartwell study", "summary": "Lamp light, a closed safe, and rain on the window.", "hotspotEvidenceIds": [], "hiddenEvidenceIds": [] },
+    { "id": "corridor", "displayName": "Service corridor", "summary": "Staff office, key cabinet, and a damp delivery bench.", "hotspotEvidenceIds": [], "hiddenEvidenceIds": [] },
+    { "id": "terrace", "displayName": "Conservatory terrace", "summary": "Wet stone, a camera blind spot, and the garden path.", "hotspotEvidenceIds": [], "hiddenEvidenceIds": [] }
+  ],
+  "hotspots": [
+    { "id": "hs_safe", "sceneId": "study", "evidenceId": "ev_safe", "label": "Safe", "x": 0.08, "y": 0.42, "width": 0.16, "height": 0.22, "hidden": false, "revealZoom": 1.0, "requiredEvidenceId": "", "inspectable": true, "forensic": false },
+    { "id": "hs_latch", "sceneId": "study", "evidenceId": "ev_latch", "label": "Window latch", "x": 0.72, "y": 0.18, "width": 0.16, "height": 0.16, "hidden": false, "revealZoom": 1.0, "requiredEvidenceId": "", "inspectable": true, "forensic": true },
+    { "id": "hs_ash", "sceneId": "study", "evidenceId": "ev_ash", "label": "Fireplace ash", "x": 0.38, "y": 0.48, "width": 0.14, "height": 0.16, "hidden": false, "revealZoom": 1.0, "requiredEvidenceId": "", "inspectable": true, "forensic": false },
+    { "id": "hs_carpet", "sceneId": "study", "evidenceId": "ev_carpet", "label": "Carpet mark", "x": 0.46, "y": 0.72, "width": 0.12, "height": 0.12, "hidden": true, "revealZoom": 1.55, "requiredEvidenceId": "", "inspectable": true, "forensic": false },
+    { "id": "hs_keys", "sceneId": "corridor", "evidenceId": "ev_keys", "label": "Key cabinet", "x": 0.12, "y": 0.28, "width": 0.16, "height": 0.24, "hidden": false, "revealZoom": 1.0, "requiredEvidenceId": "", "inspectable": true, "forensic": false },
+    { "id": "hs_log", "sceneId": "corridor", "evidenceId": "ev_log", "label": "Delivery log", "x": 0.42, "y": 0.36, "width": 0.16, "height": 0.14, "hidden": false, "revealZoom": 1.0, "requiredEvidenceId": "", "inspectable": true, "forensic": false },
+    { "id": "hs_umbrella", "sceneId": "corridor", "evidenceId": "ev_umbrella", "label": "Wet umbrella", "x": 0.68, "y": 0.52, "width": 0.14, "height": 0.2, "hidden": false, "revealZoom": 1.0, "requiredEvidenceId": "", "inspectable": true, "forensic": false },
+    { "id": "hs_glove", "sceneId": "corridor", "evidenceId": "ev_glove", "label": "Torn glove", "x": 0.78, "y": 0.7, "width": 0.12, "height": 0.12, "hidden": true, "revealZoom": 1.4, "requiredEvidenceId": "", "inspectable": true, "forensic": false },
+    { "id": "hs_print", "sceneId": "terrace", "evidenceId": "ev_footprint", "label": "Wet footprint", "x": 0.22, "y": 0.62, "width": 0.14, "height": 0.14, "hidden": false, "revealZoom": 1.0, "requiredEvidenceId": "", "inspectable": true, "forensic": false },
+    { "id": "hs_case", "sceneId": "terrace", "evidenceId": "ev_cigarette", "label": "Cigarette case", "x": 0.58, "y": 0.48, "width": 0.12, "height": 0.12, "hidden": false, "revealZoom": 1.0, "requiredEvidenceId": "", "inspectable": true, "forensic": false },
+    { "id": "hs_earring", "sceneId": "terrace", "evidenceId": "ev_earring", "label": "Fallen earring", "x": 0.74, "y": 0.66, "width": 0.1, "height": 0.1, "hidden": true, "revealZoom": 1.5, "requiredEvidenceId": "", "inspectable": true, "forensic": false },
+    { "id": "hs_blind", "sceneId": "terrace", "evidenceId": "ev_blindspot", "label": "Camera angle", "x": 0.4, "y": 0.16, "width": 0.16, "height": 0.14, "hidden": false, "revealZoom": 1.0, "requiredEvidenceId": "ev_latch", "inspectable": false, "forensic": false }
+  ],
+  "devices": [
+    { "id": "phone_marcus", "displayName": "Marcus Hale's phone", "kind": "phone" },
+    { "id": "security_pc", "displayName": "Security computer", "kind": "computer" }
+  ],
+  "records": [
+    { "id": "rec_msg_elena", "deviceId": "phone_marcus", "app": "Messages", "title": "Elena Voss", "body": "Study is locked. I leave for the station at 21:10.", "timestamp": "21:08", "evidenceId": "ev_msg_elena", "locked": false, "unlockEvidenceId": "" },
+    { "id": "rec_msg_marcus", "deviceId": "phone_marcus", "app": "Messages", "title": "Private note", "body": "Need the stone before the appraisal. Terrace door after the rain starts.", "timestamp": "20:51", "evidenceId": "ev_msg_marcus", "locked": false, "unlockEvidenceId": "" },
+    { "id": "rec_call", "deviceId": "phone_marcus", "app": "Calls", "title": "Outgoing call to Hartwell desk", "body": "Marcus called the house line and said he was still in the billiard room.", "timestamp": "21:18", "evidenceId": "ev_call", "locked": false, "unlockEvidenceId": "" },
+    { "id": "rec_mail", "deviceId": "phone_marcus", "app": "Mail", "title": "Appraisal delay", "body": "The viewing appraisal is fixed for tomorrow morning. After that the stone cannot be moved quietly.", "timestamp": "18:40", "evidenceId": "ev_mail", "locked": false, "unlockEvidenceId": "" },
+    { "id": "rec_photo", "deviceId": "phone_marcus", "app": "Photos", "title": "Terrace photo", "body": "A photo of the wet terrace path, taken from the garden side.", "timestamp": "21:31", "evidenceId": "ev_photo", "locked": false, "unlockEvidenceId": "" },
+    { "id": "rec_place", "deviceId": "phone_marcus", "app": "Places", "title": "Location history", "body": "The phone left the billiard room at 21:22 and stayed near the terrace until 21:34.", "timestamp": "21:22", "evidenceId": "ev_place", "locked": false, "unlockEvidenceId": "" },
+    { "id": "rec_pay", "deviceId": "phone_marcus", "app": "Money", "title": "Private transfer", "body": "A same-day transfer failed. A note says collateral is required before morning.", "timestamp": "16:05", "evidenceId": "ev_pay", "locked": false, "unlockEvidenceId": "" },
+    { "id": "rec_debt", "deviceId": "phone_marcus", "app": "Files", "title": "Debt letter", "body": "A locked letter demands payment and names the Blue Diamond as acceptable security.", "timestamp": "15:10", "evidenceId": "ev_debt", "locked": true, "unlockEvidenceId": "ev_pay" },
+    { "id": "rec_cctv", "deviceId": "security_pc", "app": "CCTV", "title": "East camera gap", "body": "The east camera has no recording from 21:20 to 21:36. The terrace door is inside that gap.", "timestamp": "21:20", "evidenceId": "ev_cctv", "locked": false, "unlockEvidenceId": "" },
+    { "id": "rec_cctv_claim", "deviceId": "security_pc", "app": "CCTV", "title": "Operator note", "body": "Jonah Reed wrote that the east camera never dropped. The gap above contradicts that note.", "timestamp": "21:40", "evidenceId": "ev_cctv_note", "locked": false, "unlockEvidenceId": "" },
+    { "id": "rec_pc_mail", "deviceId": "security_pc", "app": "Mail", "title": "Camera maintenance", "body": "A short mail asks security to ignore a planned east-camera restart. It was never logged.", "timestamp": "19:55", "evidenceId": "ev_pc_mail", "locked": false, "unlockEvidenceId": "" }
+  ],
+  "evidence": [
+    { "id": "ev_safe", "title": "Study safe", "description": "The safe is shut, but the dial has fresh finger marks and no sign of force.", "kind": 0, "sceneId": "study", "redHerring": false, "contradictsStatementIds": [] },
+    { "id": "ev_latch", "title": "Window latch", "description": "The latch is closed. A thin smear of wet soil sits on the inside sill.", "kind": 0, "sceneId": "study", "redHerring": false, "contradictsStatementIds": [] },
+    { "id": "ev_print", "title": "Dusted latch print", "description": "Forensic dusting shows a partial print on the latch, too smeared to name anyone yet.", "kind": 4, "sceneId": "study", "redHerring": false, "contradictsStatementIds": [] },
+    { "id": "ev_ash", "title": "Burned note", "description": "The fireplace ash holds a scrap with the last digits of a safe combination.", "kind": 2, "sceneId": "study", "redHerring": false, "contradictsStatementIds": [] },
+    { "id": "ev_carpet", "title": "Carpet impression", "description": "A narrow heel mark points from the safe toward the terrace side of the study.", "kind": 0, "sceneId": "study", "redHerring": false, "contradictsStatementIds": [] },
+    { "id": "ev_keys", "title": "Key cabinet", "description": "The terrace key is present. The study spare is missing from its hook.", "kind": 0, "sceneId": "corridor", "redHerring": false, "contradictsStatementIds": [] },
+    { "id": "ev_log", "title": "Delivery log", "description": "The last delivery was signed at 19:10, before the stone disappeared.", "kind": 2, "sceneId": "corridor", "redHerring": false, "contradictsStatementIds": [] },
+    { "id": "ev_umbrella", "title": "Damp umbrella", "description": "The umbrella is still wet, so someone came in from the rain after the house was closed.", "kind": 0, "sceneId": "corridor", "redHerring": false, "contradictsStatementIds": [] },
+    { "id": "ev_glove", "title": "Torn glove", "description": "A gardener's glove, torn earlier in the day. It does not match the study heel mark.", "kind": 0, "sceneId": "corridor", "redHerring": true, "contradictsStatementIds": [] },
+    { "id": "ev_footprint", "title": "Terrace footprint", "description": "A fresh print in the wet soil leaves the terrace toward the garden wall.", "kind": 0, "sceneId": "terrace", "redHerring": false, "contradictsStatementIds": [] },
+    { "id": "ev_cigarette", "title": "Cigarette case", "description": "The case belongs to a guest who left before 20:30. It is a distraction, not the theft.", "kind": 0, "sceneId": "terrace", "redHerring": true, "contradictsStatementIds": [] },
+    { "id": "ev_earring", "title": "Fallen earring", "description": "An earring in the soil. Elena wore a matching pair at dinner, and one is still missing.", "kind": 0, "sceneId": "terrace", "redHerring": true, "contradictsStatementIds": [] },
+    { "id": "ev_blindspot", "title": "Camera blind spot", "description": "From the terrace door, the east camera sees the path only when it is recording.", "kind": 0, "sceneId": "terrace", "redHerring": false, "contradictsStatementIds": [] },
+    { "id": "ev_msg_elena", "title": "Elena's lock message", "description": "Elena wrote that the study was locked at 21:10.", "kind": 1, "sceneId": "", "redHerring": false, "contradictsStatementIds": [] },
+    { "id": "ev_msg_marcus", "title": "Marcus private note", "description": "A note about moving the stone before the appraisal, using the terrace door.", "kind": 1, "sceneId": "", "redHerring": false, "contradictsStatementIds": [] },
+    { "id": "ev_call", "title": "Billiard-room call", "description": "At 21:18 Marcus said he was still in the billiard room.", "kind": 1, "sceneId": "", "redHerring": false, "contradictsStatementIds": [] },
+    { "id": "ev_mail", "title": "Appraisal mail", "description": "The appraisal is tomorrow morning, which limits when the stone can be moved.", "kind": 1, "sceneId": "", "redHerring": false, "contradictsStatementIds": [] },
+    { "id": "ev_photo", "title": "Terrace photo", "description": "A 21:31 photo of the terrace path.", "kind": 1, "sceneId": "", "redHerring": false, "contradictsStatementIds": [] },
+    { "id": "ev_place", "title": "Location history", "description": "The phone left the billiard room at 21:22, after the 21:18 call.", "kind": 1, "sceneId": "", "redHerring": false, "contradictsStatementIds": ["statement_marcus_alibi"] },
+    { "id": "ev_pay", "title": "Failed transfer", "description": "A failed transfer and a note that collateral is required before morning.", "kind": 1, "sceneId": "", "redHerring": false, "contradictsStatementIds": [] },
+    { "id": "ev_debt", "title": "Debt letter", "description": "The letter names the Blue Diamond as acceptable security for the debt.", "kind": 2, "sceneId": "", "redHerring": false, "contradictsStatementIds": [] },
+    { "id": "ev_cctv", "title": "Camera gap", "description": "The east camera recorded nothing from 21:20 to 21:36.", "kind": 1, "sceneId": "", "redHerring": false, "contradictsStatementIds": ["statement_jonah_camera"] },
+    { "id": "ev_cctv_note", "title": "Operator note", "description": "The written claim that the camera never dropped.", "kind": 2, "sceneId": "", "redHerring": false, "contradictsStatementIds": [] },
+    { "id": "ev_pc_mail", "title": "Restart mail", "description": "An unlogged request to ignore an east-camera restart.", "kind": 1, "sceneId": "", "redHerring": false, "contradictsStatementIds": [] }
+  ],
+  "suspects": [
+    { "id": "elena", "displayName": "Elena Voss", "role": "Curator", "history": "Keeps the foundation records.", "alibi": "Locked the study at 21:10 and left for the station.", "motive": "Protect the foundation.", "relationshipIds": ["marcus"], "portraitKey": "elena" },
+    { "id": "marcus", "displayName": "Marcus Hale", "role": "Donor", "history": "Family friend and frequent guest.", "alibi": "Stayed in the billiard room until 22:00.", "motive": "Needed the stone as collateral for a private debt.", "relationshipIds": ["elena"], "portraitKey": "marcus" },
+    { "id": "priya", "displayName": "Priya Shah", "role": "Archivist", "history": "Works late in the archive.", "alibi": "Did not leave the archive after 20:40.", "motive": "None established.", "relationshipIds": [], "portraitKey": "priya" },
+    { "id": "jonah", "displayName": "Jonah Reed", "role": "Security lead", "history": "Runs the night cameras.", "alibi": "Says the east camera never dropped.", "motive": "None established.", "relationshipIds": [], "portraitKey": "jonah" }
+  ],
+  "dialogue": [
+    { "id": "dlg_marcus_alibi", "suspectId": "marcus", "statementId": "statement_marcus_alibi", "text": "I stayed in the billiard room until 22:00.", "expression": "charming", "requiredEvidenceIds": [], "nextNodeIds": [] },
+    { "id": "dlg_jonah_camera", "suspectId": "jonah", "statementId": "statement_jonah_camera", "text": "The east camera never dropped.", "expression": "guarded", "requiredEvidenceIds": [], "nextNodeIds": [] },
+    { "id": "dlg_elena_lock", "suspectId": "elena", "statementId": "statement_elena_lock", "text": "I locked the study at 21:10.", "expression": "calm", "requiredEvidenceIds": [], "nextNodeIds": [] }
+  ],
+  "contradictions": [
+    { "id": "con_marcus_place", "statementId": "statement_marcus_alibi", "conflictingEvidenceId": "ev_place", "conflictingStatementId": "", "explanation": "Location history places the phone away from the billiard room after 21:22." },
+    { "id": "con_jonah_cctv", "statementId": "statement_jonah_camera", "conflictingEvidenceId": "ev_cctv", "conflictingStatementId": "", "explanation": "The security computer shows an east-camera gap." },
+    { "id": "con_call_place", "statementId": "statement_marcus_alibi", "conflictingEvidenceId": "ev_call", "conflictingStatementId": "", "explanation": "The 21:18 call repeats the billiard-room claim that later records contradict." }
+  ],
+  "timeline": [
+    { "id": "tl_lock", "title": "Elena reports the study locked", "verifiedOrder": 1, "claimedTime": "21:10", "verifiedTime": "21:10", "requiredEvidenceIds": ["ev_msg_elena"] },
+    { "id": "tl_gap", "title": "East camera stops recording", "verifiedOrder": 2, "claimedTime": "21:20", "verifiedTime": "21:20", "requiredEvidenceIds": ["ev_cctv"] },
+    { "id": "tl_leave", "title": "Phone leaves the billiard room", "verifiedOrder": 3, "claimedTime": "21:22", "verifiedTime": "21:22", "requiredEvidenceIds": ["ev_place"] },
+    { "id": "tl_photo", "title": "Terrace photo", "verifiedOrder": 4, "claimedTime": "21:31", "verifiedTime": "21:31", "requiredEvidenceIds": ["ev_photo"] }
+  ],
+  "solution": {
+    "suspectId": "marcus",
+    "motiveId": "motive_debt",
+    "motiveSummary": "Marcus needed the Blue Diamond as collateral before the morning appraisal.",
+    "supportingEvidenceIds": ["ev_msg_marcus", "ev_place", "ev_cctv", "ev_debt"],
+    "contradictionIds": ["con_marcus_place", "con_jonah_cctv"],
+    "timelineEventIdsInOrder": ["tl_lock", "tl_gap", "tl_leave", "tl_photo"]
+  },
+  "deduction": {
+    "requiredSuspectId": "marcus",
+    "requiredMotiveId": "motive_debt",
+    "requiredEvidenceIds": ["ev_msg_marcus", "ev_place", "ev_cctv", "ev_debt"],
+    "requiredContradictionIds": ["con_marcus_place", "con_jonah_cctv"],
+    "requiredTimelineEventIds": ["tl_lock", "tl_gap", "tl_leave", "tl_photo"],
+    "minimumScoreForFullClear": 100
+  }
+}

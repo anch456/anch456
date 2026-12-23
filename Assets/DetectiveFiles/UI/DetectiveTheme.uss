@@ -1,0 +1,230 @@
+:root {
+    --charcoal: #14171C;
+    --navy: #1B2838;
+    --slate: #2C3A4A;
+    --paper: #E6E1D6;
+    --paper-dim: #B7B1A6;
+    --brass: #C4A574;
+    --contradiction: #A3544C;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+}
+
+.screen-root {
+    flex-grow: 1;
+    background-color: var(--charcoal);
+    color: var(--paper);
+    padding-top: 36px;
+    padding-right: 28px;
+    padding-bottom: 28px;
+    padding-left: 28px;
+    overflow: visible;
+}
+
+.safe-area {
+    flex-grow: 1;
+}
+
+.kicker {
+    color: var(--brass);
+    font-size: 16px;
+    letter-spacing: 3px;
+    -unity-font-style: bold;
+    margin-top: 4px;
+    margin-bottom: var(--space-2);
+    overflow: visible;
+}
+
+.title {
+    color: var(--paper);
+    font-size: 48px;
+    -unity-font-style: bold;
+    margin-bottom: var(--space-3);
+}
+
+.subtitle {
+    color: var(--paper-dim);
+    font-size: 20px;
+    margin-bottom: var(--space-5);
+    white-space: normal;
+}
+
+.panel {
+    background-color: var(--navy);
+    border-left-width: 3px;
+    border-left-color: var(--brass);
+    padding: var(--space-5);
+    margin-bottom: var(--space-4);
+}
+
+.row {
+    flex-direction: row;
+    align-items: center;
+    margin-top: var(--space-3);
+}
+
+.menu-button {
+    min-height: 56px;
+    min-width: 220px;
+    margin-right: var(--space-3);
+    margin-bottom: var(--space-3);
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+    background-color: var(--slate);
+    color: var(--paper);
+    border-width: 1px;
+    border-color: #3E5166;
+    border-radius: 4px;
+    font-size: 18px;
+    -unity-font-style: bold;
+}
+
+.menu-button:hover {
+    background-color: #36485C;
+    border-color: var(--brass);
+}
+
+.menu-button:active {
+    background-color: #243140;
+}
+
+.menu-button:disabled {
+    color: #7E8794;
+    background-color: #1A222C;
+    border-color: #2A3542;
+}
+
+.primary-button {
+    background-color: #3A4E38;
+    border-color: var(--brass);
+}
+
+.status {
+    color: var(--paper-dim);
+    font-size: 16px;
+    margin-top: var(--space-3);
+    white-space: normal;
+}
+
+.warning {
+    color: #E0B2AC;
+}
+
+.locked {
+    color: var(--paper-dim);
+    font-size: 16px;
+    margin-bottom: var(--space-2);
+}
+
+.slider-row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: var(--space-3);
+}
+
+.slider-label {
+    width: 180px;
+    color: var(--paper);
+    font-size: 18px;
+}
+
+.unity-base-field__label,
+.unity-base-popup-field__text,
+.unity-toggle__label,
+.unity-base-slider {
+    color: var(--paper);
+    font-size: 18px;
+}
+
+.unity-base-popup-field__input,
+.unity-base-text-field__input,
+.unity-toggle__checkmark {
+    background-color: var(--navy);
+    color: var(--paper);
+    border-color: #3E5166;
+    min-height: 48px;
+}
+
+.unity-base-slider__tracker {
+    background-color: #3E5166;
+    height: 8px;
+}
+
+.unity-base-slider__dragger {
+    background-color: var(--brass);
+    border-color: var(--brass);
+    width: 28px;
+    height: 28px;
+}
+
+.scene-stage {
+    flex-grow: 1;
+    min-height: 420px;
+    background-color: #10151C;
+    border-width: 1px;
+    border-color: #3E5166;
+    overflow: hidden;
+    margin-bottom: var(--space-3);
+}
+
+.scene-canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1400px;
+    height: 780px;
+}
+
+.hotspot {
+    position: absolute;
+    background-color: rgba(196, 165, 116, 0.18);
+    border-width: 2px;
+    border-color: var(--brass);
+    color: var(--paper);
+    font-size: 16px;
+    -unity-text-align: middle-center;
+}
+
+.hotspot-hidden {
+    background-color: rgba(163, 84, 76, 0.16);
+    border-color: var(--contradiction);
+}
+
+.inspect-object {
+    width: 280px;
+    height: 180px;
+    background-color: var(--navy);
+    border-width: 2px;
+    border-color: var(--brass);
+    align-self: center;
+    margin-top: var(--space-4);
+    margin-bottom: var(--space-4);
+    color: var(--paper);
+    -unity-text-align: middle-center;
+    font-size: 22px;
+}
+
+.record-button {
+    min-height: 52px;
+    margin-bottom: 8px;
+    background-color: var(--navy);
+    color: var(--paper);
+    border-width: 1px;
+    border-color: #3E5166;
+    -unity-text-align: middle-left;
+    padding-left: 16px;
+    white-space: normal;
+}
+
+.fade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: #0C0E12;
+    opacity: 0;
+}

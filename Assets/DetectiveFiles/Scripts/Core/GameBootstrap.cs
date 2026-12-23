@@ -1,0 +1,168 @@
+using System.IO;
+using DetectiveFiles.Cases;
+using DetectiveFiles.Monetization;
+using DetectiveFiles.Navigation;
+using DetectiveFiles.Save;
+using DetectiveFiles.UI;
+using UnityEngine;
+using UnityEngine.InputSystem.EnhancedTouch;
+using UnityEngine.UIElements;
+
+namespace DetectiveFiles.Core
+{
+    public sealed class GameBootstrap : MonoBehaviour
+    {
+        [SerializeField] StyleSheet theme;
+        [SerializeField] PanelSettings panelSettings;
+
+        public bool IsInterfaceReady { get; private set; }
+        public string CurrentHeading { get; private set; }
+        public string CurrentScreenForTest => _ui?.CurrentScreenName;
+        public VisualElement InterfaceRoot { get; private set; }
+
+        public bool OpenCaseForTest(string caseId) => _ui != null && _ui.StartCaseForTest(caseId);
+        public bool OpenInvestigationDeskForTest() => _ui != null && _ui.OpenInvestigationDeskForTest();
+
+        public void AssignPresentation(StyleSheet styleSheet, PanelSettings settings)
+        {
+            theme = styleSheet;
+            panelSettings = settings;
+        }
+
+        AppNavigator _navigator;
+        SaveService _save;
+        CaseCatalog _catalog;
+        CaseLibrary _library;
+        GameUiController _ui;
+        PanelRenderer _panelRenderer;
+        int _uiVersion = -1;
+        bool _casesReady;
+
+        void Awake()
+        {
+            Application.targetFrameRate = 60;
+            EnhancedTouchSupport.Enable();
+            Screen.orientation = ScreenOrientation.LandscapeLeft;
+            Screen.autorotateToLandscapeLeft = true;
+            Screen.autorotateToLandscapeRight = true;
+            Screen.autorotateToPortrait = false;
+            Screen.autorotateToPortraitUpsideDown = false;
+
+            var saveRoot = Path.Combine(Application.persistentDataPath, "saves");
+            _save = new SaveService(new FileSaveStore(saveRoot));
+            _navigator = new AppNavigator(AppScreen.Title);
+
+            _catalog = new CaseCatalog();
+            _library = new CaseLibrary();
+            StartCoroutine(LoadCases());
+
+            EnsurePanel();
+            _panelRenderer = gameObject.GetComponent<PanelRenderer>();
+            if (_panelRenderer == null)
+                _panelRenderer = gameObject.AddComponent<PanelRenderer>();
+            _panelRenderer.panelSettings = panelSettings;
+            _panelRenderer.RegisterUIReloadCallback(OnUiReload);
+
+            var settings = _save.LoadSettings();
+            _ui = new GameUiController(
+                new VisualElement(),
+                _navigator,
+                _save,
+                _catalog,
+                _library,
+                new OfflineMonetizationGateway(),
+                settings);
+        }
+
+        System.Collections.IEnumerator LoadCases()
+        {
+            string catalogJson = null;
+            yield return StreamingAssetsText.Read("Cases/catalog.json", text => catalogJson = text);
+            _catalog.LoadFromJson(catalogJson);
+            if (_catalog.Cases != null)
+            {
+                foreach (var summary in _catalog.Cases)
+                {
+                    if (summary == null || string.IsNullOrWhiteSpace(summary.folder)) continue;
+                    string caseJson = null;
+                    yield return StreamingAssetsText.Read("Cases/" + summary.folder + "/case.json", text => caseJson = text);
+                    _library.Store(summary.id, caseJson);
+                }
+            }
+
+            _casesReady = true;
+            if (_ui != null && _panelRenderer != null)
+                _ui.ShowStatus(_catalog.LoadMessage);
+        }
+
+        void OnDestroy()
+        {
+            if (_panelRenderer != null)
+                _panelRenderer.UnregisterUIReloadCallback(OnUiReload);
+        }
+
+        void OnApplicationPause(bool paused)
+        {
+            if (paused)
+                _ui?.Persist();
+        }
+
+        void OnApplicationQuit()
+        {
+            _ui?.Persist();
+        }
+
+        void Update()
+        {
+            if (_ui != null && (Screen.width != _lastWidth || Screen.height != _lastHeight))
+            {
+                _lastWidth = Screen.width;
+                _lastHeight = Screen.height;
+                _ui.ApplySafeArea();
+            }
+        }
+
+        int _lastWidth;
+        int _lastHeight;
+
+        void OnUiReload(PanelRenderer renderer, VisualElement root, int version)
+        {
+            if (version == _uiVersion) return;
+            _uiVersion = version;
+            root.Clear();
+            if (theme != null)
+                root.styleSheets.Add(theme);
+            root.style.flexGrow = 1;
+            var host = new VisualElement { name = "game-root" };
+            host.style.flexGrow = 1;
+            root.Add(host);
+            InterfaceRoot = host;
+
+            _ui = new GameUiController(
+                host,
+                _navigator,
+                _save,
+                _catalog,
+                _library,
+                new OfflineMonetizationGateway(),
+                _save.LoadSettings());
+            if (!_casesReady)
+                _ui.ShowStatus("Loading case files.");
+            _ui.Attach();
+            IsInterfaceReady = true;
+            CurrentHeading = _ui.CurrentHeading;
+            _lastWidth = Screen.width;
+            _lastHeight = Screen.height;
+        }
+
+        void EnsurePanel()
+        {
+            if (panelSettings != null) return;
+            panelSettings = ScriptableObject.CreateInstance<PanelSettings>();
+            panelSettings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            panelSettings.referenceResolution = new Vector2Int(1920, 1080);
+            panelSettings.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
+            panelSettings.match = 0.5f;
+        }
+    }
+}

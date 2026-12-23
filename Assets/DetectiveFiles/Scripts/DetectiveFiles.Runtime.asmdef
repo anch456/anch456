@@ -1,0 +1,17 @@
+{
+    "name": "DetectiveFiles.Runtime",
+    "rootNamespace": "DetectiveFiles",
+    "references": [
+        "Unity.InputSystem",
+        "UnityEngine.UIElementsModule"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
