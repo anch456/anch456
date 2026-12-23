@@ -48,12 +48,37 @@ namespace DetectiveFiles.UI
         }
 
         public string CurrentHeading { get; private set; }
+        public string CurrentScreenName => _navigator.Current.ToString();
+
+        public bool StartCaseForTest(string caseId)
+        {
+            StartCase(caseId);
+            return _library.ActiveCase != null && _navigator.Current == AppScreen.Briefing;
+        }
+
+        public bool OpenInvestigationDeskForTest()
+        {
+            OpenInvestigationDesk();
+            return _navigator.Current == AppScreen.InvestigationHub;
+        }
 
         public void Attach()
         {
             ApplySafeArea();
+            RestoreProgressIfNeeded();
             Render();
             _root.Add(_fade);
+        }
+
+        void RestoreProgressIfNeeded()
+        {
+            if (_progress != null || _library == null) return;
+            var load = _save.TryLoadProgress();
+            if (!load.found || load.corrupt || load.progress == null || string.IsNullOrWhiteSpace(load.progress.caseId))
+                return;
+            if (!_library.Activate(load.progress.caseId))
+                return;
+            _progress = load.progress;
         }
 
         public void ApplySafeArea()
@@ -79,6 +104,21 @@ namespace DetectiveFiles.UI
         }
 
         void Render()
+        {
+            try
+            {
+                RenderScreen();
+            }
+            catch (System.Exception exception)
+            {
+                _root.Clear();
+                _root.Add(new Label("The investigation desk could not open."));
+                ShowStatus(exception.Message, true);
+                _root.Add(_status);
+            }
+        }
+
+        void RenderScreen()
         {
             _root.Clear();
             _root.AddToClassList("screen-root");
@@ -176,17 +216,19 @@ namespace DetectiveFiles.UI
             _root.Add(Kicker("BRIEFING"));
             _root.Add(Title(_library.ActiveCase?.title ?? "No case selected"));
             _root.Add(Subtitle(_library.ActiveCase?.briefing ?? "The case file could not be loaded."));
-            var row = Row();
-            row.Add(Button("Open investigation desk", () => Go(AppScreen.InvestigationHub), true));
-            row.Add(Button("Back", () => _navigator.Back()));
-            _root.Add(row);
+            var openDesk = Button("Open investigation desk", OpenInvestigationDesk, true);
+            openDesk.style.width = Length.Percent(100);
+            openDesk.RegisterCallback<PointerUpEvent>(_ => OpenInvestigationDesk());
+            _root.Add(openDesk);
+            _root.Add(Button("Back", () => _navigator.Back()));
             ShowStatus("Progress is saved when you change screens.");
         }
 
         void BuildHub()
         {
+            RestoreProgressIfNeeded();
             EnsureInvestigation();
-            if (_library.ActiveCase == null)
+            if (_progress == null || _library.ActiveCase == null || _investigation == null)
             {
                 _root.Add(Kicker("INVESTIGATION"));
                 _root.Add(Title("Desk overview"));
@@ -323,8 +365,26 @@ namespace DetectiveFiles.UI
             ShowStatus("Settings saved.");
         }
 
+        void OpenInvestigationDesk()
+        {
+            if (_navigator.Current == AppScreen.InvestigationHub) return;
+            RestoreProgressIfNeeded();
+            if (_progress == null && _library?.ActiveCase != null)
+            {
+                _progress = new PlayerProgress
+                {
+                    caseId = _library.ActiveCase.id,
+                    screen = AppScreen.InvestigationHub,
+                    difficulty = _settings.difficulty,
+                    currentSceneId = "study"
+                };
+            }
+            Go(AppScreen.InvestigationHub);
+        }
+
         void Go(AppScreen screen)
         {
+            RestoreProgressIfNeeded();
             _navigator.Push(screen);
             Persist();
         }

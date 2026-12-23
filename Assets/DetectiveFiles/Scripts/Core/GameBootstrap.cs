@@ -17,6 +17,11 @@ namespace DetectiveFiles.Core
 
         public bool IsInterfaceReady { get; private set; }
         public string CurrentHeading { get; private set; }
+        public string CurrentScreenForTest => _ui?.CurrentScreenName;
+        public VisualElement InterfaceRoot { get; private set; }
+
+        public bool OpenCaseForTest(string caseId) => _ui != null && _ui.StartCaseForTest(caseId);
+        public bool OpenInvestigationDeskForTest() => _ui != null && _ui.OpenInvestigationDeskForTest();
 
         public void AssignPresentation(StyleSheet styleSheet, PanelSettings settings)
         {
@@ -131,6 +136,7 @@ namespace DetectiveFiles.Core
             var host = new VisualElement { name = "game-root" };
             host.style.flexGrow = 1;
             root.Add(host);
+            InterfaceRoot = host;
 
             _ui = new GameUiController(
                 host,
