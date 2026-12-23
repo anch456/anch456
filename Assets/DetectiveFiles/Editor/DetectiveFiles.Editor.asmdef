@@ -1,0 +1,19 @@
+{
+    "name": "DetectiveFiles.Editor",
+    "rootNamespace": "DetectiveFiles.Editor",
+    "references": [
+        "DetectiveFiles.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

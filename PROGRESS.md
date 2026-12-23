@@ -1,31 +1,27 @@
 # Progress
 
-Last updated: 23 Dec 2026, 09:11 IST
+Last updated: 23 Dec 2026, 09:45 IST
 
 ## Current status
 
-Phase 1 is planned and **not implemented**. Unity 6000.7.1f1 is installed and the Editor terms are accepted. The Unity project has not been created, because the Editor exits with a licensing failure until a Personal license is active.
+Phase 1 is implemented and tested. The project compiles on Unity 6000.7.1f1. Edit Mode tests passed 10/10. The Play Mode boot test passed 1/1.
 
-The repository contained only `README.md`. There is no existing game functionality to preserve.
+Later phases are not implemented.
 
 ## Environment
 
 | Check | Result |
 |---|---|
-| Unity Editor installed | Yes, 6000.7.1f1 |
-| Unity CLI | 1.4.0 |
-| Signed in to Unity | No. The CLI login is still waiting for confirmation. |
-| Active license | None |
-| Editor terms | Accepted for 6000.7.1f1 |
-| Unity MCP | Not configured |
-| Android SDK | Not installed |
-| Display available | Yes, for a later Editor session |
+| Unity Editor | 6000.7.1f1 installed |
+| License | Unity Personal active |
+| Cloud link | Off. The project was created with `--no-cloud`. |
+| Android module | Not installed yet. Needed for the Phase 10 APK. |
 
 ## Phase tracker
 
 | Phase | Status | Verified |
 |---|---|---|
-| 1. Architecture, navigation, mobile UI, save | Blocked on Unity sign-in and Personal license | No |
+| 1. Architecture, navigation, mobile UI, save | Implemented | Edit Mode 10/10, Play Mode 1/1 |
 | 2. Crime scene and evidence | Not started | No |
 | 3. Digital investigation | Not started | No |
 | 4. Interrogation | Not started | No |
@@ -36,22 +32,27 @@ The repository contained only `README.md`. There is no existing game functionali
 | 9. Progression, daily cases, monetization architecture | Not started | No |
 | 10. Testing, performance, Android APK | Not started | No |
 
-## What Phase 1 will add
+## Phase 1 contents
 
-- Unity 6000.7.1f1 URP project, kept offline.
-- Boot, title, menu, settings, briefing shell, and investigation hub shell.
-- Case data contracts, catalog loader, and validation skeleton.
-- Versioned local save and resume.
-- Edit Mode tests for save, navigation, and validation.
+- URP project, landscape player settings, offline catalog.
+- Case data contracts and validator.
+- Title, menu, case files, briefing shell, investigation hub shell, and settings.
+- Local versioned save and settings.
+- Boot scene: `Assets/DetectiveFiles/Scenes/Boot.unity`.
+
+The case catalog is empty on purpose. The Missing Blue Diamond is not playable yet. Investigation tools on the hub are locked.
 
 ## Test instructions
 
-There is nothing to open in Unity yet. After Phase 1 is implemented and compiled, this file will list the Editor version, the scene to open, and the checks to run.
-
-## Blockers
-
-Project creation failed with Editor exit 198: no valid Unity license. `unity auth status` still reports signed out, and the waiting `unity auth login` session has not received confirmation. Personal license activation cannot run until that sign-in completes.
+1. Open this folder in Unity 6000.7.1f1.
+2. Open `Assets/DetectiveFiles/Scenes/Boot.unity`.
+3. Press Play. The Game view should be landscape and show the title screen.
+4. Choose **Open the desk**. **Continue** stays disabled until a case has been started. No full case is installed yet, so **Case files** reports that none are available.
+5. Open **Settings**, change a slider, save, stop Play, and play again to confirm the preference remains.
+6. Run Edit Mode and Play Mode tests from the Test Runner, or:
+   - `unity test . --mode EditMode`
+   - `unity test . --mode PlayMode`
 
 ## Not done
 
-No gameplay, UI, save system, or case content has been implemented. Nothing in this file should be read as a completed feature.
+Crime scenes, devices, interrogation, the evidence board, timeline scoring, the first case, progression content, and an Android APK are not in this build.

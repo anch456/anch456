@@ -1,0 +1,48 @@
+using System;
+using DetectiveFiles.Data;
+
+namespace DetectiveFiles.Save
+{
+    public enum AppScreen
+    {
+        Title = 0,
+        MainMenu = 1,
+        CaseFiles = 2,
+        Briefing = 3,
+        InvestigationHub = 4,
+        Settings = 5
+    }
+
+    [Serializable]
+    public class PlayerProgress
+    {
+        public int schemaVersion = SaveService.CurrentSchemaVersion;
+        public string caseId;
+        public AppScreen screen = AppScreen.MainMenu;
+        public DifficultyLevel difficulty = DifficultyLevel.Detective;
+        public string[] collectedEvidenceIds = Array.Empty<string>();
+        public string[] discoveredContradictionIds = Array.Empty<string>();
+        public string[] unlockedDialogueIds = Array.Empty<string>();
+        public string updatedUtc;
+    }
+
+    [Serializable]
+    public class GameSettings
+    {
+        public int schemaVersion = 1;
+        public float musicVolume = 0.7f;
+        public float sfxVolume = 0.8f;
+        public float textScale = 1f;
+        public bool reducedMotion;
+        public DifficultyLevel difficulty = DifficultyLevel.Detective;
+    }
+
+    [Serializable]
+    public class SaveReadResult
+    {
+        public bool found;
+        public bool corrupt;
+        public string message;
+        public PlayerProgress progress;
+    }
+}

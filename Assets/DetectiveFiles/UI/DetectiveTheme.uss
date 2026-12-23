@@ -1,0 +1,136 @@
+:root {
+    --charcoal: #14171C;
+    --navy: #1B2838;
+    --slate: #2C3A4A;
+    --paper: #E6E1D6;
+    --paper-dim: #B7B1A6;
+    --brass: #C4A574;
+    --contradiction: #A3544C;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+}
+
+.screen-root {
+    flex-grow: 1;
+    background-color: var(--charcoal);
+    color: var(--paper);
+    padding: var(--space-6);
+}
+
+.safe-area {
+    flex-grow: 1;
+}
+
+.kicker {
+    color: var(--brass);
+    font-size: 16px;
+    letter-spacing: 3px;
+    -unity-font-style: bold;
+    margin-bottom: var(--space-2);
+}
+
+.title {
+    color: var(--paper);
+    font-size: 48px;
+    -unity-font-style: bold;
+    margin-bottom: var(--space-3);
+}
+
+.subtitle {
+    color: var(--paper-dim);
+    font-size: 20px;
+    margin-bottom: var(--space-5);
+    white-space: normal;
+}
+
+.panel {
+    background-color: var(--navy);
+    border-left-width: 3px;
+    border-left-color: var(--brass);
+    padding: var(--space-5);
+    margin-bottom: var(--space-4);
+}
+
+.row {
+    flex-direction: row;
+    align-items: center;
+    margin-top: var(--space-3);
+}
+
+.menu-button {
+    min-height: 56px;
+    min-width: 220px;
+    margin-right: var(--space-3);
+    margin-bottom: var(--space-3);
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+    background-color: var(--slate);
+    color: var(--paper);
+    border-width: 1px;
+    border-color: #3E5166;
+    border-radius: 4px;
+    font-size: 18px;
+    -unity-font-style: bold;
+}
+
+.menu-button:hover {
+    background-color: #36485C;
+    border-color: var(--brass);
+}
+
+.menu-button:active {
+    background-color: #243140;
+}
+
+.menu-button:disabled {
+    color: #7E8794;
+    background-color: #1A222C;
+    border-color: #2A3542;
+}
+
+.primary-button {
+    background-color: #3A4E38;
+    border-color: var(--brass);
+}
+
+.status {
+    color: var(--paper-dim);
+    font-size: 16px;
+    margin-top: var(--space-3);
+    white-space: normal;
+}
+
+.warning {
+    color: #E0B2AC;
+}
+
+.locked {
+    color: var(--paper-dim);
+    font-size: 16px;
+    margin-bottom: var(--space-2);
+}
+
+.slider-row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: var(--space-3);
+}
+
+.slider-label {
+    width: 180px;
+    color: var(--paper);
+    font-size: 18px;
+}
+
+.fade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: #0C0E12;
+    opacity: 0;
+}
