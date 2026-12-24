@@ -26,6 +26,7 @@ namespace DetectiveFiles.Core
         public bool ZoomInForTest() => _ui != null && _ui.ZoomInForTest();
         public float LocationZoomForTest => _ui == null ? 0f : _ui.LocationZoomForTest;
         public bool HiddenCarpetVisibleForTest => _ui != null && _ui.HiddenCarpetVisibleForTest;
+        public bool LocationArtLoadedForTest => _ui != null && _ui.LocationArtLoadedForTest;
         public bool OpenDevicesForTest() => _ui != null && _ui.OpenDevicesForTest();
         public bool SelectRecordForTest(string recordId) => _ui != null && _ui.SelectRecordForTest(recordId);
 

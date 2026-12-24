@@ -1,5 +1,6 @@
 using DetectiveFiles.Investigation;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace DetectiveFiles.Tests
 {
@@ -20,6 +21,14 @@ namespace DetectiveFiles.Tests
             Assert.IsFalse(InvestigationRules.ReverseSideVisible(0f));
             Assert.IsTrue(InvestigationRules.ReverseSideVisible(90f));
             Assert.IsTrue(InvestigationRules.ReverseSideVisible(-180f));
+        }
+
+        [Test]
+        public void LocationImages_AreInstalledInResources()
+        {
+            Assert.IsNotNull(Resources.Load<Texture2D>("Locations/study"), "Study image is missing from Resources.");
+            Assert.IsNotNull(Resources.Load<Texture2D>("Locations/corridor"), "Corridor image is missing from Resources.");
+            Assert.IsNotNull(Resources.Load<Texture2D>("Locations/terrace"), "Terrace image is missing from Resources.");
         }
 
         [Test]

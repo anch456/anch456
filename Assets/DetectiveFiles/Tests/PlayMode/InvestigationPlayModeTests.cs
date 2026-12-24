@@ -19,6 +19,7 @@ namespace DetectiveFiles.Tests
             yield return null;
 
             Assert.AreEqual(1f, bootstrap.LocationZoomForTest, 0.01f);
+            Assert.IsTrue(bootstrap.LocationArtLoadedForTest, "Study location image did not load.");
             Assert.IsFalse(bootstrap.HiddenCarpetVisibleForTest, "Hidden carpet was visible before zoom.");
 
             for (var i = 0; i < 3; i++)

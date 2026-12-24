@@ -85,6 +85,7 @@ namespace DetectiveFiles.UI
         public float LocationZoomForTest => _investigation?.Zoom ?? 0f;
 
         public bool HiddenCarpetVisibleForTest => _investigation != null && _investigation.IsHotspotShown("hs_carpet");
+        public bool LocationArtLoadedForTest => _investigation != null && _investigation.LocationArtLoaded;
 
         public bool OpenDevicesForTest()
         {

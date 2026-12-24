@@ -13,8 +13,6 @@ namespace DetectiveFiles.UI
 {
     public sealed class InvestigationUi
     {
-        public const float CanvasWidth = 1400f;
-        public const float CanvasHeight = 780f;
         const int DustColumns = 8;
         const int DustRows = 5;
 
@@ -36,8 +34,8 @@ namespace DetectiveFiles.UI
         readonly bool[] _dustCells = new bool[DustColumns * DustRows];
         VisualElement _canvas;
         VisualElement _hotspotLayer;
-        Label _zoomStatus;
         Button _forensicCollect;
+        bool _locationArtLoaded;
 
         public InvestigationUi(CaseLibrary library, PlayerProgress progress, Action<string> status, Action refresh, Action persist)
         {
@@ -50,6 +48,7 @@ namespace DetectiveFiles.UI
 
         public PlayerProgress Progress => _progress;
         public float Zoom => _zoom;
+        public bool LocationArtLoaded => _locationArtLoaded;
         public int DustPercent => InvestigationRules.DustCoverage(_dustCells);
 
         public bool IsHotspotShown(string hotspotId)
@@ -103,8 +102,9 @@ namespace DetectiveFiles.UI
             stage.AddToClassList("scene-stage");
             _canvas = new VisualElement();
             _canvas.AddToClassList("scene-canvas");
-            _canvas.style.backgroundColor = SceneColor(scene.id);
-            LocationArt.Paint(_canvas, scene.id);
+            _locationArtLoaded = LocationArt.Apply(_canvas, scene.id);
+            if (!_locationArtLoaded)
+                _status("Location image missing for " + scene.displayName + ".");
             _hotspotLayer = new VisualElement();
             _hotspotLayer.AddToClassList("hotspot-layer");
             _canvas.Add(_hotspotLayer);
@@ -142,9 +142,8 @@ namespace DetectiveFiles.UI
             zoomRow.Add(ActionButton("Zoom out", () => SetZoom(_zoom - 0.25f, true, go)));
             zoomRow.Add(ActionButton("Desk", () => go(AppScreen.InvestigationHub)));
             root.Add(zoomRow);
-            _zoomStatus = Body(_zoom < 1.45f ? "Some marks stay hidden until the view is closer." : "Close view. Hidden marks can be tapped.");
-            root.Add(_zoomStatus);
-            _status(_zoom < 1.45f ? "Some marks stay hidden until the view is closer." : "Close view. Hidden marks can be tapped.");
+            if (_locationArtLoaded)
+                _status(_zoom < 1.45f ? "Some marks stay hidden until the view is closer." : "Close view. Hidden marks can be tapped.");
         }
 
         public void BuildInspect(VisualElement root, Action<AppScreen> go)
@@ -456,9 +455,7 @@ namespace DetectiveFiles.UI
             ApplyTransform();
             if (rebuildHotspots && go != null && VisibilityChanged(previous, _zoom))
                 RebuildHotspots(go);
-            var message = _zoom < 1.45f ? "Some marks stay hidden until the view is closer." : "Close view. Hidden marks can be tapped.";
-            if (_zoomStatus != null) _zoomStatus.text = message;
-            _status(message);
+            _status(_zoom < 1.45f ? "Some marks stay hidden until the view is closer." : "Close view. Hidden marks can be tapped.");
         }
 
         bool VisibilityChanged(float previous, float next)
@@ -487,10 +484,10 @@ namespace DetectiveFiles.UI
                 mark.AddToClassList("hotspot");
                 if (captured.hidden) mark.AddToClassList("hotspot-hidden");
                 if (collected) mark.AddToClassList("hotspot-collected");
-                mark.style.left = captured.x * CanvasWidth;
-                mark.style.top = captured.y * CanvasHeight;
-                mark.style.width = Mathf.Max(96f, captured.width * CanvasWidth);
-                mark.style.height = Mathf.Max(64f, captured.height * CanvasHeight);
+                mark.style.left = Length.Percent(captured.x * 100f);
+                mark.style.top = Length.Percent(captured.y * 100f);
+                mark.style.width = Length.Percent(Mathf.Max(8f, captured.width * 100f));
+                mark.style.height = Length.Percent(Mathf.Max(8f, captured.height * 100f));
                 mark.RegisterCallback<PointerDownEvent>(evt => evt.StopPropagation());
                 mark.RegisterCallback<ClickEvent>(_ =>
                 {
@@ -610,13 +607,6 @@ namespace DetectiveFiles.UI
         }
 
         DeviceData FindDevice(string id) => _library.FindDevice(id) ?? _library.FindDevice("phone_marcus");
-
-        static Color SceneColor(string sceneId)
-        {
-            if (sceneId == "corridor") return new Color(0.16f, 0.18f, 0.2f);
-            if (sceneId == "terrace") return new Color(0.12f, 0.17f, 0.2f);
-            return new Color(0.15f, 0.14f, 0.13f);
-        }
 
         static int Count(string[] items) => items == null ? 0 : items.Length;
 
