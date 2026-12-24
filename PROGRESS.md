@@ -16,7 +16,8 @@ Interrogation, the evidence board, timeline reconstruction, and the final accusa
 |---|---|
 | Edit Mode tests | 16 passed, 0 failed |
 | Play Mode tests | 4 passed, 0 failed |
-| Android APK | Building after this verification |
+| Android APK | Built, debug-signed, ARM64, version code 2 |
+| Case files inside APK | `assets/Cases/catalog.json` and `assets/Cases/blue_diamond/case.json` |
 
 ## What Phase 2 and Phase 3 now cover
 
