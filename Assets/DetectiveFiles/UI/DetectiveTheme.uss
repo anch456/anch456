@@ -219,6 +219,140 @@
     white-space: normal;
 }
 
+.investigation-screen {
+    flex-grow: 1;
+}
+
+.investigation-title {
+    color: var(--paper);
+    font-size: 32px;
+    -unity-font-style: bold;
+    margin-bottom: 8px;
+}
+
+.hotspot-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.hotspot-collected {
+    background-color: rgba(58, 78, 56, 0.55);
+}
+
+.inspect-stage {
+    flex-grow: 1;
+    min-height: 240px;
+    align-items: center;
+    justify-content: center;
+    background-color: #10151C;
+    border-width: 1px;
+    border-color: #3E5166;
+    margin-bottom: 8px;
+    overflow: hidden;
+}
+
+.forensic-pad {
+    width: 520px;
+    height: 220px;
+    align-self: center;
+    flex-direction: row;
+    flex-wrap: wrap;
+    background-color: #2A241C;
+    border-width: 2px;
+    border-color: var(--brass);
+    margin-top: 8px;
+    margin-bottom: 8px;
+}
+
+.forensic-cell {
+    width: 12.5%;
+    height: 20%;
+    background-color: rgba(80, 68, 52, 0.9);
+    border-width: 1px;
+    border-color: #3A3228;
+}
+
+.forensic-cell-dusted {
+    background-color: rgba(214, 206, 188, 0.92);
+}
+
+.inventory-scroll {
+    flex-grow: 1;
+    margin-bottom: 8px;
+}
+
+.evidence-card {
+    background-color: var(--navy);
+    border-left-width: 3px;
+    border-left-color: var(--brass);
+    padding: 12px;
+    margin-bottom: 8px;
+}
+
+.card-title {
+    color: var(--paper);
+    font-size: 20px;
+    -unity-font-style: bold;
+    margin-bottom: 4px;
+}
+
+.conflict-note {
+    color: #E0B2AC;
+    font-size: 16px;
+    white-space: normal;
+    margin-bottom: 8px;
+}
+
+.phone-shell,
+.computer-shell {
+    flex-grow: 1;
+    background-color: #101820;
+    border-width: 2px;
+    border-color: var(--brass);
+    border-radius: 16px;
+    padding: 12px;
+    margin-bottom: 8px;
+}
+
+.computer-shell {
+    border-radius: 6px;
+    background-color: #12161C;
+}
+
+.app-row {
+    flex-wrap: wrap;
+}
+
+.app-tab {
+    min-width: 120px;
+    min-height: 48px;
+    margin-bottom: 6px;
+}
+
+.device-body {
+    flex-grow: 1;
+    flex-direction: row;
+}
+
+.device-list {
+    width: 46%;
+    margin-right: 12px;
+}
+
+.device-detail {
+    flex-grow: 1;
+    background-color: var(--navy);
+    padding: 12px;
+}
+
+.record-selected {
+    border-color: var(--brass);
+    background-color: #243140;
+}
+
 .fade {
     position: absolute;
     left: 0;

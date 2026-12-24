@@ -33,6 +33,42 @@ namespace DetectiveFiles.Investigation
             return false;
         }
 
+        public static string[] TimestampNotes(ICollection<string> collected)
+        {
+            var notes = new List<string>();
+            if (Contains(collected, "ev_call") && Contains(collected, "ev_place"))
+                notes.Add("The 21:18 call says Marcus was still in the billiard room. Location history leaves that room at 21:22.");
+            if (Contains(collected, "ev_cctv") && Contains(collected, "ev_photo"))
+                notes.Add("The terrace photo is stamped 21:31, inside the east-camera gap from 21:20 to 21:36.");
+            if (Contains(collected, "ev_cctv") && Contains(collected, "ev_cctv_note"))
+                notes.Add("The operator note says the east camera never dropped. The recording index shows a gap.");
+            if (Contains(collected, "ev_cctv") && Contains(collected, "ev_latch"))
+                notes.Add("Wet soil on the study sill belongs to the same rain as the camera gap.");
+            if (Contains(collected, "ev_footprint") && Contains(collected, "ev_photo"))
+                notes.Add("The 21:31 terrace photo matches the fresh print left in the wet soil.");
+            if (Contains(collected, "ev_umbrella") && Contains(collected, "ev_place"))
+                notes.Add("The damp umbrella and the 21:22 location history both place someone outside after the house was closed.");
+            return notes.ToArray();
+        }
+
+        public static bool ReverseSideVisible(float angle)
+        {
+            var wrapped = angle % 360f;
+            if (wrapped < 0f) wrapped += 360f;
+            return wrapped >= 80f && wrapped <= 280f;
+        }
+
+        public static int DustCoverage(bool[] cells)
+        {
+            if (cells == null || cells.Length == 0) return 0;
+            var painted = 0;
+            foreach (var cell in cells)
+            {
+                if (cell) painted++;
+            }
+            return (int)System.Math.Round(painted * 100f / cells.Length);
+        }
+
         public static string[] AddUnique(string[] items, string id)
         {
             if (string.IsNullOrWhiteSpace(id)) return items ?? Array.Empty<string>();

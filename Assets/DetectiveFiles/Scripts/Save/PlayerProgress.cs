@@ -28,6 +28,8 @@ namespace DetectiveFiles.Save
         public string currentSceneId;
         public string currentHotspotId;
         public string currentDeviceId;
+        public string currentDeviceApp;
+        public string currentRecordId;
         public string[] collectedEvidenceIds = Array.Empty<string>();
         public string[] examinedHotspotIds = Array.Empty<string>();
         public string[] discoveredContradictionIds = Array.Empty<string>();

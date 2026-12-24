@@ -10,4 +10,4 @@ Unity 6.7 LTS project for the mobile investigation game **Detective Files: Hidde
 
 See `PROJECT_PLAN.md` for the full design and `PROGRESS.md` for what is implemented and tested.
 
-Phase 1 covers boot, menus, settings, local save, and the case-data contracts. The first case, **The Missing Blue Diamond**, is planned and not yet playable.
+Phase 1 covers boot, menus, settings, local save, and the case-data contracts. Phase 2 and Phase 3 add the three investigation locations, object inspection, inventory, and the phone and security computer for **The Missing Blue Diamond**. Interviews and the final accusation are later phases.

@@ -15,6 +15,7 @@ namespace DetectiveFiles.UI
         readonly CaseCatalog _catalog;
         readonly CaseLibrary _library;
         InvestigationUi _investigation;
+        PlayerProgress _investigationProgress;
         readonly IMonetizationGateway _monetization;
         readonly VisualElement _root;
         readonly Label _status;
@@ -60,6 +61,55 @@ namespace DetectiveFiles.UI
         {
             OpenInvestigationDesk();
             return _navigator.Current == AppScreen.InvestigationHub;
+        }
+
+        public bool OpenStudyForTest()
+        {
+            RestoreProgressIfNeeded();
+            EnsureInvestigation();
+            if (_progress == null) return false;
+            _progress.currentSceneId = "study";
+            Go(AppScreen.Location);
+            return _navigator.Current == AppScreen.Location;
+        }
+
+        public bool ZoomInForTest()
+        {
+            EnsureInvestigation();
+            if (_investigation == null || _navigator.Current != AppScreen.Location) return false;
+            _investigation.ZoomBy(0.25f);
+            Render();
+            return true;
+        }
+
+        public float LocationZoomForTest => _investigation?.Zoom ?? 0f;
+
+        public bool HiddenCarpetVisibleForTest => _investigation != null && _investigation.IsHotspotShown("hs_carpet");
+
+        public bool OpenDevicesForTest()
+        {
+            RestoreProgressIfNeeded();
+            EnsureInvestigation();
+            if (_progress == null) return false;
+            _progress.currentDeviceId = "phone_marcus";
+            _progress.currentDeviceApp = "Calls";
+            _progress.currentRecordId = null;
+            Go(AppScreen.Device);
+            return _navigator.Current == AppScreen.Device;
+        }
+
+        public bool SelectRecordForTest(string recordId)
+        {
+            EnsureInvestigation();
+            if (_investigation == null) return false;
+            _investigation.SelectRecord(recordId);
+            Render();
+            return FindRecordSelected();
+        }
+
+        bool FindRecordSelected()
+        {
+            return _progress != null && !string.IsNullOrWhiteSpace(_progress.currentRecordId);
         }
 
         public void Attach()
@@ -193,7 +243,7 @@ namespace DetectiveFiles.UI
             _root.Add(Kicker("CASE FILES"));
             _root.Add(Title("Available investigations"));
             _root.Add(Subtitle(_catalog.LoadMessage));
-            _root.Add(Subtitle("Search the locations and devices. Interviews and the final accusation are not in this build."));
+            _root.Add(Subtitle("Search the rooms, inspect objects, and extract phone and computer records. Interviews and the final accusation come later."));
 
             if (_catalog.Cases != null)
             {
@@ -277,7 +327,9 @@ namespace DetectiveFiles.UI
         void EnsureInvestigation()
         {
             if (_progress == null) return;
+            if (_investigation != null && _investigationProgress == _progress) return;
             _investigation = new InvestigationUi(_library, _progress, message => ShowStatus(message), Render, Persist);
+            _investigationProgress = _progress;
         }
 
         void BuildSettings()
