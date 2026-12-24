@@ -123,6 +123,7 @@ namespace DetectiveFiles.Data
         public string id;
         public string title;
         public string description;
+        public string reverseDescription;
         public EvidenceKind kind;
         public string sceneId;
         public bool redHerring;

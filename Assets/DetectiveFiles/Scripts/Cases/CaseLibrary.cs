@@ -71,6 +71,16 @@ namespace DetectiveFiles.Cases
             return null;
         }
 
+        public DeviceData FindDevice(string deviceId)
+        {
+            if (ActiveCase?.devices == null || string.IsNullOrWhiteSpace(deviceId)) return null;
+            foreach (var item in ActiveCase.devices)
+            {
+                if (item != null && item.id == deviceId) return item;
+            }
+            return null;
+        }
+
         public DeviceRecord FindRecord(string recordId)
         {
             if (ActiveCase?.records == null) return null;
