@@ -66,28 +66,101 @@ namespace DetectiveFiles.UI
         {
             root.AddToClassList("investigation-screen");
             root.Add(Heading("INVESTIGATION", _library.ActiveCase?.title ?? "Desk overview"));
-            root.Add(Body("Search the three rooms, inspect objects, and extract records from the phone and security computer. Interviews, the evidence board, and the timeline stay closed."));
 
-            var row = Bar();
-            row.Add(ActionButton("Locations", () => OpenFirstLocation(go), true));
-            row.Add(ActionButton("Inventory", () => go(AppScreen.Inventory)));
-            row.Add(ActionButton("Devices", () => OpenDevice(go, "phone_marcus")));
-            root.Add(row);
+            var nav = new VisualElement();
+            nav.AddToClassList("desk-nav");
+            nav.Add(DeskTab("Locations", () => OpenFirstLocation(go), true));
+            nav.Add(DeskTab("Devices", () => OpenDevice(go, "phone_marcus")));
+            var inventoryGroup = new VisualElement();
+            inventoryGroup.AddToClassList("inventory-tab");
+            var inventory = DeskTab("Inventory", () => go(AppScreen.Inventory));
+            inventory.style.marginRight = 6;
+            inventoryGroup.Add(inventory);
+            var badge = new Label(Count(_progress.collectedEvidenceIds).ToString());
+            badge.AddToClassList("clue-badge");
+            badge.name = "inventory-count";
+            inventoryGroup.Add(badge);
+            nav.Add(inventoryGroup);
+            nav.Add(LockedTab("Suspects"));
+            nav.Add(LockedTab("Board"));
+            nav.Add(LockedTab("Timeline"));
+            root.Add(nav);
 
+            var locations = new VisualElement();
+            locations.AddToClassList("location-row");
             if (_library.ActiveCase?.scenes != null)
             {
                 foreach (var scene in _library.ActiveCase.scenes)
                 {
                     if (scene == null) continue;
-                    var captured = scene;
-                    root.Add(ActionButton(captured.displayName, () => OpenLocation(go, captured.id)));
+                    locations.Add(LocationCard(scene, go));
                 }
             }
-
-            root.Add(Locked("Suspects — locked until interrogation is installed"));
-            root.Add(Locked("Evidence board — locked until board review is installed"));
-            root.Add(Locked("Timeline — locked until reconstruction is installed"));
+            root.Add(locations);
             _status("Collected evidence: " + Count(_progress.collectedEvidenceIds));
+        }
+
+        VisualElement LocationCard(SceneData scene, Action<AppScreen> go)
+        {
+            var captured = scene;
+            var card = new Button(() => OpenLocation(go, captured.id));
+            card.AddToClassList("location-card");
+            card.text = string.Empty;
+            card.Add(LocationArt.Thumbnail(captured.id, "location-thumb"));
+            var title = new Label(captured.displayName);
+            title.AddToClassList("location-card-title");
+            title.pickingMode = PickingMode.Ignore;
+            var copy = new Label(captured.summary);
+            copy.AddToClassList("location-card-copy");
+            copy.pickingMode = PickingMode.Ignore;
+            var found = CluesFound(captured.id);
+            var total = ClueTotal(captured.id);
+            var badge = new Label(found + " / " + total + " clues found");
+            badge.AddToClassList("clue-badge");
+            badge.pickingMode = PickingMode.Ignore;
+            card.Add(title);
+            card.Add(copy);
+            card.Add(badge);
+            return card;
+        }
+
+        int CluesFound(string sceneId)
+        {
+            var found = 0;
+            foreach (var hotspot in HotspotsFor(sceneId))
+            {
+                if (InvestigationRules.Contains(_progress.collectedEvidenceIds, hotspot.evidenceId))
+                    found++;
+            }
+            return found;
+        }
+
+        int ClueTotal(string sceneId)
+        {
+            var total = 0;
+            foreach (var hotspot in HotspotsFor(sceneId))
+                total++;
+            return total;
+        }
+
+        static Button DeskTab(string text, Action action, bool primary = false)
+        {
+            var button = ActionButton(text, action, primary);
+            button.AddToClassList("desk-tab");
+            return button;
+        }
+
+        static VisualElement LockedTab(string text)
+        {
+            var tab = new VisualElement();
+            tab.AddToClassList("desk-tab-locked");
+            var name = new Label(text);
+            name.AddToClassList("location-card-title");
+            var lockLabel = new Label("Coming Soon");
+            lockLabel.AddToClassList("lock-label");
+            tab.Add(name);
+            tab.Add(lockLabel);
+            return tab;
         }
 
         public void BuildLocation(VisualElement root, Action<AppScreen> go)
@@ -626,13 +699,6 @@ namespace DetectiveFiles.UI
         {
             var label = new Label(text);
             label.AddToClassList("subtitle");
-            return label;
-        }
-
-        static Label Locked(string text)
-        {
-            var label = new Label(text);
-            label.AddToClassList("locked");
             return label;
         }
 
