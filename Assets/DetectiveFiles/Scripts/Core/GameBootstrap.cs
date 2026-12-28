@@ -29,6 +29,18 @@ namespace DetectiveFiles.Core
         public bool LocationArtLoadedForTest => _ui != null && _ui.LocationArtLoadedForTest;
         public bool OpenDevicesForTest() => _ui != null && _ui.OpenDevicesForTest();
         public bool SelectRecordForTest(string recordId) => _ui != null && _ui.SelectRecordForTest(recordId);
+        public bool OpenHotspotForTest(string hotspotId) => _ui != null && _ui.OpenHotspotForTest(hotspotId);
+        public bool ToggleForensicToolForTest() => _ui != null && _ui.ToggleForensicToolForTest();
+        public bool CollectInspectedEvidenceForTest() => _ui != null && _ui.CollectInspectedEvidenceForTest();
+        public bool HasCollectedEvidenceForTest(string evidenceId) => _ui != null && _ui.HasCollectedEvidenceForTest(evidenceId);
+        public bool ForensicNoteVisibleForTest => _ui != null && _ui.ForensicNoteVisibleForTest;
+
+        public bool SavedProgressHasEvidenceForTest(string evidenceId)
+        {
+            if (_save == null) return false;
+            var load = _save.TryLoadProgress();
+            return load.progress != null && DetectiveFiles.Investigation.InvestigationRules.Contains(load.progress.collectedEvidenceIds, evidenceId);
+        }
 
         public void AssignPresentation(StyleSheet styleSheet, PanelSettings settings)
         {

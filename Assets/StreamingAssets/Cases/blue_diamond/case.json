@@ -353,7 +353,8 @@
       "sceneId": "study",
       "redHerring": false,
       "contradictsStatementIds": [],
-      "reverseDescription": "The reverse of the dial plate shows no scratch from a forced entry."
+      "reverseDescription": "The reverse of the dial plate shows no scratch from a forced entry.",
+      "forensicNote": "Under magnification the dial marks are fresh oil, not glove powder."
     },
     {
       "id": "ev_latch",
@@ -363,7 +364,8 @@
       "sceneId": "study",
       "redHerring": false,
       "contradictsStatementIds": [],
-      "reverseDescription": "The inside edge of the latch holds a wet grain of soil that does not belong in a locked study."
+      "reverseDescription": "The inside edge of the latch holds a wet grain of soil that does not belong in a locked study.",
+      "forensicNote": "UV light picks out a damp soil trail from the latch down to the sill."
     },
     {
       "id": "ev_print",
@@ -389,6 +391,7 @@
       "id": "ev_carpet",
       "title": "Carpet impression",
       "description": "A narrow heel mark points from the safe toward the terrace side of the study.",
+      "forensicNote": "The magnifier shows the heel cut is fresh and still holds a grain of terrace grit.",
       "kind": 0,
       "sceneId": "study",
       "redHerring": false,
