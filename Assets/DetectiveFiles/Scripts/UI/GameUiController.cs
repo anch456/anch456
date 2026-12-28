@@ -141,11 +141,25 @@ namespace DetectiveFiles.UI
             var panelHeight = _root.resolvedStyle.height > 1f ? _root.resolvedStyle.height : 1080f;
             var scaleX = panelWidth / width;
             var scaleY = panelHeight / height;
-            _root.style.paddingLeft = Mathf.Max(28f, safe.xMin * scaleX + 16f);
-            _root.style.paddingRight = Mathf.Max(28f, (width - safe.xMax) * scaleX + 16f);
-            _root.style.paddingTop = Mathf.Max(40f, (height - safe.yMax) * scaleY + 20f);
-            _root.style.paddingBottom = Mathf.Max(24f, safe.yMin * scaleY + 12f);
+            var left = Mathf.Max(28f, safe.xMin * scaleX + 16f);
+            var right = Mathf.Max(28f, (width - safe.xMax) * scaleX + 16f);
+            var top = Mathf.Max(40f, (height - safe.yMax) * scaleY + 20f);
+            var bottom = Mathf.Max(24f, safe.yMin * scaleY + 12f);
+            var dossier = UsesDossierLayout(_navigator.Current);
+            _root.style.paddingLeft = dossier ? 0f : left;
+            _root.style.paddingRight = dossier ? 0f : right;
+            _root.style.paddingTop = dossier ? 0f : top;
+            _root.style.paddingBottom = dossier ? 0f : bottom;
             _root.style.overflow = Overflow.Visible;
+
+            var shell = _root.Q(className: "dossier-shell");
+            if (shell != null)
+            {
+                shell.style.paddingLeft = left;
+                shell.style.paddingRight = right;
+                shell.style.paddingTop = top;
+                shell.style.paddingBottom = bottom;
+            }
         }
 
         public void ShowStatus(string message, bool warning = false)
@@ -173,6 +187,9 @@ namespace DetectiveFiles.UI
         {
             _root.Clear();
             _root.AddToClassList("screen-root");
+            _root.EnableInClassList("dossier-screen", UsesDossierLayout(_navigator.Current));
+            if (UsesDossierLayout(_navigator.Current))
+                AddStudyBackdrop();
             switch (_navigator.Current)
             {
                 case AppScreen.Title:
@@ -204,33 +221,49 @@ namespace DetectiveFiles.UI
             }
 
             _status.AddToClassList("status");
-            _root.Add(_status);
+            var dossierLeft = UsesDossierLayout(_navigator.Current)
+                ? _root.Q(className: "dossier-column")
+                : null;
+            if (dossierLeft != null)
+                dossierLeft.Add(_status);
+            else
+                _root.Add(_status);
             _root.Add(_fade);
+            ApplySafeArea();
             PulseFade();
         }
 
         void BuildTitle()
         {
-            _root.Add(Kicker("CASE ARCHIVE"));
-            _root.Add(Title("Detective Files"));
-            _root.Add(Subtitle("Hidden Truth"));
-            _root.Add(Subtitle("A sealed investigation desk. Open a case, search the rooms, and check the devices."));
-            _root.Add(Button("Open the desk", () => Go(AppScreen.MainMenu), true));
+            var shell = DossierShell();
+            var left = DossierColumn(false);
+            left.Add(Crest("CASE ARCHIVE"));
+            left.Add(Title("Detective Files"));
+            left.Add(Subtitle("Hidden Truth"));
+            left.Add(Subtitle("A sealed investigation desk. Open a case, search the rooms, and check the devices."));
+            left.Add(CompactButton("Open the desk", () => Go(AppScreen.MainMenu), true));
+            shell.Add(left);
+            shell.Add(PreviewCard());
+            _root.Add(shell);
         }
 
         void BuildMenu()
         {
-            _root.Add(Kicker("INVESTIGATION DESK"));
-            _root.Add(Title("Detective Files: Hidden Truth"));
             var load = _save.TryLoadProgress();
             var canContinue = load.found && !load.corrupt && !string.IsNullOrWhiteSpace(load.progress?.caseId);
-            var row = Row();
-            var continueButton = Button("Continue", ContinueSavedCase, true);
-            continueButton.SetEnabled(canContinue);
-            row.Add(continueButton);
-            row.Add(Button("Case files", () => Go(AppScreen.CaseFiles)));
-            row.Add(Button("Settings", () => Go(AppScreen.Settings)));
-            _root.Add(row);
+            var shell = DossierShell();
+            var left = DossierColumn(false);
+            left.Add(Crest("INVESTIGATION DESK"));
+            left.Add(Title("Detective Files: Hidden Truth"));
+            left.Add(Subtitle(canContinue ? "A saved investigation is ready to resume." : "No investigation is in progress."));
+            var resume = CompactButton("Resume", ContinueSavedCase, true);
+            resume.SetEnabled(canContinue);
+            left.Add(resume);
+            left.Add(CompactButton("Case Files", () => Go(AppScreen.CaseFiles)));
+            left.Add(CompactButton("Settings", () => Go(AppScreen.Settings)));
+            shell.Add(left);
+            shell.Add(PreviewCard());
+            _root.Add(shell);
             if (load.corrupt)
                 ShowStatus(load.message, true);
             else if (canContinue)
@@ -241,10 +274,12 @@ namespace DetectiveFiles.UI
 
         void BuildCaseFiles()
         {
-            _root.Add(Kicker("CASE FILES"));
-            _root.Add(Title("Available investigations"));
-            _root.Add(Subtitle(_catalog.LoadMessage));
-            _root.Add(Subtitle("Search the rooms, inspect objects, and extract phone and computer records. Interviews and the final accusation come later."));
+            var shell = DossierShell();
+            var left = DossierColumn(false);
+            left.Add(Crest("CASE FILES"));
+            left.Add(Title("Available investigations"));
+            left.Add(Subtitle(_catalog.LoadMessage));
+            left.Add(Subtitle("Search the rooms, inspect objects, and extract phone and computer records. Interviews and the final accusation come later."));
 
             if (_catalog.Cases != null)
             {
@@ -252,11 +287,14 @@ namespace DetectiveFiles.UI
                 {
                     if (summary == null) continue;
                     var captured = summary;
-                    _root.Add(Button(captured.title, () => StartCase(captured.id), true));
+                    left.Add(CompactButton(captured.title, () => StartCase(captured.id), true));
                 }
             }
 
-            _root.Add(Button("Back", () => _navigator.Back()));
+            left.Add(CompactButton("Back", () => _navigator.Back()));
+            shell.Add(left);
+            shell.Add(PreviewCard());
+            _root.Add(shell);
             ShowStatus(_monetization.AdsRemoved
                 ? "This build runs offline. No store services are connected."
                 : "Optional services are unavailable offline.");
@@ -264,14 +302,32 @@ namespace DetectiveFiles.UI
 
         void BuildBriefing()
         {
-            _root.Add(Kicker("BRIEFING"));
-            _root.Add(Title(_library.ActiveCase?.title ?? "No case selected"));
-            _root.Add(Subtitle(_library.ActiveCase?.briefing ?? "The case file could not be loaded."));
-            var openDesk = Button("Open investigation desk", OpenInvestigationDesk, true);
-            openDesk.style.width = Length.Percent(100);
+            var shell = DossierShell();
+            var left = DossierColumn(false);
+            left.Add(Crest("BRIEFING"));
+            left.Add(Title(_library.ActiveCase?.title ?? "No case selected"));
+            left.Add(Subtitle(_library.ActiveCase?.briefing ?? "The case file could not be loaded."));
+            left.Add(Objective("Search the study, service corridor, and terrace."));
+            left.Add(Objective("Inspect objects and collect physical evidence."));
+            left.Add(Objective("Extract phone and security-computer records."));
+            var openDesk = CompactButton("Open investigation desk", OpenInvestigationDesk, true);
             openDesk.RegisterCallback<PointerUpEvent>(_ => OpenInvestigationDesk());
-            _root.Add(openDesk);
-            _root.Add(Button("Back", () => _navigator.Back()));
+            left.Add(openDesk);
+            left.Add(CompactButton("Back", () => _navigator.Back()));
+            shell.Add(left);
+
+            var right = DossierColumn(true);
+            right.Add(Crest("LOCATIONS"));
+            var strip = Row();
+            strip.Add(LocationArt.Thumbnail("study", "strip-thumb"));
+            strip.Add(LocationArt.Thumbnail("corridor", "strip-thumb"));
+            strip.Add(LocationArt.Thumbnail("terrace", "strip-thumb"));
+            right.Add(strip);
+            right.Add(Meta("Difficulty: " + DifficultyName(_library.ActiveCase?.recommendedDifficulty ?? _settings.difficulty)));
+            right.Add(Meta("Estimated time: 15–25 minutes"));
+            right.Add(Meta("Offline case"));
+            shell.Add(right);
+            _root.Add(shell);
             ShowStatus("Progress is saved when you change screens.");
         }
 
@@ -464,6 +520,125 @@ namespace DetectiveFiles.UI
             _fade.schedule.Execute(() => _fade.style.opacity = 0f).StartingIn(30);
             _fade.style.transitionDuration = new System.Collections.Generic.List<TimeValue> { new TimeValue(280, TimeUnit.Millisecond) };
             _fade.style.transitionProperty = new System.Collections.Generic.List<StylePropertyName> { new StylePropertyName("opacity") };
+        }
+
+        static bool UsesDossierLayout(AppScreen screen)
+        {
+            return screen == AppScreen.Title
+                || screen == AppScreen.MainMenu
+                || screen == AppScreen.CaseFiles
+                || screen == AppScreen.Briefing;
+        }
+
+        void AddStudyBackdrop()
+        {
+            var backdrop = new VisualElement { name = "study-backdrop" };
+            backdrop.AddToClassList("study-backdrop");
+            backdrop.pickingMode = PickingMode.Ignore;
+            LocationArt.Apply(backdrop, "study");
+            _root.Add(backdrop);
+
+            var vignette = new VisualElement { name = "vignette" };
+            vignette.AddToClassList("vignette");
+            vignette.pickingMode = PickingMode.Ignore;
+            _root.Add(vignette);
+        }
+
+        VisualElement PreviewCard()
+        {
+            var card = DossierColumn(true);
+            card.Add(Crest("ACTIVE CASE"));
+            card.Add(LocationArt.Thumbnail("study", "preview-thumb"));
+            var title = _library.ActiveCase?.title;
+            if (string.IsNullOrWhiteSpace(title))
+            {
+                var load = _save.TryLoadProgress();
+                title = load.progress?.caseId == "blue_diamond" ? "The Missing Blue Diamond" : "No case opened";
+            }
+
+            card.Add(Subtitle(title));
+            var collected = CollectedCount();
+            var total = TotalEvidenceCount();
+            card.Add(Meta(collected + " clues collected"));
+            card.Add(ProgressBar(total <= 0 ? 0f : collected / (float)total));
+            card.Add(Meta(total <= 0 ? "Open a case file to begin." : collected + " / " + total + " case records"));
+            return card;
+        }
+
+        int CollectedCount()
+        {
+            if (_progress?.collectedEvidenceIds != null && _progress.collectedEvidenceIds.Length > 0)
+                return _progress.collectedEvidenceIds.Length;
+            var load = _save.TryLoadProgress();
+            return load.progress?.collectedEvidenceIds?.Length ?? 0;
+        }
+
+        int TotalEvidenceCount()
+        {
+            if (_library.ActiveCase?.evidence != null)
+                return _library.ActiveCase.evidence.Length;
+            return 0;
+        }
+
+        static VisualElement DossierShell()
+        {
+            var shell = new VisualElement();
+            shell.AddToClassList("dossier-shell");
+            return shell;
+        }
+
+        static VisualElement DossierColumn(bool right)
+        {
+            var column = new VisualElement();
+            column.AddToClassList("dossier-column");
+            if (right) column.AddToClassList("dossier-column-right");
+            return column;
+        }
+
+        static Label Crest(string text)
+        {
+            var label = new Label(text);
+            label.AddToClassList("crest");
+            return label;
+        }
+
+        static Label Objective(string text)
+        {
+            var label = new Label("•  " + text);
+            label.AddToClassList("objective");
+            return label;
+        }
+
+        static Label Meta(string text)
+        {
+            var label = new Label(text);
+            label.AddToClassList("meta-badge");
+            return label;
+        }
+
+        static VisualElement ProgressBar(float amount)
+        {
+            var track = new VisualElement();
+            track.AddToClassList("progress-track");
+            var fill = new VisualElement();
+            fill.AddToClassList("progress-fill");
+            fill.style.width = Length.Percent(Mathf.Clamp01(amount) * 100f);
+            track.Add(fill);
+            return track;
+        }
+
+        static string DifficultyName(DetectiveFiles.Data.DifficultyLevel difficulty)
+        {
+            if (difficulty == DetectiveFiles.Data.DifficultyLevel.Story) return "Story";
+            if (difficulty == DetectiveFiles.Data.DifficultyLevel.Inspector) return "Inspector";
+            return "Detective";
+        }
+
+        static Button CompactButton(string text, Action action, bool primary = false)
+        {
+            var button = Button(text, action, primary);
+            button.AddToClassList("compact-button");
+            return button;
         }
 
         static Label Kicker(string text)

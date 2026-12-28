@@ -27,5 +27,14 @@ namespace DetectiveFiles.UI
             var key = string.IsNullOrWhiteSpace(sceneId) ? "study" : sceneId;
             return Resources.Load<Texture2D>("Locations/" + key);
         }
+
+        public static VisualElement Thumbnail(string sceneId, string className)
+        {
+            var thumb = new VisualElement();
+            thumb.AddToClassList(className);
+            thumb.pickingMode = PickingMode.Ignore;
+            Apply(thumb, sceneId);
+            return thumb;
+        }
     }
 }
