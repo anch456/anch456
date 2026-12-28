@@ -17,7 +17,8 @@ namespace DetectiveFiles.Save
         Device = 9,
         Forensic = 10,
         Suspects = 11,
-        Interrogation = 12
+        Interrogation = 12,
+        Board = 13
     }
 
     [Serializable]

@@ -85,7 +85,7 @@ namespace DetectiveFiles.UI
             inventoryGroup.Add(badge);
             nav.Add(inventoryGroup);
             nav.Add(DeskTab("Suspects", () => go(AppScreen.Suspects)));
-            nav.Add(LockedTab("Board"));
+            nav.Add(DeskTab("Board", () => go(AppScreen.Board)));
             nav.Add(LockedTab("Timeline"));
             root.Add(nav);
 
