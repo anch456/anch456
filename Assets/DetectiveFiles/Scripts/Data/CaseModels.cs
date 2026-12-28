@@ -116,6 +116,11 @@ namespace DetectiveFiles.Data
         public string evidenceId;
         public bool locked;
         public string unlockEvidenceId;
+        public string pin;
+        public string direction;
+        public string duration;
+        public string meta;
+        public bool contradiction;
     }
 
     [Serializable]

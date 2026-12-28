@@ -1,16 +1,14 @@
 # Progress
 
-Last updated: 28 Dec 2026, 06:30 IST
+Last updated: 28 Dec 2026, 06:40 IST
 
 ## Current status
 
-Crime scenes now use small brass pins instead of labeled rectangles. Each pin has a larger touch target, a checkmark after the clue is collected, and hidden clues stay unseen until the view passes their zoom threshold.
+The Devices tab is now a smartphone and a Hartwell security computer, not a plain record list.
 
-The location screen has a floating HUD: Back to Desk, the room name, and an `X/Y` clue count at the top left, with `+`, `-`, `Reset`, and `Scan` at the bottom right. Scan briefly highlights uncollected pins.
+The smartphone has Messages, Calls, Emails, Gallery, Location History, and a Locked Vault. The vault opens with PIN `1847`, which is written on the burned note in the study ash. The security computer has CCTV Logs, Financial & Access Records, and Encrypted Documents. Extract Evidence adds a record to the inventory once and then shows EXTRACTED. Conflicting phone and camera times are marked in amber, including the 21:18 call, the 21:22 location change, the 21:31 terrace photo, and the east-camera gap from 21:20 to 21:36.
 
-Tapping a pin opens the object inspector. The object can be dragged to turn, the Magnifier / UV Light control reveals a forensic note when the case file has one, and Collect as Evidence writes the clue into the saved investigation and shows a LOGGED stamp.
-
-Title, menu, case files, briefing, and the investigation desk keep the earlier dossier layout. Interviews, the evidence board, the timeline, and the final accusation are still later phases.
+Crime scenes still use brass pins and the object inspector. Interviews, the evidence board, the timeline, and the final accusation are still later phases.
 
 ## Verification
 
@@ -19,12 +17,13 @@ Title, menu, case files, briefing, and the investigation desk keep the earlier d
 | Edit Mode tests | Not run on this machine. Unity has no active license. |
 | Play Mode tests | Not run on this machine. Unity has no active license. |
 | Case file JSON | Valid |
-| Android APK | Previous Phase 2 and Phase 3 build. This pin and inspector change is not in that APK. |
+| Boot scene | `Boot.unity` still has GameBootstrap, the detective theme, and the panel settings |
+| Android APK | Previous Phase 2 and Phase 3 build. This device interface is not in that APK. |
 
 ## Test in the editor
 
-1. Open **The Missing Blue Diamond** and enter the study.
-2. Confirm the room shows small pins, not labeled boxes.
-3. Zoom in until the carpet pin appears, then tap the window latch.
-4. Turn on **Magnifier / UV Light**, read the forensic note, and tap **Collect as Evidence**.
-5. Confirm the pin shows a checkmark and the clue count increases.
+1. Open **The Missing Blue Diamond** and enter **Devices**.
+2. Switch between **Smartphone** and **Hartwell Security Computer**.
+3. Open **Calls**, extract the 21:18 call, and confirm the badge reads EXTRACTED.
+4. Open **Locked Vault**, try a wrong PIN, then enter `1847` from the burned note.
+5. On the computer, open **CCTV Logs** and compare the amber gap with the phone times.

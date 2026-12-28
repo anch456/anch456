@@ -74,5 +74,43 @@ namespace DetectiveFiles.Tests
             Assert.IsFalse(pin.ClassListContains("hotspot"));
             Assert.IsNull(pin.Q<Label>());
         }
+
+        [Test]
+        public void VaultPin_FailsWhenWrongAndSucceedsWhenItMatches()
+        {
+            var record = new DeviceRecord { id = "rec_vault", pin = "1847", locked = true };
+            Assert.IsFalse(InvestigationRules.PinMatches(record, "0000"));
+            Assert.IsFalse(InvestigationRules.PinMatches(record, "184"));
+            Assert.IsTrue(InvestigationRules.PinMatches(record, "1847"));
+            Assert.IsFalse(InvestigationRules.IsRecordUnlocked(record, new string[0], new string[0]));
+            Assert.IsTrue(InvestigationRules.IsRecordUnlocked(record, new string[0], new[] { "rec_vault" }));
+        }
+
+        [Test]
+        public void DigitalExtract_AddsEvidenceOnlyOnce()
+        {
+            var collected = InvestigationRules.AddUnique(new string[0], "ev_call");
+            collected = InvestigationRules.AddUnique(collected, "ev_call");
+            Assert.AreEqual(1, InvestigationRules.CountId(collected, "ev_call"));
+        }
+
+        [Test]
+        public void BlueDiamondCase_HasPinLockAndContradictoryDeviceTimes()
+        {
+            var path = System.IO.Path.Combine(UnityEngine.Application.dataPath, "StreamingAssets", "Cases", "blue_diamond", "case.json");
+            var data = UnityEngine.JsonUtility.FromJson<CaseData>(System.IO.File.ReadAllText(path));
+            DeviceRecord vault = null;
+            var conflicts = 0;
+            foreach (var record in data.records)
+            {
+                if (record != null && record.pin == "1847") vault = record;
+                if (record != null && record.contradiction) conflicts++;
+            }
+
+            Assert.IsNotNull(vault, "PIN-locked vault record is missing.");
+            Assert.AreEqual(4, vault.pin.Length);
+            Assert.That(data.evidence, Has.Some.Matches<EvidenceData>(item => item != null && item.id == "ev_ash" && item.description.Contains("1847")));
+            Assert.GreaterOrEqual(conflicts, 3);
+        }
     }
 }

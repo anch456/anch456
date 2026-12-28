@@ -31,9 +31,34 @@ namespace DetectiveFiles.Investigation
 
         public static bool IsRecordUnlocked(DeviceRecord record, ICollection<string> collected)
         {
+            return IsRecordUnlocked(record, collected, null);
+        }
+
+        public static bool IsRecordUnlocked(DeviceRecord record, ICollection<string> collected, ICollection<string> unlockedRecords)
+        {
             if (record == null) return false;
+            if (!string.IsNullOrWhiteSpace(record.pin))
+                return Contains(unlockedRecords, record.id);
             if (!record.locked) return true;
             return Contains(collected, record.unlockEvidenceId);
+        }
+
+        public static bool PinMatches(DeviceRecord record, string entered)
+        {
+            if (record == null || string.IsNullOrWhiteSpace(record.pin) || string.IsNullOrWhiteSpace(entered))
+                return false;
+            return record.pin == entered.Trim();
+        }
+
+        public static int CountId(ICollection<string> items, string id)
+        {
+            if (items == null || string.IsNullOrWhiteSpace(id)) return 0;
+            var count = 0;
+            foreach (var item in items)
+            {
+                if (item == id) count++;
+            }
+            return count;
         }
 
         public static bool Contains(ICollection<string> items, string id)

@@ -100,9 +100,47 @@ namespace DetectiveFiles.Tests
             Assert.IsTrue(bootstrap.SelectRecordForTest("rec_call"), "Call record did not open.");
             yield return null;
 
-            var extract = FindButton(bootstrap.InterfaceRoot, "Extract as evidence");
-            Assert.IsNotNull(extract, "Extract as evidence did not appear.");
+            var extract = FindButton(bootstrap.InterfaceRoot, "Extract Evidence");
+            Assert.IsNotNull(extract, "Extract Evidence did not appear.");
             Assert.IsTrue(extract.enabledSelf);
+        }
+
+        [UnityTest]
+        public IEnumerator VaultPin_RejectsTheWrongCodeAndOpensOn1847()
+        {
+            GameBootstrap bootstrap = null;
+            yield return LoadDesk(value => bootstrap = value);
+            Assert.IsTrue(bootstrap.OpenVaultForTest(), "Locked Vault did not open.");
+            yield return null;
+
+            Assert.IsFalse(bootstrap.SubmitPinForTest("0000"), "Wrong PIN opened the vault.");
+            yield return null;
+            Assert.IsFalse(bootstrap.IsRecordUnlockedForTest("rec_vault"), "Vault unlocked after a wrong PIN.");
+            Assert.That(bootstrap.DevicePinMessageForTest, Does.Contain("does not open"));
+
+            Assert.IsTrue(bootstrap.SubmitPinForTest("1847"), "Correct PIN did not open the vault.");
+            yield return null;
+            Assert.IsTrue(bootstrap.IsRecordUnlockedForTest("rec_vault"), "Vault stayed locked after the correct PIN.");
+        }
+
+        [UnityTest]
+        public IEnumerator DigitalExtract_DoesNotDuplicateInventoryEntries()
+        {
+            GameBootstrap bootstrap = null;
+            yield return LoadDesk(value => bootstrap = value);
+            Assert.IsTrue(bootstrap.OpenDevicesForTest(), "Devices did not open.");
+            Assert.IsTrue(bootstrap.SelectRecordForTest("rec_call"), "Call record did not open.");
+            yield return null;
+
+            Assert.IsTrue(bootstrap.ExtractSelectedRecordForTest(), "First extract failed.");
+            yield return null;
+            Assert.AreEqual(1, bootstrap.CountCollectedForTest("ev_call"));
+            Assert.IsNotNull(FindLabel(bootstrap.InterfaceRoot, "EXTRACTED"), "EXTRACTED badge did not appear.");
+
+            Assert.IsTrue(bootstrap.ExtractSelectedRecordForTest(), "Second extract failed.");
+            yield return null;
+            Assert.AreEqual(1, bootstrap.CountCollectedForTest("ev_call"), "Extracting twice duplicated the call record.");
+            Assert.IsTrue(bootstrap.SavedProgressHasEvidenceForTest("ev_call"), "Extracted call was not saved.");
         }
 
         static IEnumerator LoadDesk(System.Action<GameBootstrap> done)
