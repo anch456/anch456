@@ -36,6 +36,9 @@ namespace DetectiveFiles.Data
             var suspectIds = Ids(caseData.suspects, s => s?.id, "suspect", result);
             var statementIds = new HashSet<string>(
                 (caseData.dialogue ?? Array.Empty<DialogueNode>())
+                .Concat((caseData.suspects ?? Array.Empty<SuspectData>())
+                    .Where(suspect => suspect?.dialogueNodes != null)
+                    .SelectMany(suspect => suspect.dialogueNodes))
                 .Where(node => node != null && !string.IsNullOrWhiteSpace(node.statementId))
                 .Select(node => node.statementId));
             var contradictionIds = Ids(caseData.contradictions, c => c?.id, "contradiction", result);
@@ -72,7 +75,7 @@ namespace DetectiveFiles.Data
             foreach (var contradiction in caseData.contradictions ?? Array.Empty<ContradictionData>())
             {
                 if (contradiction == null) continue;
-                if (!statementIds.Contains(contradiction.statementId))
+                if (!string.IsNullOrWhiteSpace(contradiction.statementId) && !statementIds.Contains(contradiction.statementId))
                     result.Add($"Contradiction '{contradiction.id}' points at missing statement '{contradiction.statementId}'.");
                 var hasEvidence = !string.IsNullOrWhiteSpace(contradiction.conflictingEvidenceId);
                 var hasStatement = !string.IsNullOrWhiteSpace(contradiction.conflictingStatementId);
@@ -98,7 +101,174 @@ namespace DetectiveFiles.Data
             }
 
             ValidateSolution(caseData, result, evidenceIds, suspectIds, contradictionIds, timelineIds);
+            ValidateInterrogation(caseData, result, evidenceIds, suspectIds);
             return result;
+        }
+
+        static void ValidateInterrogation(
+            CaseData caseData,
+            CaseValidationResult result,
+            HashSet<string> evidenceIds,
+            HashSet<string> suspectIds)
+        {
+            if (!UsesInterrogationGraph(caseData))
+                return;
+
+            var nodes = CollectNodes(caseData);
+            var nodeIds = new HashSet<string>();
+            foreach (var node in nodes)
+            {
+                if (node == null || string.IsNullOrWhiteSpace(node.id))
+                {
+                    result.Add("An interrogation node is missing an id.");
+                    continue;
+                }
+                if (!nodeIds.Add(node.id))
+                    result.Add($"Duplicate interrogation node id '{node.id}'.");
+            }
+
+            foreach (var suspect in caseData.suspects ?? Array.Empty<SuspectData>())
+            {
+                if (suspect == null) continue;
+                if (string.IsNullOrWhiteSpace(suspect.startingNodeId) || !nodeIds.Contains(suspect.startingNodeId))
+                    result.Add($"Suspect '{suspect.id}' needs a valid startingNodeId.");
+            }
+
+            foreach (var node in nodes)
+            {
+                if (node?.choices == null) continue;
+                foreach (var choice in node.choices)
+                {
+                    if (choice == null) continue;
+                    if (string.IsNullOrWhiteSpace(choice.nextNodeId) || !nodeIds.Contains(choice.nextNodeId))
+                        result.Add($"Choice '{choice.id}' on node '{node.id}' points at missing node '{choice.nextNodeId}'.");
+                    if (!string.IsNullOrWhiteSpace(choice.requiredEvidenceId) && !evidenceIds.Contains(choice.requiredEvidenceId))
+                        result.Add($"Choice '{choice.id}' requires missing evidence '{choice.requiredEvidenceId}'.");
+                }
+            }
+
+            var reachableContradictions = 0;
+            foreach (var contradiction in caseData.contradictions ?? Array.Empty<ContradictionData>())
+            {
+                if (contradiction == null) continue;
+                var evidenceId = RequiredEvidence(contradiction);
+                if (string.IsNullOrWhiteSpace(contradiction.targetNodeId) || !nodeIds.Contains(contradiction.targetNodeId))
+                    result.Add($"Contradiction '{contradiction.id}' points at missing node '{contradiction.targetNodeId}'.");
+                if (!string.IsNullOrWhiteSpace(contradiction.rewardNextNodeId) && !nodeIds.Contains(contradiction.rewardNextNodeId))
+                    result.Add($"Contradiction '{contradiction.id}' reward points at missing node '{contradiction.rewardNextNodeId}'.");
+                if (string.IsNullOrWhiteSpace(evidenceId) || !evidenceIds.Contains(evidenceId))
+                    result.Add($"Contradiction '{contradiction.id}' requires missing evidence '{evidenceId}'.");
+                if (!string.IsNullOrWhiteSpace(contradiction.suspectId) && !suspectIds.Contains(contradiction.suspectId))
+                    result.Add($"Contradiction '{contradiction.id}' points at missing suspect '{contradiction.suspectId}'.");
+                if (IsReachableContradiction(caseData, contradiction, nodeIds))
+                    reachableContradictions++;
+            }
+
+            if ((caseData.suspects ?? Array.Empty<SuspectData>()).Length > 0 && reachableContradictions < 3)
+                result.Add("A case with suspects needs at least 3 reachable contradictions.");
+        }
+
+        static bool UsesInterrogationGraph(CaseData caseData)
+        {
+            foreach (var suspect in caseData.suspects ?? Array.Empty<SuspectData>())
+            {
+                if (suspect == null) continue;
+                if (!string.IsNullOrWhiteSpace(suspect.startingNodeId)) return true;
+                if (suspect.dialogueNodes != null && suspect.dialogueNodes.Count > 0) return true;
+            }
+
+            foreach (var node in caseData.dialogue ?? Array.Empty<DialogueNode>())
+            {
+                if (node?.choices != null && node.choices.Count > 0) return true;
+            }
+
+            foreach (var contradiction in caseData.contradictions ?? Array.Empty<ContradictionData>())
+            {
+                if (contradiction != null && !string.IsNullOrWhiteSpace(contradiction.targetNodeId))
+                    return true;
+            }
+
+            return false;
+        }
+
+        static List<DialogueNode> CollectNodes(CaseData caseData)
+        {
+            var nodes = new List<DialogueNode>();
+            foreach (var node in caseData.dialogue ?? Array.Empty<DialogueNode>())
+            {
+                if (node != null) nodes.Add(node);
+            }
+
+            foreach (var suspect in caseData.suspects ?? Array.Empty<SuspectData>())
+            {
+                if (suspect?.dialogueNodes == null) continue;
+                foreach (var node in suspect.dialogueNodes)
+                {
+                    if (node != null) nodes.Add(node);
+                }
+            }
+
+            return nodes;
+        }
+
+        static bool IsReachableContradiction(CaseData caseData, ContradictionData contradiction, HashSet<string> nodeIds)
+        {
+            if (contradiction == null || string.IsNullOrWhiteSpace(contradiction.targetNodeId) || !nodeIds.Contains(contradiction.targetNodeId))
+                return false;
+            var evidenceId = RequiredEvidence(contradiction);
+            if (string.IsNullOrWhiteSpace(evidenceId)) return false;
+
+            var reachable = new HashSet<string>();
+            var pending = new Queue<string>();
+            foreach (var suspect in caseData.suspects ?? Array.Empty<SuspectData>())
+            {
+                if (suspect == null || string.IsNullOrWhiteSpace(suspect.startingNodeId)) continue;
+                if (!string.IsNullOrWhiteSpace(contradiction.suspectId) && suspect.id != contradiction.suspectId) continue;
+                pending.Enqueue(suspect.startingNodeId);
+            }
+
+            var nodes = CollectNodes(caseData);
+            while (pending.Count > 0)
+            {
+                var id = pending.Dequeue();
+                if (!reachable.Add(id)) continue;
+                var node = nodes.Find(item => item != null && item.id == id);
+                if (node?.choices == null) continue;
+                foreach (var choice in node.choices)
+                {
+                    if (choice != null && !string.IsNullOrWhiteSpace(choice.nextNodeId))
+                        pending.Enqueue(choice.nextNodeId);
+                }
+            }
+
+            foreach (var item in caseData.contradictions ?? Array.Empty<ContradictionData>())
+            {
+                if (item != null && reachable.Contains(item.targetNodeId) && !string.IsNullOrWhiteSpace(item.rewardNextNodeId))
+                    pending.Enqueue(item.rewardNextNodeId);
+            }
+
+            while (pending.Count > 0)
+            {
+                var id = pending.Dequeue();
+                if (!reachable.Add(id)) continue;
+                var node = nodes.Find(item => item != null && item.id == id);
+                if (node?.choices == null) continue;
+                foreach (var choice in node.choices)
+                {
+                    if (choice != null && !string.IsNullOrWhiteSpace(choice.nextNodeId))
+                        pending.Enqueue(choice.nextNodeId);
+                }
+            }
+
+            return reachable.Contains(contradiction.targetNodeId);
+        }
+
+        static string RequiredEvidence(ContradictionData contradiction)
+        {
+            if (contradiction == null) return null;
+            return string.IsNullOrWhiteSpace(contradiction.requiredEvidenceId)
+                ? contradiction.conflictingEvidenceId
+                : contradiction.requiredEvidenceId;
         }
 
         static void ValidateSolution(

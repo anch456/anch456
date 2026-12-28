@@ -1,7 +1,18 @@
 using System;
+using System.Collections.Generic;
 
 namespace DetectiveFiles.Data
 {
+    public enum DialogueExpression
+    {
+        Neutral = 0,
+        Calm = 1,
+        Guarded = 2,
+        Nervous = 3,
+        Defensive = 4,
+        Cornered = 5
+    }
+
     public enum CaseMode
     {
         Campaign = 0,
@@ -142,12 +153,20 @@ namespace DetectiveFiles.Data
     {
         public string id;
         public string displayName;
+        public string fullName;
         public string role;
+        public int age;
         public string history;
+        public string summary;
         public string alibi;
         public string motive;
+        public string motiveHint;
         public string[] relationshipIds = Array.Empty<string>();
+        public string[] relationships = Array.Empty<string>();
         public string portraitKey;
+        public string portraitResourcePath;
+        public string startingNodeId;
+        public List<DialogueNode> dialogueNodes = new List<DialogueNode>();
     }
 
     [Serializable]
@@ -156,10 +175,26 @@ namespace DetectiveFiles.Data
         public string id;
         public string suspectId;
         public string statementId;
+        public string speakerName;
         public string text;
+        public string statementText;
         public string expression;
+        public DialogueExpression expressionKind;
+        public bool isConfrontable;
+        public string contradictionId;
         public string[] requiredEvidenceIds = Array.Empty<string>();
         public string[] nextNodeIds = Array.Empty<string>();
+        public List<DialogueChoice> choices = new List<DialogueChoice>();
+    }
+
+    [Serializable]
+    public class DialogueChoice
+    {
+        public string id;
+        public string label;
+        public string nextNodeId;
+        public string requiredEvidenceId;
+        public string marksStatementFlag;
     }
 
     [Serializable]
@@ -167,9 +202,15 @@ namespace DetectiveFiles.Data
     {
         public string id;
         public string statementId;
+        public string suspectId;
+        public string targetNodeId;
         public string conflictingEvidenceId;
+        public string requiredEvidenceId;
         public string conflictingStatementId;
+        public string title;
         public string explanation;
+        public string rewardNextNodeId;
+        public int pointsValue;
     }
 
     [Serializable]
