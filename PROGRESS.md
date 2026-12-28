@@ -1,40 +1,30 @@
 # Progress
 
-Last updated: 24 Dec 2026, 06:35 IST
+Last updated: 28 Dec 2026, 06:30 IST
 
 ## Current status
 
-The Hartwell study was drawing colored blocks because the project had no location images. The case file and save library were loading. The missing piece was room art.
+Crime scenes now use small brass pins instead of labeled rectangles. Each pin has a larger touch target, a checkmark after the clue is collected, and hidden clues stay unseen until the view passes their zoom threshold.
 
-Study, corridor, and terrace images are now in the project and loaded onto the location screen. Clue marks sit on the matching objects. The new Android APK includes those images.
+The location screen has a floating HUD: Back to Desk, the room name, and an `X/Y` clue count at the top left, with `+`, `-`, `Reset`, and `Scan` at the bottom right. Scan briefly highlights uncollected pins.
 
-Phase 2 and Phase 3 investigation systems remain in place. Interviews, the evidence board, the timeline, and the final accusation are still later phases.
+Tapping a pin opens the object inspector. The object can be dragged to turn, the Magnifier / UV Light control reveals a forensic note when the case file has one, and Collect as Evidence writes the clue into the saved investigation and shows a LOGGED stamp.
+
+Title, menu, case files, briefing, and the investigation desk keep the earlier dossier layout. Interviews, the evidence board, the timeline, and the final accusation are still later phases.
 
 ## Verification
 
 | Check | Result |
 |---|---|
-| Edit Mode tests | 17 passed, 0 failed |
-| Play Mode tests | 4 passed, 0 failed, including study image load |
-| Android APK | Built, debug-signed, ARM64, version code 3 |
-| Location images inside APK | study, corridor, and terrace, about 308 KB each |
+| Edit Mode tests | Not run on this machine. Unity has no active license. |
+| Play Mode tests | Not run on this machine. Unity has no active license. |
+| Case file JSON | Valid |
+| Android APK | Previous Phase 2 and Phase 3 build. This pin and inspector change is not in that APK. |
 
-## Cause of the blocky study
-
-- No location image files were in the project.
-- The location screen painted placeholder rectangles instead of loading art.
-- The case library itself was loading. The study name and clue labels came from the case file.
-
-## Phone install
-
-Download:
-https://github.com/anch456/anch456/raw/cursor/phase23-complete-f6d4/Builds/DetectiveFiles-HiddenTruth.apk
-
-Uninstall the previous test build first if Android says the package conflicts. Then install this APK.
-
-## Test in the new build
+## Test in the editor
 
 1. Open **The Missing Blue Diamond** and enter the study.
-2. Confirm the room shows the study image, with the safe, fireplace, and window.
-3. Tap the safe, zoom in for the carpet mark, and check the corridor and terrace images.
-4. Open **Devices** and extract a record.
+2. Confirm the room shows small pins, not labeled boxes.
+3. Zoom in until the carpet pin appears, then tap the window latch.
+4. Turn on **Magnifier / UV Light**, read the forensic note, and tap **Collect as Evidence**.
+5. Confirm the pin shows a checkmark and the clue count increases.

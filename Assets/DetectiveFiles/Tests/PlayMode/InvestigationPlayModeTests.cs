@@ -30,7 +30,62 @@ namespace DetectiveFiles.Tests
 
             Assert.GreaterOrEqual(bootstrap.LocationZoomForTest, 1.55f);
             Assert.IsTrue(bootstrap.HiddenCarpetVisibleForTest, "Close view did not reveal the carpet mark.");
-            Assert.IsNotNull(FindLabel(bootstrap.InterfaceRoot, "Carpet mark"), "Carpet mark was not drawn.");
+            Assert.IsNotNull(bootstrap.InterfaceRoot.Q("pin-hs_carpet"), "Carpet pin was not drawn.");
+        }
+
+        [UnityTest]
+        public IEnumerator StudyPins_ReplaceTheOldHotspotBoxes()
+        {
+            GameBootstrap bootstrap = null;
+            yield return LoadDesk(value => bootstrap = value);
+            Assert.IsTrue(bootstrap.OpenStudyForTest(), "Study did not open.");
+            yield return null;
+            yield return null;
+
+            var pins = bootstrap.InterfaceRoot.Query(className: "hotspot-pin").ToList();
+            Assert.Greater(pins.Count, 0, "Study pins did not appear.");
+            Assert.AreEqual(0, bootstrap.InterfaceRoot.Query(className: "hotspot").ToList().Count, "Old hotspot boxes are still drawn.");
+            foreach (var pin in pins)
+            {
+                Assert.GreaterOrEqual(pin.resolvedStyle.width, 48f, "Pin hit target is smaller than 48px.");
+                Assert.LessOrEqual(pin.resolvedStyle.width, 64f, "Pin hit target is oversized.");
+                var reticle = pin.Q(className: "hotspot-reticle");
+                Assert.IsNotNull(reticle, "Pin reticle is missing.");
+                Assert.GreaterOrEqual(reticle.resolvedStyle.width, 28f);
+                Assert.LessOrEqual(reticle.resolvedStyle.width, 36f);
+                Assert.AreNotEqual(new Color(0.77f, 0.65f, 0.45f, 0.18f), pin.resolvedStyle.backgroundColor);
+            }
+
+            Assert.IsNotNull(FindButton(bootstrap.InterfaceRoot, "Back to Desk"));
+            Assert.IsNotNull(FindButton(bootstrap.InterfaceRoot, "Scan"));
+            Assert.IsNotNull(bootstrap.InterfaceRoot.Q<Label>("scene-clue-count"));
+        }
+
+        [UnityTest]
+        public IEnumerator ForensicInspect_CollectsEvidenceAndSavesProgress()
+        {
+            GameBootstrap bootstrap = null;
+            yield return LoadDesk(value => bootstrap = value);
+            Assert.IsTrue(bootstrap.OpenStudyForTest(), "Study did not open.");
+            Assert.IsTrue(bootstrap.OpenHotspotForTest("hs_latch"), "Window latch inspector did not open.");
+            yield return null;
+
+            Assert.IsNotNull(bootstrap.InterfaceRoot.Q("object-inspector"), "Object inspector modal is missing.");
+            Assert.IsNotNull(FindButton(bootstrap.InterfaceRoot, "Collect as Evidence"), "Collect as Evidence is missing.");
+            Assert.IsTrue(bootstrap.ToggleForensicToolForTest(), "Magnifier / UV Light did not turn on.");
+            yield return null;
+
+            Assert.IsTrue(bootstrap.ForensicNoteVisibleForTest, "Forensic note stayed hidden.");
+            var note = bootstrap.InterfaceRoot.Q<Label>("forensic-note");
+            Assert.IsNotNull(note);
+            Assert.That(note.text, Does.Contain("UV light"));
+
+            Assert.IsTrue(bootstrap.CollectInspectedEvidenceForTest(), "Collecting the latch failed.");
+            yield return null;
+
+            Assert.IsTrue(bootstrap.HasCollectedEvidenceForTest("ev_latch"), "PlayerProgress did not record the latch.");
+            Assert.IsTrue(bootstrap.SavedProgressHasEvidenceForTest("ev_latch"), "SaveService did not store the latch.");
+            Assert.IsNotNull(FindLabel(bootstrap.InterfaceRoot, "LOGGED"), "LOGGED stamp did not appear.");
         }
 
         [UnityTest]

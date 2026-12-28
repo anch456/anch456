@@ -29,13 +29,13 @@ namespace DetectiveFiles.UI
         Vector2 _panStart;
         float _pinchStart;
         float _zoomStart = 1f;
-        float _inspectAngle;
-        Vector2 _inspectOffset;
         readonly bool[] _dustCells = new bool[DustColumns * DustRows];
         VisualElement _canvas;
         VisualElement _hotspotLayer;
         Button _forensicCollect;
         bool _locationArtLoaded;
+        bool _scanActive;
+        readonly ObjectInspectorUi _inspector = new ObjectInspectorUi();
 
         public InvestigationUi(CaseLibrary library, PlayerProgress progress, Action<string> status, Action refresh, Action persist)
         {
@@ -50,6 +50,8 @@ namespace DetectiveFiles.UI
         public float Zoom => _zoom;
         public bool LocationArtLoaded => _locationArtLoaded;
         public int DustPercent => InvestigationRules.DustCoverage(_dustCells);
+        public bool ForensicNoteVisible => _inspector.ForensicNoteVisible;
+        public bool ForensicToolOn => _inspector.ToolOn;
 
         public bool IsHotspotShown(string hotspotId)
         {
@@ -166,13 +168,13 @@ namespace DetectiveFiles.UI
         public void BuildLocation(VisualElement root, Action<AppScreen> go)
         {
             root.AddToClassList("investigation-screen");
+            root.AddToClassList("scene-screen");
             var scene = FindScene(_progress.currentSceneId) ?? FindScene("study");
             _progress.currentSceneId = scene.id;
-            root.Add(Heading("LOCATION", scene.displayName));
-            root.Add(Body(scene.summary + " Drag to pan. Pinch or use zoom. Hidden marks appear when the view is closer."));
 
             var stage = new VisualElement();
             stage.AddToClassList("scene-stage");
+            stage.AddToClassList("scene-stage-full");
             _canvas = new VisualElement();
             _canvas.AddToClassList("scene-canvas");
             _locationArtLoaded = LocationArt.Apply(_canvas, scene.id);
@@ -208,83 +210,103 @@ namespace DetectiveFiles.UI
                     stage.ReleasePointer(evt.pointerId);
             });
             stage.schedule.Execute(() => UpdatePinch(go)).Every(50);
+            stage.Add(BuildHud(scene, go));
             root.Add(stage);
-
-            var zoomRow = Bar();
-            zoomRow.Add(ActionButton("Zoom in", () => SetZoom(_zoom + 0.25f, true, go)));
-            zoomRow.Add(ActionButton("Zoom out", () => SetZoom(_zoom - 0.25f, true, go)));
-            zoomRow.Add(ActionButton("Desk", () => go(AppScreen.InvestigationHub)));
-            root.Add(zoomRow);
             if (_locationArtLoaded)
                 _status(_zoom < 1.45f ? "Some marks stay hidden until the view is closer." : "Close view. Hidden marks can be tapped.");
         }
 
+        VisualElement BuildHud(SceneData scene, Action<AppScreen> go)
+        {
+            var hud = new VisualElement { name = "scene-hud" };
+            hud.AddToClassList("scene-hud");
+            hud.pickingMode = PickingMode.Ignore;
+
+            var top = new VisualElement();
+            top.AddToClassList("scene-hud-top");
+            var back = HudPill("Back to Desk", () => go(AppScreen.InvestigationHub));
+            top.Add(back);
+            var title = new Label(scene.displayName);
+            title.AddToClassList("scene-hud-title");
+            top.Add(title);
+            var found = CluesFound(scene.id);
+            var total = ClueTotal(scene.id);
+            var counter = new Label(found + "/" + total) { name = "scene-clue-count" };
+            counter.AddToClassList("scene-hud-count");
+            top.Add(counter);
+            hud.Add(top);
+
+            var bottom = new VisualElement();
+            bottom.AddToClassList("scene-hud-bottom");
+            bottom.Add(HudPill("+", () => SetZoom(_zoom + 0.25f, true, go)));
+            bottom.Add(HudPill("-", () => SetZoom(_zoom - 0.25f, true, go)));
+            bottom.Add(HudPill("Reset", () =>
+            {
+                _pan = Vector2.zero;
+                SetZoom(1f, true, go);
+            }));
+            bottom.Add(HudPill("Scan", () => PulseScan()));
+            hud.Add(bottom);
+            return hud;
+        }
+
+        void PulseScan()
+        {
+            _scanActive = true;
+            if (_hotspotLayer == null) return;
+            foreach (var pin in _hotspotLayer.Query(className: "hotspot-pin").ToList())
+            {
+                if (pin.ClassListContains("hotspot-pin-collected")) continue;
+                pin.AddToClassList("hotspot-pin-scan");
+            }
+
+            _hotspotLayer.schedule.Execute(() =>
+            {
+                _scanActive = false;
+                if (_hotspotLayer == null) return;
+                foreach (var pin in _hotspotLayer.Query(className: "hotspot-pin").ToList())
+                    pin.RemoveFromClassList("hotspot-pin-scan");
+            }).StartingIn(1200);
+        }
+
         public void BuildInspect(VisualElement root, Action<AppScreen> go)
         {
-            root.AddToClassList("investigation-screen");
+            BuildLocation(root, go);
             var hotspot = _library.FindHotspot(_progress.currentHotspotId);
             var evidence = hotspot == null ? null : _library.FindEvidence(hotspot.evidenceId);
             if (hotspot != null)
                 _progress.examinedHotspotIds = InvestigationRules.AddUnique(_progress.examinedHotspotIds, hotspot.id);
 
-            root.Add(Heading("INSPECT", evidence?.title ?? "Object"));
-            var detail = Body(InspectText(evidence));
-            root.Add(detail);
-            root.Add(Body("Drag to move the object. Drag sideways to turn it. The reverse side can show a closer detail."));
-
-            var stage = new VisualElement();
-            stage.AddToClassList("inspect-stage");
-            var item = new Label(InspectFace(evidence));
-            item.AddToClassList("inspect-object");
-            item.style.translate = new Translate(_inspectOffset.x, _inspectOffset.y);
-            item.style.rotate = new Rotate(_inspectAngle);
-            var turning = false;
-            var start = Vector2.zero;
-            var startAngle = 0f;
-            var startOffset = Vector2.zero;
-            item.RegisterCallback<PointerDownEvent>(evt =>
-            {
-                turning = true;
-                start = evt.position;
-                startAngle = _inspectAngle;
-                startOffset = _inspectOffset;
-                item.CapturePointer(evt.pointerId);
-            });
-            item.RegisterCallback<PointerMoveEvent>(evt =>
-            {
-                if (!turning) return;
-                var delta = (Vector2)evt.position - start;
-                _inspectOffset = startOffset + new Vector2(delta.x * 0.35f, delta.y * 0.35f);
-                _inspectAngle = startAngle + delta.x * 0.45f;
-                item.style.translate = new Translate(_inspectOffset.x, _inspectOffset.y);
-                item.style.rotate = new Rotate(_inspectAngle);
-                var reverse = InvestigationRules.ReverseSideVisible(_inspectAngle);
-                item.text = reverse ? "Reverse side" : InspectFace(evidence);
-                detail.text = reverse && !string.IsNullOrWhiteSpace(evidence?.reverseDescription)
-                    ? evidence.reverseDescription
-                    : InspectText(evidence);
-            });
-            item.RegisterCallback<PointerUpEvent>(evt =>
-            {
-                turning = false;
-                if (item.HasPointerCapture(evt.pointerId))
-                    item.ReleasePointer(evt.pointerId);
-            });
-            stage.Add(item);
-            root.Add(stage);
-
-            var row = Bar();
-            row.Add(ActionButton("Turn left", () => Turn(-90f, item, detail, evidence)));
-            row.Add(ActionButton("Turn right", () => Turn(90f, item, detail, evidence)));
-            if (evidence != null && !InvestigationRules.Contains(_progress.collectedEvidenceIds, evidence.id))
-                row.Add(ActionButton("Collect evidence", () => Collect(evidence.id), true));
-            if (hotspot != null && hotspot.forensic)
-                row.Add(ActionButton("Forensic dusting", () => go(AppScreen.Forensic)));
-            row.Add(ActionButton("Back to location", () => go(AppScreen.Location)));
-            root.Add(row);
+            var collected = evidence != null && InvestigationRules.Contains(_progress.collectedEvidenceIds, evidence.id);
+            root.Add(_inspector.Build(
+                hotspot,
+                evidence,
+                collected,
+                () =>
+                {
+                    if (evidence != null) Collect(evidence.id);
+                },
+                () => go(AppScreen.Forensic),
+                () => go(AppScreen.Location),
+                _refresh));
             _status(evidence != null && evidence.redHerring
                 ? "This may be a distraction. Collect it only if you want the record."
-                : "Collected items go to the inventory.");
+                : "Drag the object to turn it. Use Magnifier / UV Light for hidden detail.");
+        }
+
+        public bool OpenHotspot(string hotspotId)
+        {
+            var hotspot = _library.FindHotspot(hotspotId);
+            if (hotspot == null) return false;
+            _progress.currentSceneId = hotspot.sceneId;
+            _progress.currentHotspotId = hotspot.id;
+            _inspector.ResetFor(hotspot.id);
+            return true;
+        }
+
+        public void ToggleForensicTool()
+        {
+            _inspector.ToggleTool();
         }
 
         public void BuildForensic(VisualElement root, Action<AppScreen> go)
@@ -511,6 +533,11 @@ namespace DetectiveFiles.UI
             _refresh();
         }
 
+        public void CollectEvidence(string evidenceId)
+        {
+            Collect(evidenceId);
+        }
+
         void Collect(string evidenceId)
         {
             _progress.collectedEvidenceIds = InvestigationRules.AddUnique(_progress.collectedEvidenceIds, evidenceId);
@@ -551,24 +578,54 @@ namespace DetectiveFiles.UI
             {
                 if (!InvestigationRules.IsHotspotVisible(hotspot, _progress.collectedEvidenceIds, _zoom))
                     continue;
-                var captured = hotspot;
-                var collected = InvestigationRules.Contains(_progress.collectedEvidenceIds, captured.evidenceId);
-                var mark = new Label(collected ? captured.label + " · saved" : captured.label);
-                mark.AddToClassList("hotspot");
-                if (captured.hidden) mark.AddToClassList("hotspot-hidden");
-                if (collected) mark.AddToClassList("hotspot-collected");
-                mark.style.left = Length.Percent(captured.x * 100f);
-                mark.style.top = Length.Percent(captured.y * 100f);
-                mark.style.width = Length.Percent(Mathf.Max(8f, captured.width * 100f));
-                mark.style.height = Length.Percent(Mathf.Max(8f, captured.height * 100f));
-                mark.RegisterCallback<PointerDownEvent>(evt => evt.StopPropagation());
-                mark.RegisterCallback<ClickEvent>(_ =>
-                {
-                    _progress.currentHotspotId = captured.id;
-                    go(AppScreen.Inspect);
-                });
-                _hotspotLayer.Add(mark);
+                _hotspotLayer.Add(CreatePin(hotspot, go));
             }
+        }
+
+        public static VisualElement CreateHotspotPin(HotspotData hotspot, bool collected)
+        {
+            var pin = new VisualElement { name = "pin-" + hotspot.id };
+            pin.AddToClassList("hotspot-pin");
+            if (hotspot.hidden) pin.AddToClassList("hotspot-pin-glint");
+            if (collected) pin.AddToClassList("hotspot-pin-collected");
+            pin.style.left = Length.Percent((hotspot.x + hotspot.width * 0.5f) * 100f);
+            pin.style.top = Length.Percent((hotspot.y + hotspot.height * 0.5f) * 100f);
+            pin.style.width = 52;
+            pin.style.height = 52;
+            pin.style.translate = new Translate(Length.Percent(-50), Length.Percent(-50));
+
+            var reticle = new VisualElement();
+            reticle.AddToClassList("hotspot-reticle");
+            reticle.pickingMode = PickingMode.Ignore;
+            if (collected)
+            {
+                var check = new Label("✓");
+                check.AddToClassList("hotspot-check");
+                check.pickingMode = PickingMode.Ignore;
+                reticle.Add(check);
+            }
+
+            pin.Add(reticle);
+            return pin;
+        }
+
+        VisualElement CreatePin(HotspotData hotspot, Action<AppScreen> go)
+        {
+            var captured = hotspot;
+            var collected = InvestigationRules.Contains(_progress.collectedEvidenceIds, captured.evidenceId);
+            var pin = CreateHotspotPin(captured, collected);
+            if (_scanActive && !collected) pin.AddToClassList("hotspot-pin-scan");
+            pin.RegisterCallback<PointerDownEvent>(evt => evt.StopPropagation());
+            pin.RegisterCallback<ClickEvent>(_ =>
+            {
+                _progress.currentHotspotId = captured.id;
+                go(AppScreen.Inspect);
+            });
+            pin.schedule.Execute(() =>
+            {
+                pin.ToggleInClassList("hotspot-pin-pulse");
+            }).Every(700);
+            return pin;
         }
 
         void UpdatePinch(Action<AppScreen> go)
@@ -601,17 +658,6 @@ namespace DetectiveFiles.UI
             _canvas.style.transformOrigin = new TransformOrigin(Length.Percent(0), Length.Percent(0));
         }
 
-        void Turn(float delta, Label item, Label detail, EvidenceData evidence)
-        {
-            _inspectAngle += delta;
-            item.style.rotate = new Rotate(_inspectAngle);
-            var reverse = InvestigationRules.ReverseSideVisible(_inspectAngle);
-            item.text = reverse ? "Reverse side" : InspectFace(evidence);
-            detail.text = reverse && !string.IsNullOrWhiteSpace(evidence?.reverseDescription)
-                ? evidence.reverseDescription
-                : InspectText(evidence);
-        }
-
         void PaintDust(VisualElement pad, VisualElement[] cells, Label meter, Vector2 local)
         {
             var width = Mathf.Max(1f, pad.resolvedStyle.width);
@@ -635,10 +681,6 @@ namespace DetectiveFiles.UI
                 return note.Contains("camera") || note.Contains("21:31") || note.Contains("sill");
             return false;
         }
-
-        static string InspectText(EvidenceData evidence) => evidence?.description ?? "This object is no longer available.";
-
-        static string InspectFace(EvidenceData evidence) => evidence?.title ?? "Object";
 
         IEnumerable<string> AppsFor(DeviceData device)
         {
@@ -714,6 +756,13 @@ namespace DetectiveFiles.UI
             var button = new Button(action) { text = text };
             button.AddToClassList("menu-button");
             if (primary) button.AddToClassList("primary-button");
+            return button;
+        }
+
+        static Button HudPill(string text, Action action)
+        {
+            var button = new Button(action) { text = text };
+            button.AddToClassList("hud-pill");
             return button;
         }
     }

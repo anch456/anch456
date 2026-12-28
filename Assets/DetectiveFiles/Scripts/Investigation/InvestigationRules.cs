@@ -11,9 +11,22 @@ namespace DetectiveFiles.Investigation
             if (hotspot == null) return false;
             if (!string.IsNullOrWhiteSpace(hotspot.requiredEvidenceId) && !Contains(collected, hotspot.requiredEvidenceId))
                 return false;
-            if (hotspot.hidden && zoom < hotspot.revealZoom)
+            if (hotspot.hidden && zoom < RevealZoom(hotspot))
                 return false;
             return true;
+        }
+
+        public static float RevealZoom(HotspotData hotspot)
+        {
+            if (hotspot == null) return 1.45f;
+            return hotspot.minZoom > 0f ? hotspot.minZoom : hotspot.revealZoom;
+        }
+
+        public static string ForensicNote(EvidenceData evidence)
+        {
+            if (evidence == null || string.IsNullOrWhiteSpace(evidence.forensicNote))
+                return string.Empty;
+            return evidence.forensicNote;
         }
 
         public static bool IsRecordUnlocked(DeviceRecord record, ICollection<string> collected)

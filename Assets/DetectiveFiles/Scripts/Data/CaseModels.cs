@@ -90,6 +90,7 @@ namespace DetectiveFiles.Data
         public float height;
         public bool hidden;
         public float revealZoom = 1.45f;
+        public float minZoom;
         public string requiredEvidenceId;
         public bool inspectable = true;
         public bool forensic;
@@ -124,6 +125,7 @@ namespace DetectiveFiles.Data
         public string title;
         public string description;
         public string reverseDescription;
+        public string forensicNote;
         public EvidenceKind kind;
         public string sceneId;
         public bool redHerring;

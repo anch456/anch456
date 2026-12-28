@@ -108,6 +108,41 @@ namespace DetectiveFiles.UI
             return FindRecordSelected();
         }
 
+        public bool OpenHotspotForTest(string hotspotId)
+        {
+            RestoreProgressIfNeeded();
+            EnsureInvestigation();
+            if (_investigation == null || !_investigation.OpenHotspot(hotspotId)) return false;
+            Go(AppScreen.Inspect);
+            return _navigator.Current == AppScreen.Inspect;
+        }
+
+        public bool ToggleForensicToolForTest()
+        {
+            EnsureInvestigation();
+            if (_investigation == null || _navigator.Current != AppScreen.Inspect) return false;
+            _investigation.ToggleForensicTool();
+            Render();
+            return _investigation.ForensicToolOn;
+        }
+
+        public bool CollectInspectedEvidenceForTest()
+        {
+            EnsureInvestigation();
+            if (_investigation == null || _navigator.Current != AppScreen.Inspect) return false;
+            var hotspot = _library.FindHotspot(_progress.currentHotspotId);
+            if (hotspot == null || string.IsNullOrWhiteSpace(hotspot.evidenceId)) return false;
+            _investigation.CollectEvidence(hotspot.evidenceId);
+            return HasCollectedEvidenceForTest(hotspot.evidenceId);
+        }
+
+        public bool HasCollectedEvidenceForTest(string evidenceId)
+        {
+            return _progress != null && DetectiveFiles.Investigation.InvestigationRules.Contains(_progress.collectedEvidenceIds, evidenceId);
+        }
+
+        public bool ForensicNoteVisibleForTest => _investigation != null && _investigation.ForensicNoteVisible;
+
         bool FindRecordSelected()
         {
             return _progress != null && !string.IsNullOrWhiteSpace(_progress.currentRecordId);
