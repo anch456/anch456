@@ -1,12 +1,12 @@
 # Progress
 
-Last updated: 28 Dec 2026, 18:10 IST
+Last updated: 28 Dec 2026, 18:20 IST
 
 ## Current status
 
-Phase 5 data is in. Cases can now describe an evidence board: card types, default positions, clue or contradiction gates, and the strings that may connect two cards.
+The Blue Diamond case now has an evidence board. Four suspect cards sit along the top. Physical and digital clues appear after they are collected. Two insight cards — Hidden Debt and Terrace Blind Spot — appear after their Phase 4 contradictions.
 
-`EvidenceBoardService` decides which cards are visible, checks a pin in either order, records a verified string without duplicating it, and counts a wrong pin for later scoring. Card positions and verified strings save with the investigation. Older saves still load.
+Eight strings can be pinned: Timestamp Conflict, Study Crossing, Hidden Debt, Quiet Exit, Camera Gap, Terrace Blind Spot, Rain Timestamp, and Access Key. Each one matches the solution: Marcus took the stone for the debt, through the study and the terrace, while the east camera was dark.
 
 The board is not on screen yet. The timeline and the final accusation are still later phases.
 
@@ -14,9 +14,9 @@ The board is not on screen yet. The timeline and the final accusation are still 
 
 | Check | Result |
 |---|---|
-| Edit Mode tests | 41 of 41 passed. |
-| Play Mode tests | 9 of 9 passed. |
-| Android APK | Previous APK still has the interrogation screen. This branch does not rebuild it. |
+| Edit Mode tests | 42 of 42 passed. |
+| Play Mode tests | Not rerun on this branch. Previous stack: 9 of 9 passed. |
+| Android APK | Not rebuilt. The previous APK still has the interrogation screen. |
 
 ## Test in the editor
 

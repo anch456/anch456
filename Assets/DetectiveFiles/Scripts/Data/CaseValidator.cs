@@ -117,7 +117,7 @@ namespace DetectiveFiles.Data
                 return;
 
             var boardNodeIds = new HashSet<string>();
-            foreach (var node in caseData.boardNodes ?? new List<BoardNodeData>())
+            foreach (var node in caseData.boardNodes ?? Array.Empty<BoardNodeData>())
             {
                 if (node == null)
                 {
@@ -143,7 +143,7 @@ namespace DetectiveFiles.Data
             }
 
             var pairs = new HashSet<string>();
-            foreach (var connection in caseData.boardConnections ?? new List<BoardConnectionRule>())
+            foreach (var connection in caseData.boardConnections ?? Array.Empty<BoardConnectionRule>())
             {
                 if (connection == null)
                 {
@@ -176,8 +176,8 @@ namespace DetectiveFiles.Data
 
         static bool UsesBoard(CaseData caseData)
         {
-            if (caseData.boardNodes != null && caseData.boardNodes.Count > 0) return true;
-            if (caseData.boardConnections != null && caseData.boardConnections.Count > 0) return true;
+            if (caseData.boardNodes != null && caseData.boardNodes.Length > 0) return true;
+            if (caseData.boardConnections != null && caseData.boardConnections.Length > 0) return true;
             return false;
         }
 

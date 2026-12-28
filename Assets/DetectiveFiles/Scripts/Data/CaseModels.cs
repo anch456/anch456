@@ -76,8 +76,8 @@ namespace DetectiveFiles.Data
         public TimelineEvent[] timeline = Array.Empty<TimelineEvent>();
         public DeductionRule deduction;
         public CaseSolution solution;
-        public List<BoardNodeData> boardNodes = new List<BoardNodeData>();
-        public List<BoardConnectionRule> boardConnections = new List<BoardConnectionRule>();
+        public BoardNodeData[] boardNodes = Array.Empty<BoardNodeData>();
+        public BoardConnectionRule[] boardConnections = Array.Empty<BoardConnectionRule>();
     }
 
     [Serializable]
