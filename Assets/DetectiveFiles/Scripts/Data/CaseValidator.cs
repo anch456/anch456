@@ -102,7 +102,112 @@ namespace DetectiveFiles.Data
 
             ValidateSolution(caseData, result, evidenceIds, suspectIds, contradictionIds, timelineIds);
             ValidateInterrogation(caseData, result, evidenceIds, suspectIds);
+            ValidateBoard(caseData, result, evidenceIds, suspectIds, contradictionIds);
             return result;
+        }
+
+        static void ValidateBoard(
+            CaseData caseData,
+            CaseValidationResult result,
+            HashSet<string> evidenceIds,
+            HashSet<string> suspectIds,
+            HashSet<string> contradictionIds)
+        {
+            if (!UsesBoard(caseData))
+                return;
+
+            var boardNodeIds = new HashSet<string>();
+            foreach (var node in caseData.boardNodes ?? new List<BoardNodeData>())
+            {
+                if (node == null)
+                {
+                    result.Add("A board node is missing an id.");
+                    continue;
+                }
+
+                if (string.IsNullOrWhiteSpace(node.id))
+                {
+                    result.Add("A board node is missing an id.");
+                    continue;
+                }
+
+                if (!boardNodeIds.Add(node.id))
+                    result.Add($"Duplicate board node id '{node.id}'.");
+
+                if (!string.IsNullOrWhiteSpace(node.referenceId) && !KnownReference(node, evidenceIds, suspectIds, contradictionIds))
+                    result.Add($"Board node '{node.id}' points at missing reference '{node.referenceId}'.");
+                if (!string.IsNullOrWhiteSpace(node.requiredEvidenceId) && !evidenceIds.Contains(node.requiredEvidenceId))
+                    result.Add($"Board node '{node.id}' requires missing evidence '{node.requiredEvidenceId}'.");
+                if (!string.IsNullOrWhiteSpace(node.requiredContradictionId) && !contradictionIds.Contains(node.requiredContradictionId))
+                    result.Add($"Board node '{node.id}' requires missing contradiction '{node.requiredContradictionId}'.");
+            }
+
+            var pairs = new HashSet<string>();
+            foreach (var connection in caseData.boardConnections ?? new List<BoardConnectionRule>())
+            {
+                if (connection == null)
+                {
+                    result.Add("A board connection is missing an id.");
+                    continue;
+                }
+
+                if (string.IsNullOrWhiteSpace(connection.id))
+                    result.Add("A board connection is missing an id.");
+
+                if (string.IsNullOrWhiteSpace(connection.nodeAId) || string.IsNullOrWhiteSpace(connection.nodeBId))
+                {
+                    result.Add($"Board connection '{connection.id}' needs two node ids.");
+                    continue;
+                }
+
+                if (connection.nodeAId == connection.nodeBId)
+                    result.Add($"Board connection '{connection.id}' cannot link a node to itself.");
+
+                if (!ResolvesBoardEndpoint(connection.nodeAId, boardNodeIds, evidenceIds, suspectIds))
+                    result.Add($"Board connection '{connection.id}' points at missing node '{connection.nodeAId}'.");
+                if (!ResolvesBoardEndpoint(connection.nodeBId, boardNodeIds, evidenceIds, suspectIds))
+                    result.Add($"Board connection '{connection.id}' points at missing node '{connection.nodeBId}'.");
+
+                var key = UnorderedPair(connection.nodeAId, connection.nodeBId);
+                if (!string.IsNullOrWhiteSpace(key) && !pairs.Add(key))
+                    result.Add($"Duplicate board connection between '{connection.nodeAId}' and '{connection.nodeBId}'.");
+            }
+        }
+
+        static bool UsesBoard(CaseData caseData)
+        {
+            if (caseData.boardNodes != null && caseData.boardNodes.Count > 0) return true;
+            if (caseData.boardConnections != null && caseData.boardConnections.Count > 0) return true;
+            return false;
+        }
+
+        static bool KnownReference(
+            BoardNodeData node,
+            HashSet<string> evidenceIds,
+            HashSet<string> suspectIds,
+            HashSet<string> contradictionIds)
+        {
+            if (node == null || string.IsNullOrWhiteSpace(node.referenceId)) return true;
+            if (suspectIds.Contains(node.referenceId)) return true;
+            if (evidenceIds.Contains(node.referenceId)) return true;
+            if (contradictionIds.Contains(node.referenceId)) return true;
+            return false;
+        }
+
+        static bool ResolvesBoardEndpoint(
+            string id,
+            HashSet<string> boardNodeIds,
+            HashSet<string> evidenceIds,
+            HashSet<string> suspectIds)
+        {
+            if (string.IsNullOrWhiteSpace(id)) return false;
+            return boardNodeIds.Contains(id) || evidenceIds.Contains(id) || suspectIds.Contains(id);
+        }
+
+        static string UnorderedPair(string a, string b)
+        {
+            if (string.IsNullOrWhiteSpace(a) || string.IsNullOrWhiteSpace(b)) return null;
+            return string.CompareOrdinal(a, b) <= 0 ? a + "\u001f" + b : b + "\u001f" + a;
         }
 
         static void ValidateInterrogation(
