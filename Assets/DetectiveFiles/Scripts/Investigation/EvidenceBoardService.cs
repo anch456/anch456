@@ -120,7 +120,7 @@ namespace DetectiveFiles.Investigation
             if (string.IsNullOrWhiteSpace(nodeAId) || string.IsNullOrWhiteSpace(nodeBId) || nodeAId == nodeBId)
                 return null;
 
-            foreach (var connection in caseData.boardConnections ?? new List<BoardConnectionRule>())
+            foreach (var connection in caseData.boardConnections ?? Array.Empty<BoardConnectionRule>())
             {
                 if (connection == null) continue;
                 if (SameUnorderedPair(connection.nodeAId, connection.nodeBId, nodeAId, nodeBId))

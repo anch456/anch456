@@ -1309,5 +1309,235 @@
       "tl_photo"
     ],
     "minimumScoreForFullClear": 100
-  }
+  },
+  "boardNodes": [
+    {
+      "id": "board_elena",
+      "nodeType": 0,
+      "referenceId": "elena",
+      "title": "Elena Voss",
+      "subtitle": "Curator",
+      "defaultX": 0.14,
+      "defaultY": 0.14,
+      "requiredEvidenceId": "",
+      "requiredContradictionId": ""
+    },
+    {
+      "id": "board_marcus",
+      "nodeType": 0,
+      "referenceId": "marcus",
+      "title": "Marcus Hale",
+      "subtitle": "Donor",
+      "defaultX": 0.38,
+      "defaultY": 0.14,
+      "requiredEvidenceId": "",
+      "requiredContradictionId": ""
+    },
+    {
+      "id": "board_priya",
+      "nodeType": 0,
+      "referenceId": "priya",
+      "title": "Priya Shah",
+      "subtitle": "Archivist",
+      "defaultX": 0.62,
+      "defaultY": 0.14,
+      "requiredEvidenceId": "",
+      "requiredContradictionId": ""
+    },
+    {
+      "id": "board_jonah",
+      "nodeType": 0,
+      "referenceId": "jonah",
+      "title": "Jonah Reed",
+      "subtitle": "Security lead",
+      "defaultX": 0.86,
+      "defaultY": 0.14,
+      "requiredEvidenceId": "",
+      "requiredContradictionId": ""
+    },
+    {
+      "id": "board_place",
+      "nodeType": 1,
+      "referenceId": "ev_place",
+      "title": "Location history",
+      "subtitle": "Left the billiard room at 21:22",
+      "defaultX": 0.14,
+      "defaultY": 0.42,
+      "requiredEvidenceId": "ev_place",
+      "requiredContradictionId": ""
+    },
+    {
+      "id": "board_carpet",
+      "nodeType": 1,
+      "referenceId": "ev_carpet",
+      "title": "Carpet impression",
+      "subtitle": "Heel mark toward the terrace",
+      "defaultX": 0.38,
+      "defaultY": 0.42,
+      "requiredEvidenceId": "ev_carpet",
+      "requiredContradictionId": ""
+    },
+    {
+      "id": "board_latch",
+      "nodeType": 1,
+      "referenceId": "ev_latch",
+      "title": "Window latch",
+      "subtitle": "Wet soil on the inside sill",
+      "defaultX": 0.62,
+      "defaultY": 0.42,
+      "requiredEvidenceId": "ev_latch",
+      "requiredContradictionId": ""
+    },
+    {
+      "id": "board_keys",
+      "nodeType": 1,
+      "referenceId": "ev_keys",
+      "title": "Key cabinet",
+      "subtitle": "Study spare missing",
+      "defaultX": 0.86,
+      "defaultY": 0.42,
+      "requiredEvidenceId": "ev_keys",
+      "requiredContradictionId": ""
+    },
+    {
+      "id": "board_cctv",
+      "nodeType": 1,
+      "referenceId": "ev_cctv",
+      "title": "Camera gap",
+      "subtitle": "East feed dark 21:20–21:36",
+      "defaultX": 0.14,
+      "defaultY": 0.66,
+      "requiredEvidenceId": "ev_cctv",
+      "requiredContradictionId": ""
+    },
+    {
+      "id": "board_photo",
+      "nodeType": 1,
+      "referenceId": "ev_photo",
+      "title": "Terrace photo",
+      "subtitle": "EXIF 21:31",
+      "defaultX": 0.38,
+      "defaultY": 0.66,
+      "requiredEvidenceId": "ev_photo",
+      "requiredContradictionId": ""
+    },
+    {
+      "id": "board_debt",
+      "nodeType": 2,
+      "referenceId": "ev_debt",
+      "title": "Debt letter",
+      "subtitle": "Diamond named as security",
+      "defaultX": 0.62,
+      "defaultY": 0.66,
+      "requiredEvidenceId": "ev_debt",
+      "requiredContradictionId": ""
+    },
+    {
+      "id": "board_note",
+      "nodeType": 2,
+      "referenceId": "ev_msg_marcus",
+      "title": "Marcus private note",
+      "subtitle": "Terrace door after the rain",
+      "defaultX": 0.86,
+      "defaultY": 0.66,
+      "requiredEvidenceId": "ev_msg_marcus",
+      "requiredContradictionId": ""
+    },
+    {
+      "id": "board_motive_debt",
+      "nodeType": 3,
+      "referenceId": "con_marcus_place",
+      "title": "Hidden Debt",
+      "subtitle": "Collateral before morning",
+      "defaultX": 0.26,
+      "defaultY": 0.88,
+      "requiredEvidenceId": "",
+      "requiredContradictionId": "con_marcus_place"
+    },
+    {
+      "id": "board_blind_spot",
+      "nodeType": 4,
+      "referenceId": "con_jonah_cctv",
+      "title": "Terrace Blind Spot",
+      "subtitle": "Door sits inside the camera gap",
+      "defaultX": 0.74,
+      "defaultY": 0.88,
+      "requiredEvidenceId": "",
+      "requiredContradictionId": "con_jonah_cctv"
+    }
+  ],
+  "boardConnections": [
+    {
+      "id": "link_timestamp_conflict",
+      "nodeAId": "board_marcus",
+      "nodeBId": "board_place",
+      "connectionType": 3,
+      "label": "Timestamp Conflict",
+      "explanation": "Location history leaves the billiard room at 21:22, inside the hour Marcus said he never left.",
+      "pointsValue": 10
+    },
+    {
+      "id": "link_study_crossing",
+      "nodeAId": "board_marcus",
+      "nodeBId": "board_carpet",
+      "connectionType": 2,
+      "label": "Study Crossing",
+      "explanation": "The heel mark runs from the safe toward the terrace, so the study was crossed after Elena locked it.",
+      "pointsValue": 10
+    },
+    {
+      "id": "link_hidden_debt",
+      "nodeAId": "board_marcus",
+      "nodeBId": "board_debt",
+      "connectionType": 1,
+      "label": "Hidden Debt",
+      "explanation": "The locked letter names the Blue Diamond as acceptable security for the failed transfer.",
+      "pointsValue": 10
+    },
+    {
+      "id": "link_terrace_plan",
+      "nodeAId": "board_note",
+      "nodeBId": "board_motive_debt",
+      "connectionType": 1,
+      "label": "Quiet Exit",
+      "explanation": "The private note plans to move the stone through the terrace door before the morning appraisal.",
+      "pointsValue": 10
+    },
+    {
+      "id": "link_camera_gap",
+      "nodeAId": "board_jonah",
+      "nodeBId": "board_cctv",
+      "connectionType": 3,
+      "label": "Camera Gap",
+      "explanation": "The east camera recorded nothing from 21:20 to 21:36, against Jonah's claim that the feed never dropped.",
+      "pointsValue": 10
+    },
+    {
+      "id": "link_terrace_blind",
+      "nodeAId": "board_cctv",
+      "nodeBId": "board_blind_spot",
+      "connectionType": 4,
+      "label": "Terrace Blind Spot",
+      "explanation": "The terrace door sits inside that gap, so a quiet exit from the study would not be recorded.",
+      "pointsValue": 10
+    },
+    {
+      "id": "link_photo_gap",
+      "nodeAId": "board_photo",
+      "nodeBId": "board_blind_spot",
+      "connectionType": 4,
+      "label": "Rain Timestamp",
+      "explanation": "The 21:31 terrace photo sits inside the east-camera gap, placing someone on the wet path while the feed was dark.",
+      "pointsValue": 10
+    },
+    {
+      "id": "link_access_key",
+      "nodeAId": "board_priya",
+      "nodeBId": "board_keys",
+      "connectionType": 2,
+      "label": "Access Key",
+      "explanation": "The study spare is missing from the corridor cabinet, so Priya's claim that it stayed on its hook does not hold.",
+      "pointsValue": 5
+    }
+  ]
 }

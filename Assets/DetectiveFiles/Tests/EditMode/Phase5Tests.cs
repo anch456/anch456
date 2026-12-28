@@ -22,7 +22,7 @@ namespace DetectiveFiles.Tests
         public void Validator_RejectsADuplicateUnorderedBoardLink()
         {
             var caseData = BoardFixture();
-            caseData.boardConnections.Add(new BoardConnectionRule
+            var extra = new BoardConnectionRule
             {
                 id = "link_place_reversed",
                 nodeAId = "node_place",
@@ -31,7 +31,11 @@ namespace DetectiveFiles.Tests
                 label = "Place",
                 explanation = "Location history leaves the billiard room.",
                 pointsValue = 10
-            });
+            };
+            var connections = new BoardConnectionRule[caseData.boardConnections.Length + 1];
+            caseData.boardConnections.CopyTo(connections, 0);
+            connections[connections.Length - 1] = extra;
+            caseData.boardConnections = connections;
 
             var result = CaseValidator.Validate(caseData);
             Assert.IsFalse(result.IsValid);
@@ -141,6 +145,50 @@ namespace DetectiveFiles.Tests
         }
 
         [Test]
+        public void BlueDiamondCase_HasReachableBoardConnectionsOnceCluesAreCollected()
+        {
+            var path = System.IO.Path.Combine(UnityEngine.Application.dataPath, "StreamingAssets", "Cases", "blue_diamond", "case.json");
+            var data = UnityEngine.JsonUtility.FromJson<CaseData>(System.IO.File.ReadAllText(path));
+            var result = CaseValidator.Validate(data);
+            Assert.IsTrue(result.IsValid, string.Join(" | ", result.Errors));
+
+            Assert.GreaterOrEqual(data.boardNodes.Length, 8);
+            Assert.That(data.boardConnections.Length, Is.InRange(6, 8));
+
+            var suspectIds = data.suspects.Select(suspect => suspect.id).ToArray();
+            var boardSuspects = data.boardNodes.Where(node => node.nodeType == BoardNodeType.Suspect).ToArray();
+            Assert.AreEqual(4, boardSuspects.Length);
+            foreach (var node in boardSuspects)
+                Assert.That(suspectIds, Does.Contain(node.referenceId));
+
+            Assert.That(data.boardNodes.Any(node => node.nodeType == BoardNodeType.Motive && !string.IsNullOrWhiteSpace(node.requiredContradictionId)));
+            Assert.That(data.boardNodes.Any(node => node.nodeType == BoardNodeType.TimelineClue && !string.IsNullOrWhiteSpace(node.requiredContradictionId)));
+
+            var progress = new PlayerProgress
+            {
+                caseId = data.id,
+                collectedEvidenceIds = data.evidence.Select(evidence => evidence.id).ToArray(),
+                discoveredContradictionIds = data.contradictions.Select(contradiction => contradiction.id).ToArray()
+            };
+
+            var visibleIds = new System.Collections.Generic.HashSet<string>(
+                EvidenceBoardService.GetVisibleNodes(data, progress).Select(node => node.id));
+            Assert.AreEqual(data.boardNodes.Length, visibleIds.Count);
+
+            foreach (var connection in data.boardConnections)
+            {
+                Assert.That(visibleIds, Does.Contain(connection.nodeAId), connection.id + " starts on a hidden card.");
+                Assert.That(visibleIds, Does.Contain(connection.nodeBId), connection.id + " ends on a hidden card.");
+                var linked = EvidenceBoardService.TryConnectNodes(data, progress, connection.nodeAId, connection.nodeBId);
+                Assert.IsTrue(linked.Success, connection.id + " should hold once every clue is collected.");
+                Assert.AreEqual(connection.id, linked.ConnectionId);
+            }
+
+            Assert.AreEqual(data.boardConnections.Length, progress.verifiedBoardConnectionIds.Length);
+            Assert.AreEqual(0, progress.wrongBoardLinkCount);
+        }
+
+        [Test]
         public void SetNodePosition_UpdatesAnExistingCardAndResetClearsThem()
         {
             var progress = new PlayerProgress();
@@ -195,7 +243,7 @@ namespace DetectiveFiles.Tests
                 {
                     new TimelineEvent { id = "event_1", title = "Call", verifiedOrder = 1, requiredEvidenceIds = new[] { "ev_call" } }
                 },
-                boardNodes = new System.Collections.Generic.List<BoardNodeData>
+                boardNodes = new[]
                 {
                     Node("node_marcus", BoardNodeType.Suspect, "marcus", "Marcus Hale", 10f, 20f),
                     Node("node_elena", BoardNodeType.Suspect, "elena", "Elena Voss", 90f, 20f),
@@ -241,7 +289,7 @@ namespace DetectiveFiles.Tests
                         requiredContradictionId = "con_place"
                     }
                 },
-                boardConnections = new System.Collections.Generic.List<BoardConnectionRule>
+                boardConnections = new[]
                 {
                     new BoardConnectionRule
                     {
