@@ -35,6 +35,13 @@ namespace DetectiveFiles.Core
         public bool HasCollectedEvidenceForTest(string evidenceId) => _ui != null && _ui.HasCollectedEvidenceForTest(evidenceId);
         public bool ForensicNoteVisibleForTest => _ui != null && _ui.ForensicNoteVisibleForTest;
 
+        public bool OpenVaultForTest() => _ui != null && _ui.OpenVaultForTest();
+        public bool SubmitPinForTest(string pin) => _ui != null && _ui.SubmitPinForTest(pin);
+        public string DevicePinMessageForTest => _ui == null ? string.Empty : _ui.DevicePinMessageForTest;
+        public bool IsRecordUnlockedForTest(string recordId) => _ui != null && _ui.IsRecordUnlockedForTest(recordId);
+        public bool ExtractSelectedRecordForTest() => _ui != null && _ui.ExtractSelectedRecordForTest();
+        public int CountCollectedForTest(string evidenceId) => _ui == null ? 0 : _ui.CountCollectedForTest(evidenceId);
+
         public bool SavedProgressHasEvidenceForTest(string evidenceId)
         {
             if (_save == null) return false;

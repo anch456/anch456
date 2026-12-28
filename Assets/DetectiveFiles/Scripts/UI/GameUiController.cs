@@ -143,6 +143,48 @@ namespace DetectiveFiles.UI
 
         public bool ForensicNoteVisibleForTest => _investigation != null && _investigation.ForensicNoteVisible;
 
+        public bool OpenVaultForTest()
+        {
+            if (!OpenDevicesForTest()) return false;
+            _progress.currentDeviceApp = "Locked Vault";
+            _progress.currentRecordId = null;
+            Render();
+            return _navigator.Current == AppScreen.Device;
+        }
+
+        public bool SubmitPinForTest(string pin)
+        {
+            EnsureInvestigation();
+            if (_investigation == null || _navigator.Current != AppScreen.Device) return false;
+            var opened = _investigation.SubmitDevicePin(pin);
+            Render();
+            return opened;
+        }
+
+        public string DevicePinMessageForTest => _investigation == null ? string.Empty : _investigation.DevicePinMessage;
+
+        public bool IsRecordUnlockedForTest(string recordId)
+        {
+            var record = _library.FindRecord(recordId);
+            return record != null && DetectiveFiles.Investigation.InvestigationRules.IsRecordUnlocked(
+                record, _progress?.collectedEvidenceIds, _progress?.unlockedRecordIds);
+        }
+
+        public bool ExtractSelectedRecordForTest()
+        {
+            EnsureInvestigation();
+            if (_investigation == null || _progress == null) return false;
+            var record = _library.FindRecord(_progress.currentRecordId);
+            if (record == null || string.IsNullOrWhiteSpace(record.evidenceId)) return false;
+            _investigation.CollectEvidence(record.evidenceId);
+            return true;
+        }
+
+        public int CountCollectedForTest(string evidenceId)
+        {
+            return DetectiveFiles.Investigation.InvestigationRules.CountId(_progress?.collectedEvidenceIds, evidenceId);
+        }
+
         bool FindRecordSelected()
         {
             return _progress != null && !string.IsNullOrWhiteSpace(_progress.currentRecordId);

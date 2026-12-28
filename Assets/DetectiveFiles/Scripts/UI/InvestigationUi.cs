@@ -36,6 +36,7 @@ namespace DetectiveFiles.UI
         bool _locationArtLoaded;
         bool _scanActive;
         readonly ObjectInspectorUi _inspector = new ObjectInspectorUi();
+        DigitalDevicesUi _devices;
 
         public InvestigationUi(CaseLibrary library, PlayerProgress progress, Action<string> status, Action refresh, Action persist)
         {
@@ -399,103 +400,22 @@ namespace DetectiveFiles.UI
 
         public void BuildDevice(VisualElement root, Action<AppScreen> go)
         {
-            root.AddToClassList("investigation-screen");
-            var device = FindDevice(_progress.currentDeviceId) ?? FindDevice("phone_marcus");
-            _progress.currentDeviceId = device.id;
-            if (string.IsNullOrWhiteSpace(_progress.currentDeviceApp))
-                _progress.currentDeviceApp = device.kind == "computer" ? "CCTV" : "Messages";
+            EnsureDevices();
+            _devices.Build(root, go);
+        }
 
-            root.Add(Heading(device.kind == "computer" ? "COMPUTER" : "PHONE", device.displayName));
+        public bool SubmitDevicePin(string pin)
+        {
+            EnsureDevices();
+            return _devices.SubmitPin(pin);
+        }
 
-            var switcher = Bar();
-            switcher.Add(ActionButton("Phone", () => OpenDeviceId(go, "phone_marcus")));
-            switcher.Add(ActionButton("Computer", () => OpenDeviceId(go, "security_pc")));
-            root.Add(switcher);
+        public string DevicePinMessage => _devices == null ? string.Empty : _devices.PinMessage;
 
-            var shell = new VisualElement();
-            shell.AddToClassList(device.kind == "computer" ? "computer-shell" : "phone-shell");
-
-            var apps = Bar();
-            apps.AddToClassList("app-row");
-            foreach (var app in AppsFor(device))
-            {
-                var captured = app;
-                var tab = ActionButton(captured, () =>
-                {
-                    _progress.currentDeviceApp = captured;
-                    _progress.currentRecordId = null;
-                    _refresh();
-                }, captured == _progress.currentDeviceApp);
-                tab.AddToClassList("app-tab");
-                apps.Add(tab);
-            }
-            shell.Add(apps);
-
-            var body = new VisualElement();
-            body.AddToClassList("device-body");
-            var list = new ScrollView();
-            list.AddToClassList("device-list");
-            foreach (var record in RecordsFor(device.id, _progress.currentDeviceApp))
-            {
-                var captured = record;
-                var unlocked = InvestigationRules.IsRecordUnlocked(captured, _progress.collectedEvidenceIds);
-                var collected = InvestigationRules.Contains(_progress.collectedEvidenceIds, captured.evidenceId);
-                var label = unlocked
-                    ? captured.timestamp + "  " + captured.title + (collected ? "  · saved" : "")
-                    : "Locked  " + captured.title;
-                var button = ActionButton(label, () =>
-                {
-                    _progress.currentRecordId = captured.id;
-                    _refresh();
-                });
-                button.AddToClassList("record-button");
-                if (captured.id == _progress.currentRecordId)
-                    button.AddToClassList("record-selected");
-                list.Add(button);
-            }
-            body.Add(list);
-
-            var detail = new VisualElement();
-            detail.AddToClassList("device-detail");
-            var selected = _library.FindRecord(_progress.currentRecordId);
-            if (selected != null && selected.deviceId == device.id)
-            {
-                var unlocked = InvestigationRules.IsRecordUnlocked(selected, _progress.collectedEvidenceIds);
-                detail.Add(Body(unlocked ? selected.app + " · " + selected.timestamp : "This file is locked."));
-                detail.Add(Body(unlocked ? selected.body : "Collect the related record before this file opens."));
-                if (unlocked)
-                {
-                    foreach (var note in InvestigationRules.TimestampNotes(_progress.collectedEvidenceIds))
-                    {
-                        if (!NoteTouches(note, selected)) continue;
-                        var conflict = new Label(note);
-                        conflict.AddToClassList("conflict-note");
-                        detail.Add(conflict);
-                    }
-
-                    if (!string.IsNullOrWhiteSpace(selected.evidenceId) &&
-                        !InvestigationRules.Contains(_progress.collectedEvidenceIds, selected.evidenceId))
-                    {
-                        detail.Add(ActionButton("Extract as evidence", () => Collect(selected.evidenceId), true));
-                    }
-                    else if (!string.IsNullOrWhiteSpace(selected.evidenceId))
-                    {
-                        detail.Add(Body("This record is already in the inventory."));
-                    }
-                }
-            }
-            else
-            {
-                detail.Add(Body("Choose a record to read it, then extract it if it matters."));
-            }
-
-            body.Add(detail);
-            shell.Add(body);
-            root.Add(shell);
-            root.Add(ActionButton("Back to desk", () => go(AppScreen.InvestigationHub)));
-            _status(device.kind == "computer"
-                ? "Compare camera times with the physical clues."
-                : "Open an app, read a record, and extract it as evidence.");
+        void EnsureDevices()
+        {
+            if (_devices != null) return;
+            _devices = new DigitalDevicesUi(_library, _progress, Collect, _refresh, _persist, _status);
         }
 
         public void SelectRecord(string recordId)
@@ -523,7 +443,7 @@ namespace DetectiveFiles.UI
         {
             _progress.currentDeviceId = deviceId;
             _progress.currentRecordId = null;
-            _progress.currentDeviceApp = deviceId == "security_pc" ? "CCTV" : "Messages";
+            _progress.currentDeviceApp = deviceId == "security_pc" ? "CCTV Logs" : "Messages";
             go(AppScreen.Device);
         }
 

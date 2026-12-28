@@ -34,6 +34,7 @@ namespace DetectiveFiles.Save
         public string[] examinedHotspotIds = Array.Empty<string>();
         public string[] discoveredContradictionIds = Array.Empty<string>();
         public string[] unlockedDialogueIds = Array.Empty<string>();
+        public string[] unlockedRecordIds = Array.Empty<string>();
         public string updatedUtc;
     }
 
