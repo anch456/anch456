@@ -74,7 +74,10 @@ namespace DetectiveFiles.Data
         public DialogueNode[] dialogue = Array.Empty<DialogueNode>();
         public ContradictionData[] contradictions = Array.Empty<ContradictionData>();
         public TimelineEvent[] timeline = Array.Empty<TimelineEvent>();
+        public TimelineEvent[] timelineEvents = Array.Empty<TimelineEvent>();
+        public MotiveOption[] motiveOptions = Array.Empty<MotiveOption>();
         public DeductionRule deduction;
+        public DeductionRule[] deductionRules = Array.Empty<DeductionRule>();
         public CaseSolution solution;
         public BoardNodeData[] boardNodes = Array.Empty<BoardNodeData>();
         public BoardConnectionRule[] boardConnections = Array.Empty<BoardConnectionRule>();
@@ -215,20 +218,61 @@ namespace DetectiveFiles.Data
         public int pointsValue;
     }
 
+    public enum DeductionRuleType
+    {
+        Suspect = 0,
+        Motive = 1,
+        Evidence = 2,
+        Contradiction = 3,
+        Timeline = 4,
+        BoardLink = 5
+    }
+
     [Serializable]
     public class TimelineEvent
     {
         public string id;
         public string title;
+        public string description;
+        public string timeLabel;
+        public int chronologicalOrder;
         public int verifiedOrder;
         public string claimedTime;
         public string verifiedTime;
+        public string requiredEvidenceId;
+        public string requiredContradictionId;
+        public string requiredBoardConnectionId;
         public string[] requiredEvidenceIds = Array.Empty<string>();
+
+        public int ResolvedOrder()
+        {
+            return chronologicalOrder > 0 ? chronologicalOrder : verifiedOrder;
+        }
+
+        public string ResolvedTimeLabel()
+        {
+            if (!string.IsNullOrWhiteSpace(timeLabel)) return timeLabel;
+            if (!string.IsNullOrWhiteSpace(verifiedTime)) return verifiedTime;
+            return claimedTime;
+        }
+    }
+
+    [Serializable]
+    public class MotiveOption
+    {
+        public string id;
+        public string label;
+        public string description;
     }
 
     [Serializable]
     public class DeductionRule
     {
+        public string id;
+        public DeductionRuleType ruleType;
+        public string targetId;
+        public string description;
+        public int pointsValue;
         public string requiredSuspectId;
         public string requiredMotiveId;
         public string[] requiredEvidenceIds = Array.Empty<string>();
@@ -285,10 +329,57 @@ namespace DetectiveFiles.Data
     public class CaseSolution
     {
         public string suspectId;
+        public string culpritSuspectId;
         public string motiveId;
+        public string correctMotiveId;
         public string motiveSummary;
+        public string summaryExplanation;
         public string[] supportingEvidenceIds = Array.Empty<string>();
+        public string[] requiredSupportingEvidenceIds = Array.Empty<string>();
         public string[] contradictionIds = Array.Empty<string>();
+        public string[] requiredContradictionIds = Array.Empty<string>();
         public string[] timelineEventIdsInOrder = Array.Empty<string>();
+        public string[] orderedTimelineEventIds = Array.Empty<string>();
+
+        public string ResolvedCulpritId()
+        {
+            return First(culpritSuspectId, suspectId);
+        }
+
+        public string ResolvedMotiveId()
+        {
+            return First(correctMotiveId, motiveId);
+        }
+
+        public string ResolvedSummary()
+        {
+            return First(summaryExplanation, motiveSummary);
+        }
+
+        public string[] ResolvedSupportingEvidenceIds()
+        {
+            return NonEmpty(requiredSupportingEvidenceIds, supportingEvidenceIds);
+        }
+
+        public string[] ResolvedContradictionIds()
+        {
+            return NonEmpty(requiredContradictionIds, contradictionIds);
+        }
+
+        public string[] ResolvedTimelineOrder()
+        {
+            return NonEmpty(orderedTimelineEventIds, timelineEventIdsInOrder);
+        }
+
+        static string First(string preferred, string fallback)
+        {
+            return string.IsNullOrWhiteSpace(preferred) ? fallback : preferred;
+        }
+
+        static string[] NonEmpty(string[] preferred, string[] fallback)
+        {
+            if (preferred != null && preferred.Length > 0) return preferred;
+            return fallback ?? Array.Empty<string>();
+        }
     }
 }

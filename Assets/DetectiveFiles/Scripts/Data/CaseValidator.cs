@@ -42,7 +42,10 @@ namespace DetectiveFiles.Data
                 .Where(node => node != null && !string.IsNullOrWhiteSpace(node.statementId))
                 .Select(node => node.statementId));
             var contradictionIds = Ids(caseData.contradictions, c => c?.id, "contradiction", result);
-            var timelineIds = Ids(caseData.timeline, t => t?.id, "timeline event", result);
+            var timelineSource = TimelineEvents(caseData);
+            var timelineIds = Ids(timelineSource, t => t?.id, "timeline event", result);
+            var motiveIds = Ids(caseData.motiveOptions, m => m?.id, "motive", result);
+            var boardConnectionIds = Ids(caseData.boardConnections, c => c?.id, "board connection", result);
 
             if (caseData.scenes == null || caseData.scenes.Length == 0)
                 result.Add("A case needs at least one investigation location.");
@@ -50,7 +53,7 @@ namespace DetectiveFiles.Data
                 result.Add("A case needs at least one suspect.");
             if (caseData.solution == null)
                 result.Add("A case needs a solution.");
-            if (caseData.deduction == null)
+            if (caseData.deduction == null && Empty(caseData.deductionRules))
                 result.Add("A case needs deduction rules.");
 
             foreach (var evidence in caseData.evidence ?? Array.Empty<EvidenceData>())
@@ -88,11 +91,12 @@ namespace DetectiveFiles.Data
             }
 
             var orders = new HashSet<int>();
-            foreach (var timelineEvent in caseData.timeline ?? Array.Empty<TimelineEvent>())
+            foreach (var timelineEvent in timelineSource)
             {
                 if (timelineEvent == null) continue;
-                if (!orders.Add(timelineEvent.verifiedOrder))
-                    result.Add($"Timeline order {timelineEvent.verifiedOrder} is used more than once.");
+                var order = timelineEvent.ResolvedOrder();
+                if (!orders.Add(order))
+                    result.Add($"Timeline order {order} is used more than once.");
                 foreach (var evidenceId in timelineEvent.requiredEvidenceIds ?? Array.Empty<string>())
                 {
                     if (!evidenceIds.Contains(evidenceId))
@@ -103,6 +107,7 @@ namespace DetectiveFiles.Data
             ValidateSolution(caseData, result, evidenceIds, suspectIds, contradictionIds, timelineIds);
             ValidateInterrogation(caseData, result, evidenceIds, suspectIds);
             ValidateBoard(caseData, result, evidenceIds, suspectIds, contradictionIds);
+            ValidatePhase6(caseData, result, evidenceIds, suspectIds, contradictionIds, timelineIds, motiveIds, boardConnectionIds);
             return result;
         }
 
@@ -387,17 +392,19 @@ namespace DetectiveFiles.Data
             var solution = caseData.solution;
             if (solution == null) return;
 
-            if (!suspectIds.Contains(solution.suspectId))
-                result.Add($"Solution suspect '{solution.suspectId}' is not in the case.");
-            Require(result, solution.motiveId, "Solution motive id is required.");
-            Require(result, solution.motiveSummary, "Solution motive summary is required.");
+            var culpritId = solution.ResolvedCulpritId();
+            if (!suspectIds.Contains(culpritId))
+                result.Add($"Solution suspect '{culpritId}' is not in the case.");
+            Require(result, solution.ResolvedMotiveId(), "Solution motive id is required.");
+            Require(result, solution.ResolvedSummary(), "Solution motive summary is required.");
 
             var suspect = (caseData.suspects ?? Array.Empty<SuspectData>())
-                .FirstOrDefault(item => item != null && item.id == solution.suspectId);
+                .FirstOrDefault(item => item != null && item.id == culpritId);
             if (suspect != null && string.IsNullOrWhiteSpace(suspect.motive))
                 result.Add($"Solution suspect '{suspect.id}' has no motive text.");
 
-            foreach (var evidenceId in solution.supportingEvidenceIds ?? Array.Empty<string>())
+            var supporting = solution.ResolvedSupportingEvidenceIds();
+            foreach (var evidenceId in supporting)
             {
                 if (!evidenceIds.Contains(evidenceId))
                     result.Add($"Solution requires missing evidence '{evidenceId}'.");
@@ -407,16 +414,16 @@ namespace DetectiveFiles.Data
                     result.Add($"Solution cannot require red herring '{evidenceId}'.");
             }
 
-            if (solution.supportingEvidenceIds == null || solution.supportingEvidenceIds.Length == 0)
+            if (supporting.Length == 0)
                 result.Add("Solution needs supporting evidence.");
 
-            foreach (var contradictionId in solution.contradictionIds ?? Array.Empty<string>())
+            foreach (var contradictionId in solution.ResolvedContradictionIds())
             {
                 if (!contradictionIds.Contains(contradictionId))
                     result.Add($"Solution requires missing contradiction '{contradictionId}'.");
             }
 
-            var solutionOrder = solution.timelineEventIdsInOrder ?? Array.Empty<string>();
+            var solutionOrder = solution.ResolvedTimelineOrder();
             if (solutionOrder.Length == 0)
                 result.Add("Solution needs an ordered timeline.");
             foreach (var eventId in solutionOrder)
@@ -426,12 +433,161 @@ namespace DetectiveFiles.Data
             }
 
             if (caseData.deduction == null) return;
-            if (caseData.deduction.requiredSuspectId != solution.suspectId)
+            if (!string.IsNullOrWhiteSpace(caseData.deduction.requiredSuspectId)
+                && caseData.deduction.requiredSuspectId != culpritId)
                 result.Add("Deduction suspect does not match the solution.");
-            if (caseData.deduction.requiredMotiveId != solution.motiveId)
+            if (!string.IsNullOrWhiteSpace(caseData.deduction.requiredMotiveId)
+                && caseData.deduction.requiredMotiveId != solution.ResolvedMotiveId())
                 result.Add("Deduction motive does not match the solution.");
-            if (caseData.deduction.minimumScoreForFullClear < 100)
+            if (caseData.deduction.minimumScoreForFullClear > 0 && caseData.deduction.minimumScoreForFullClear < 100)
                 result.Add("A full clear must require the complete deduction, not a partial guess.");
+        }
+
+        static void ValidatePhase6(
+            CaseData caseData,
+            CaseValidationResult result,
+            HashSet<string> evidenceIds,
+            HashSet<string> suspectIds,
+            HashSet<string> contradictionIds,
+            HashSet<string> timelineIds,
+            HashSet<string> motiveIds,
+            HashSet<string> boardConnectionIds)
+        {
+            if (!UsesPhase6(caseData))
+                return;
+
+            var events = TimelineEvents(caseData);
+            var sorted = events
+                .Where(item => item != null && !string.IsNullOrWhiteSpace(item.id))
+                .OrderBy(item => item.ResolvedOrder())
+                .ToList();
+            var previous = 0;
+            foreach (var item in sorted)
+            {
+                var order = item.ResolvedOrder();
+                if (order <= previous)
+                    result.Add($"Timeline order {order} is not strictly increasing.");
+                previous = order;
+            }
+
+            foreach (var item in events)
+            {
+                if (item == null) continue;
+                if (!string.IsNullOrWhiteSpace(item.requiredEvidenceId) && !evidenceIds.Contains(item.requiredEvidenceId))
+                    result.Add($"Timeline event '{item.id}' requires missing evidence '{item.requiredEvidenceId}'.");
+                if (!string.IsNullOrWhiteSpace(item.requiredContradictionId) && !contradictionIds.Contains(item.requiredContradictionId))
+                    result.Add($"Timeline event '{item.id}' requires missing contradiction '{item.requiredContradictionId}'.");
+                if (!string.IsNullOrWhiteSpace(item.requiredBoardConnectionId) && !boardConnectionIds.Contains(item.requiredBoardConnectionId))
+                    result.Add($"Timeline event '{item.id}' requires missing board connection '{item.requiredBoardConnectionId}'.");
+            }
+
+            var solution = caseData.solution;
+            if (solution != null)
+            {
+                var culpritId = solution.ResolvedCulpritId();
+                if (!string.IsNullOrWhiteSpace(culpritId) && !suspectIds.Contains(culpritId))
+                    result.Add($"Solution culprit '{culpritId}' is not in the case.");
+
+                var motiveId = solution.ResolvedMotiveId();
+                if (!string.IsNullOrWhiteSpace(motiveId) && motiveIds.Count > 0 && !motiveIds.Contains(motiveId))
+                    result.Add($"Solution motive '{motiveId}' is not in the motive list.");
+
+                foreach (var evidenceId in solution.ResolvedSupportingEvidenceIds())
+                {
+                    if (!evidenceIds.Contains(evidenceId))
+                        result.Add($"Solution requires missing evidence '{evidenceId}'.");
+                }
+
+                foreach (var contradictionId in solution.ResolvedContradictionIds())
+                {
+                    if (!contradictionIds.Contains(contradictionId))
+                        result.Add($"Solution requires missing contradiction '{contradictionId}'.");
+                }
+
+                var ordered = solution.ResolvedTimelineOrder();
+                foreach (var eventId in ordered)
+                {
+                    if (!timelineIds.Contains(eventId))
+                        result.Add($"Solution timeline references missing event '{eventId}'.");
+                }
+
+                var chronological = sorted.Select(item => item.id).ToArray();
+                if (ordered.Length > 0 && !ordered.SequenceEqual(chronological))
+                    result.Add("Solution orderedTimelineEventIds does not match chronologicalOrder.");
+            }
+
+            var ruleIds = new HashSet<string>();
+            foreach (var rule in caseData.deductionRules ?? Array.Empty<DeductionRule>())
+            {
+                if (rule == null) continue;
+                if (string.IsNullOrWhiteSpace(rule.id))
+                    result.Add("A deduction rule is missing an id.");
+                else if (!ruleIds.Add(rule.id))
+                    result.Add($"Duplicate deduction rule id '{rule.id}'.");
+
+                if (string.IsNullOrWhiteSpace(rule.targetId))
+                {
+                    result.Add($"Deduction rule '{rule.id}' needs a target id.");
+                    continue;
+                }
+
+                if (!ResolvesRuleTarget(rule, suspectIds, motiveIds, evidenceIds, contradictionIds, timelineIds, boardConnectionIds))
+                    result.Add($"Deduction rule '{rule.id}' points at missing {rule.ruleType.ToString().ToLowerInvariant()} '{rule.targetId}'.");
+            }
+        }
+
+        static bool UsesPhase6(CaseData caseData)
+        {
+            if (caseData.timelineEvents != null && caseData.timelineEvents.Length > 0) return true;
+            if (caseData.motiveOptions != null && caseData.motiveOptions.Length > 0) return true;
+            if (caseData.deductionRules != null && caseData.deductionRules.Length > 0) return true;
+            var solution = caseData.solution;
+            if (solution == null) return false;
+            if (!string.IsNullOrWhiteSpace(solution.culpritSuspectId)) return true;
+            if (!string.IsNullOrWhiteSpace(solution.correctMotiveId)) return true;
+            if (solution.orderedTimelineEventIds != null && solution.orderedTimelineEventIds.Length > 0) return true;
+            if (solution.requiredSupportingEvidenceIds != null && solution.requiredSupportingEvidenceIds.Length > 0) return true;
+            return false;
+        }
+
+        static TimelineEvent[] TimelineEvents(CaseData caseData)
+        {
+            if (caseData.timelineEvents != null && caseData.timelineEvents.Length > 0)
+                return caseData.timelineEvents;
+            return caseData.timeline ?? Array.Empty<TimelineEvent>();
+        }
+
+        static bool Empty(DeductionRule[] rules)
+        {
+            return rules == null || rules.Length == 0;
+        }
+
+        static bool ResolvesRuleTarget(
+            DeductionRule rule,
+            HashSet<string> suspectIds,
+            HashSet<string> motiveIds,
+            HashSet<string> evidenceIds,
+            HashSet<string> contradictionIds,
+            HashSet<string> timelineIds,
+            HashSet<string> boardConnectionIds)
+        {
+            switch (rule.ruleType)
+            {
+                case DeductionRuleType.Suspect:
+                    return suspectIds.Contains(rule.targetId);
+                case DeductionRuleType.Motive:
+                    return motiveIds.Contains(rule.targetId);
+                case DeductionRuleType.Evidence:
+                    return evidenceIds.Contains(rule.targetId);
+                case DeductionRuleType.Contradiction:
+                    return contradictionIds.Contains(rule.targetId);
+                case DeductionRuleType.Timeline:
+                    return timelineIds.Contains(rule.targetId);
+                case DeductionRuleType.BoardLink:
+                    return boardConnectionIds.Contains(rule.targetId);
+                default:
+                    return false;
+            }
         }
 
         static HashSet<string> Ids<T>(T[] items, Func<T, string> idSelector, string label, CaseValidationResult result)

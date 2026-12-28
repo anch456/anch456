@@ -1,24 +1,22 @@
 # Progress
 
-Last updated: 28 Dec 2026, 18:07 IST
+Last updated: 28 Dec 2026, 22:40 IST
 
 ## Current status
 
-The Board tab on the investigation desk is open. It leads to a cork evidence board with pan, zoom, Auto-Arrange, and Connect Mode.
+Phase 6 data is in. Cases can describe timeline cards, motive options, scoring rules, and a written solution without replacing the Phase 1–5 field names.
 
-Suspect cards show portraits. Clue and document cards appear after they are collected. Motive and timeline cards use amber and crimson borders. Drag a card to move it; the position is saved. In Connect Mode, tap two cards. A matching pair draws a string and a deduction banner. A wrong pair flashes and says the cards do not belong together. Tap a card outside Connect Mode to read its notes.
+`TimelineDeductionService` unlocks timeline cards as clues, contradictions, and board strings are found. It checks a submitted order, counts how many hours sit in the right place, and scores a final accusation across suspect, motive, evidence (precision and recall), timeline, and contradictions. Wrong guesses from interviews, the board, the timeline, and the accusation cut the score. A clean run can still reach 100 (S).
 
-The timeline and the final accusation are still later phases.
+The timeline table and the accusation screen are not on the desk yet.
 
 ## Verification
 
 | Check | Result |
 |---|---|
-| Edit Mode tests | 42 of 42 passed. |
+| Edit Mode tests | 54 of 54 passed. |
 | Play Mode tests | 10 of 10 passed. |
-| Android APK | Built 28 Dec 2026, 18:05 IST: `Builds/DetectiveFiles-HiddenTruth.apk`, 32.9 MB, ARM64 debug, version code 4. Not yet tried on a phone. |
-
-AndroidPlayerBuild now raises `bundleVersionCode` by 1 on each build so a new APK can replace the previous one on the phone.
+| Android APK | Not rebuilt on this branch. |
 
 ## Test in the editor
 
