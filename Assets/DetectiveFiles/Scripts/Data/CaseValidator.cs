@@ -36,6 +36,9 @@ namespace DetectiveFiles.Data
             var suspectIds = Ids(caseData.suspects, s => s?.id, "suspect", result);
             var statementIds = new HashSet<string>(
                 (caseData.dialogue ?? Array.Empty<DialogueNode>())
+                .Concat((caseData.suspects ?? Array.Empty<SuspectData>())
+                    .Where(suspect => suspect?.dialogueNodes != null)
+                    .SelectMany(suspect => suspect.dialogueNodes))
                 .Where(node => node != null && !string.IsNullOrWhiteSpace(node.statementId))
                 .Select(node => node.statementId));
             var contradictionIds = Ids(caseData.contradictions, c => c?.id, "contradiction", result);
