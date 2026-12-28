@@ -46,6 +46,16 @@ namespace DetectiveFiles.Save
         public string[] verifiedBoardConnectionIds = Array.Empty<string>();
         public BoardNodePosition[] boardNodePositions = Array.Empty<BoardNodePosition>();
         public int wrongBoardLinkCount;
+        public string[] playerTimelineOrder = Array.Empty<string>();
+        public bool isTimelineVerified;
+        public int wrongTimelineAttemptCount;
+        public int wrongDeductionAttemptCount;
+        public string selectedCulpritId;
+        public string selectedMotiveId;
+        public string[] selectedSupportingEvidenceIds = Array.Empty<string>();
+        public bool isCaseSolved;
+        public int bestScore;
+        public string bestRating;
         public string updatedUtc;
     }
 
