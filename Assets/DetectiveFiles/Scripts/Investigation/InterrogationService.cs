@@ -152,6 +152,16 @@ namespace DetectiveFiles.Investigation
             {
                 if (node != null && node.statementId == statementId) return node.id;
             }
+
+            foreach (var suspect in caseData.suspects ?? Array.Empty<SuspectData>())
+            {
+                if (suspect?.dialogueNodes == null) continue;
+                foreach (var node in suspect.dialogueNodes)
+                {
+                    if (node != null && node.statementId == statementId) return node.id;
+                }
+            }
+
             return null;
         }
 
