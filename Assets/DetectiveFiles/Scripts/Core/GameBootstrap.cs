@@ -55,6 +55,21 @@ namespace DetectiveFiles.Core
         public int VerifiedBoardCountForTest => _ui == null ? 0 : _ui.VerifiedBoardCountForTest;
         public int WrongBoardLinkCountForTest => _ui == null ? 0 : _ui.WrongBoardLinkCountForTest;
         public bool HasVerifiedBoardLineForTest(string connectionId) => _ui != null && _ui.HasVerifiedBoardLineForTest(connectionId);
+        public bool UnlockPhase6ForTest() => _ui != null && _ui.UnlockPhase6ForTest();
+        public bool OpenTimelineForTest() => _ui != null && _ui.OpenTimelineForTest();
+        public bool MoveTimelineEventForTest(string eventId, int delta) => _ui != null && _ui.MoveTimelineEventForTest(eventId, delta);
+        public bool VerifyTimelineForTest() => _ui != null && _ui.VerifyTimelineForTest();
+        public int UnlockedTimelineCountForTest => _ui == null ? 0 : _ui.UnlockedTimelineCountForTest;
+        public bool IsTimelineVerifiedForTest => _ui != null && _ui.IsTimelineVerifiedForTest;
+        public int WrongTimelineAttemptCountForTest => _ui == null ? 0 : _ui.WrongTimelineAttemptCountForTest;
+        public bool OpenDeductionForTest() => _ui != null && _ui.OpenDeductionForTest();
+        public bool SelectCulpritForTest(string suspectId) => _ui != null && _ui.SelectCulpritForTest(suspectId);
+        public bool SelectMotiveForTest(string motiveId) => _ui != null && _ui.SelectMotiveForTest(motiveId);
+        public bool ToggleSupportingEvidenceForTest(string evidenceId) => _ui != null && _ui.ToggleSupportingEvidenceForTest(evidenceId);
+        public bool SubmitDeductionForTest() => _ui != null && _ui.SubmitDeductionForTest();
+        public bool ShowingDeductionResultsForTest => _ui != null && _ui.ShowingDeductionResultsForTest;
+        public int BestScoreForTest => _ui == null ? 0 : _ui.BestScoreForTest;
+        public bool IsCaseSolvedForTest => _ui != null && _ui.IsCaseSolvedForTest;
 
         public bool SavedProgressHasBoardConnectionForTest(string connectionId)
         {
@@ -68,6 +83,27 @@ namespace DetectiveFiles.Core
             if (_save == null) return false;
             var load = _save.TryLoadProgress();
             return load.progress != null && load.progress.wrongBoardLinkCount == count;
+        }
+
+        public bool SavedProgressIsCaseSolvedForTest()
+        {
+            if (_save == null) return false;
+            var load = _save.TryLoadProgress();
+            return load.progress != null && load.progress.isCaseSolved;
+        }
+
+        public int SavedBestScoreForTest()
+        {
+            if (_save == null) return 0;
+            var load = _save.TryLoadProgress();
+            return load.progress == null ? 0 : load.progress.bestScore;
+        }
+
+        public bool SavedTimelineVerifiedForTest()
+        {
+            if (_save == null) return false;
+            var load = _save.TryLoadProgress();
+            return load.progress != null && load.progress.isTimelineVerified;
         }
 
         public bool SavedProgressHasContradictionForTest(string contradictionId)

@@ -20,6 +20,10 @@ namespace DetectiveFiles.UI
         PlayerProgress _interrogationProgress;
         EvidenceBoardUi _board;
         PlayerProgress _boardProgress;
+        TimelineUi _timeline;
+        PlayerProgress _timelineProgress;
+        DeductionResultsUi _deduction;
+        PlayerProgress _deductionProgress;
         readonly IMonetizationGateway _monetization;
         readonly VisualElement _root;
         readonly Label _status;
@@ -252,6 +256,96 @@ namespace DetectiveFiles.UI
         public int WrongBoardLinkCountForTest => _progress == null ? 0 : _progress.wrongBoardLinkCount;
         public bool HasVerifiedBoardLineForTest(string connectionId) => _board != null && _board.HasVerifiedLine(connectionId);
 
+        public bool UnlockPhase6ForTest()
+        {
+            RestoreProgressIfNeeded();
+            if (_progress == null || _library?.ActiveCase == null) return false;
+            var data = _library.ActiveCase;
+            foreach (var evidence in data.evidence ?? Array.Empty<DetectiveFiles.Data.EvidenceData>())
+            {
+                if (evidence == null || string.IsNullOrWhiteSpace(evidence.id)) continue;
+                _progress.collectedEvidenceIds = DetectiveFiles.Investigation.InvestigationRules.AddUnique(_progress.collectedEvidenceIds, evidence.id);
+            }
+
+            foreach (var contradiction in data.contradictions ?? Array.Empty<DetectiveFiles.Data.ContradictionData>())
+            {
+                if (contradiction == null || string.IsNullOrWhiteSpace(contradiction.id)) continue;
+                _progress.discoveredContradictionIds = DetectiveFiles.Investigation.InvestigationRules.AddUnique(_progress.discoveredContradictionIds, contradiction.id);
+            }
+
+            foreach (var connection in data.boardConnections ?? Array.Empty<DetectiveFiles.Data.BoardConnectionRule>())
+            {
+                if (connection == null) continue;
+                DetectiveFiles.Investigation.EvidenceBoardService.TryConnectNodes(data, _progress, connection.nodeAId, connection.nodeBId);
+            }
+
+            _progress.wrongBoardLinkCount = 0;
+            Persist();
+            return true;
+        }
+
+        public bool OpenTimelineForTest()
+        {
+            RestoreProgressIfNeeded();
+            EnsureTimeline();
+            if (_progress == null) return false;
+            Go(AppScreen.Timeline);
+            return _navigator.Current == AppScreen.Timeline;
+        }
+
+        public bool MoveTimelineEventForTest(string eventId, int delta)
+        {
+            EnsureTimeline();
+            return _timeline != null && _timeline.MoveEvent(eventId, delta);
+        }
+
+        public bool VerifyTimelineForTest()
+        {
+            EnsureTimeline();
+            return _timeline != null && _timeline.VerifySequence();
+        }
+
+        public int UnlockedTimelineCountForTest => _timeline == null ? 0 : _timeline.UnlockedCount;
+        public bool IsTimelineVerifiedForTest => _progress != null && _progress.isTimelineVerified;
+        public int WrongTimelineAttemptCountForTest => _progress == null ? 0 : _progress.wrongTimelineAttemptCount;
+
+        public bool OpenDeductionForTest()
+        {
+            RestoreProgressIfNeeded();
+            EnsureDeduction();
+            if (_progress == null) return false;
+            Go(AppScreen.Deduction);
+            return _navigator.Current == AppScreen.Deduction;
+        }
+
+        public bool SelectCulpritForTest(string suspectId)
+        {
+            EnsureDeduction();
+            return _deduction != null && _deduction.SelectCulprit(suspectId);
+        }
+
+        public bool SelectMotiveForTest(string motiveId)
+        {
+            EnsureDeduction();
+            return _deduction != null && _deduction.SelectMotive(motiveId);
+        }
+
+        public bool ToggleSupportingEvidenceForTest(string evidenceId)
+        {
+            EnsureDeduction();
+            return _deduction != null && _deduction.ToggleEvidence(evidenceId);
+        }
+
+        public bool SubmitDeductionForTest()
+        {
+            EnsureDeduction();
+            return _deduction != null && _deduction.SubmitReport();
+        }
+
+        public bool ShowingDeductionResultsForTest => _deduction != null && _deduction.ShowingResults;
+        public int BestScoreForTest => _progress == null ? 0 : _progress.bestScore;
+        public bool IsCaseSolvedForTest => _progress != null && _progress.isCaseSolved;
+
         bool FindRecordSelected()
         {
             return _progress != null && !string.IsNullOrWhiteSpace(_progress.currentRecordId);
@@ -358,6 +452,12 @@ namespace DetectiveFiles.UI
                     break;
                 case AppScreen.Board:
                     BuildBoard();
+                    break;
+                case AppScreen.Timeline:
+                    BuildTimeline();
+                    break;
+                case AppScreen.Deduction:
+                    BuildDeduction();
                     break;
                 case AppScreen.Location:
                 case AppScreen.Inspect:
@@ -583,6 +683,48 @@ namespace DetectiveFiles.UI
             if (_board != null && _boardProgress == _progress) return;
             _board = new EvidenceBoardUi(_library, _progress, message => ShowStatus(message), Render, Persist);
             _boardProgress = _progress;
+        }
+
+        void BuildTimeline()
+        {
+            RestoreProgressIfNeeded();
+            EnsureTimeline();
+            if (_library.ActiveCase == null || _progress == null || _timeline == null)
+            {
+                _root.Add(Subtitle("No active investigation."));
+                return;
+            }
+
+            _timeline.Build(_root, screen => Go(screen));
+        }
+
+        void EnsureTimeline()
+        {
+            if (_progress == null) return;
+            if (_timeline != null && _timelineProgress == _progress) return;
+            _timeline = new TimelineUi(_library, _progress, message => ShowStatus(message), Render, Persist);
+            _timelineProgress = _progress;
+        }
+
+        void BuildDeduction()
+        {
+            RestoreProgressIfNeeded();
+            EnsureDeduction();
+            if (_library.ActiveCase == null || _progress == null || _deduction == null)
+            {
+                _root.Add(Subtitle("No active investigation."));
+                return;
+            }
+
+            _deduction.Build(_root, screen => Go(screen));
+        }
+
+        void EnsureDeduction()
+        {
+            if (_progress == null) return;
+            if (_deduction != null && _deductionProgress == _progress) return;
+            _deduction = new DeductionResultsUi(_library, _progress, message => ShowStatus(message), Render, Persist);
+            _deductionProgress = _progress;
         }
 
         void BuildSettings()

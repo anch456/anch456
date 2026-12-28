@@ -1,27 +1,25 @@
 # Progress
 
-Last updated: 28 Dec 2026, 22:35 IST
+Last updated: 28 Dec 2026, 22:45 IST
 
 ## Current status
 
-Phase 6 case data is in for The Missing Blue Diamond. The file now lists six gated timeline hours, four motive choices, five scoring rules that add to 100, and the written solution (Marcus, hidden debt).
+The Timeline tab is open on the investigation desk. Uncovered hours sit on a vertical rail with Move Up / Move Down. Timestamps stay hidden until the sequence verifies. A clean order stamps TIMELINE VERIFIED and lights Proceed to Final Deduction.
 
-A clean run that unlocks every gate, verifies the six hours, and names only the five decisive clues scores 100 (S). Dumping every collected clue scores lower. Naming the wrong guest, or skipping the timeline check, cannot reach S.
-
-The timeline table and the accusation screen are not on the desk yet.
+The Final Deduction worksheet names the guest, the motive, and a short list of proof. Submit writes a verdict card with score, rank, and a breakdown. A failed check returns to the worksheet with category notes and no answer.
 
 ## Verification
 
 | Check | Result |
 |---|---|
-| `blue_diamond/case.json` | Parses. `CaseValidator` reports zero errors. |
 | Edit Mode tests | 57 of 57 passed. |
-| Play Mode tests | Not rerun on this branch. |
-| Android APK | Not rebuilt on this branch. |
+| Play Mode tests | 11 of 11 passed. |
+| Android APK | `Builds/DetectiveFiles-HiddenTruth.apk` rebuilt. Version code 5. |
 
 ## Test in the editor
 
-1. Open the investigation desk and choose Board.
-2. Confirm the four suspects are on the cork board.
-3. Collect location history, return to Board, turn on Connect Mode, and tap Marcus then Elena. The dismissal should appear.
-4. Tap Marcus then Location history. The string, banner, and saved count should appear.
+1. Open the investigation desk and choose Timeline.
+2. Confirm the tab is unlocked and the header shows a Final Deduction badge.
+3. Collect the case clues (or use a save that already has them), scramble two hours, tap Verify Sequence, and confirm the mismatch banner.
+4. Restore the order, verify, and confirm TIMELINE VERIFIED plus visible timestamps.
+5. Open Final Deduction, pick Marcus, Hidden Debt, and the five decisive clues, then submit. Confirm the verdict card shows a score, rank, and breakdown.
