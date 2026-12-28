@@ -84,7 +84,7 @@ namespace DetectiveFiles.UI
             badge.name = "inventory-count";
             inventoryGroup.Add(badge);
             nav.Add(inventoryGroup);
-            nav.Add(LockedTab("Suspects"));
+            nav.Add(DeskTab("Suspects", () => go(AppScreen.Suspects)));
             nav.Add(LockedTab("Board"));
             nav.Add(LockedTab("Timeline"));
             root.Add(nav);

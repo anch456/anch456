@@ -15,7 +15,9 @@ namespace DetectiveFiles.Save
         Inspect = 7,
         Inventory = 8,
         Device = 9,
-        Forensic = 10
+        Forensic = 10,
+        Suspects = 11,
+        Interrogation = 12
     }
 
     [Serializable]
@@ -30,6 +32,8 @@ namespace DetectiveFiles.Save
         public string currentDeviceId;
         public string currentDeviceApp;
         public string currentRecordId;
+        public string currentSuspectId;
+        public string currentDialogueNodeId;
         public string[] collectedEvidenceIds = Array.Empty<string>();
         public string[] examinedHotspotIds = Array.Empty<string>();
         public string[] discoveredContradictionIds = Array.Empty<string>();

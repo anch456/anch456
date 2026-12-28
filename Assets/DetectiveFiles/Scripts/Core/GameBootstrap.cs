@@ -41,6 +41,28 @@ namespace DetectiveFiles.Core
         public bool IsRecordUnlockedForTest(string recordId) => _ui != null && _ui.IsRecordUnlockedForTest(recordId);
         public bool ExtractSelectedRecordForTest() => _ui != null && _ui.ExtractSelectedRecordForTest();
         public int CountCollectedForTest(string evidenceId) => _ui == null ? 0 : _ui.CountCollectedForTest(evidenceId);
+        public bool OpenSuspectsForTest() => _ui != null && _ui.OpenSuspectsForTest();
+        public bool OpenSuspectForTest(string suspectId) => _ui != null && _ui.OpenSuspectForTest(suspectId);
+        public bool CollectEvidenceForTest(string evidenceId) => _ui != null && _ui.CollectEvidenceForTest(evidenceId);
+        public bool ChooseDialogueForTest(string choiceId) => _ui != null && _ui.ChooseDialogueForTest(choiceId);
+        public bool PresentEvidenceForTest(string evidenceId) => _ui != null && _ui.PresentEvidenceForTest(evidenceId);
+        public bool PortraitLoadedForTest => _ui != null && _ui.PortraitLoadedForTest;
+        public string CurrentDialogueNodeForTest => _ui == null ? null : _ui.CurrentDialogueNodeForTest;
+        public int WrongConfrontationCountForTest => _ui == null ? 0 : _ui.WrongConfrontationCountForTest;
+
+        public bool SavedProgressHasContradictionForTest(string contradictionId)
+        {
+            if (_save == null) return false;
+            var load = _save.TryLoadProgress();
+            return load.progress != null && DetectiveFiles.Investigation.InvestigationRules.Contains(load.progress.discoveredContradictionIds, contradictionId);
+        }
+
+        public bool SavedProgressHasWrongCountForTest(int count)
+        {
+            if (_save == null) return false;
+            var load = _save.TryLoadProgress();
+            return load.progress != null && load.progress.wrongConfrontationCount == count;
+        }
 
         public bool SavedProgressHasEvidenceForTest(string evidenceId)
         {

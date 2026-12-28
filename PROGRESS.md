@@ -1,34 +1,29 @@
 # Progress
 
-Last updated: 28 Dec 2026, 01:01 IST
+Last updated: 28 Dec 2026, 17:54 IST
 
 ## Current status
 
-Phase 4 now has interview content for The Missing Blue Diamond, plus placeholder portraits for the four suspects.
+The Suspects tab on the investigation desk is open. It leads to a roster of the four Blue Diamond suspects, then to a landscape interview.
 
-Each suspect has six dialogue nodes. Questions unlock from clues already in the case, including the phone location history, the 21:18 call, the terrace photo, the window latch, the carpet heel, the key cabinet, the delivery log, the east-camera gap, and Jonah's operator note. Five contradictions can be broken by presenting the matching clue on the lying line:
+Each dossier card shows the portrait, name, role, a short alibi, an interview status, and how many contradictions have been exposed. The interview keeps the portrait and expression on the left, with a Profile & Alibi drawer. The right side shows the current statement, branching questions, and Present Evidence. A clue-gated question stays disabled until that clue is collected. The wrong clue gets an in-character dismissal and raises the wrong-confrontation count. The matching clue shows CONTRADICTION EXPOSED and moves to the confession line. Interview progress is saved.
 
-- Marcus Hale's billiard-room alibi breaks on the phone location history.
-- The claim that nobody crossed the study breaks on the carpet heel.
-- Jonah Reed's claim that the east camera never dropped breaks on the camera gap.
-- Elena Voss's claim that she left the window clean breaks on the wet soil at the latch.
-- Priya Shah's claim that the study spare stayed on its hook breaks on the key cabinet.
-
-The solution still rests on Marcus, the debt, the location history, and the camera gap. The earring, cigarette case, and torn glove remain red herrings.
-
-Portraits live in `Assets/DetectiveFiles/Resources/Portraits`. The editor menu `Detective Files/Generate Suspect Portraits` writes any missing file and leaves an existing portrait in place. Interviews are still not on screen. The evidence board, the timeline, and the final accusation are later phases.
+The evidence board, the timeline, and the final accusation are still later phases.
 
 ## Verification
 
 | Check | Result |
 |---|---|
-| Edit Mode tests | Not run on this machine. Unity has no active license. |
-| Play Mode tests | Not run on this machine. Unity has no active license. |
-| Phase 4 case test | Added. It loads the real Blue Diamond file, runs the validator, loads the four portraits, and checks each contradiction against its clue. |
-| Android APK | Previous Phase 2 and Phase 3 build. This interview content is not in that APK. |
+| Edit Mode tests | 32 of 32 passed. |
+| Play Mode tests | 9 of 9 passed. |
+| Interrogation Play Mode test | Passed. It opens the Suspects tab, loads Marcus's portrait, checks a wrong clue and the matching location history, and confirms the saved contradiction. |
+| Android APK | Built: `Builds/DetectiveFiles-HiddenTruth.apk`, ARM64 debug. Not yet tried on a phone. |
+
+This APK is signed with a different debug key from the previous one. Uninstall the old app before installing it, which also removes its saved progress.
 
 ## Test in the editor
 
-1. Run the Edit Mode tests, including `BlueDiamondCase_HasPortraitsAndSolvableContradictions`.
-2. Confirm `Resources/Portraits` contains elena, marcus, priya, and jonah.
-3. Confirm presenting the matching clue on each lying line unlocks that suspect's confession node.
+1. Open the investigation desk and choose Suspects.
+2. Open Marcus Hale and move to the billiard-room alibi.
+3. Present a collected clue that does not match, then present the phone location history.
+4. Confirm the contradiction banner, the confession line, and the saved progress.
