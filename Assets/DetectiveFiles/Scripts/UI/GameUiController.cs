@@ -16,6 +16,8 @@ namespace DetectiveFiles.UI
         readonly CaseLibrary _library;
         InvestigationUi _investigation;
         PlayerProgress _investigationProgress;
+        InterrogationUi _interrogation;
+        PlayerProgress _interrogationProgress;
         readonly IMonetizationGateway _monetization;
         readonly VisualElement _root;
         readonly Label _status;
@@ -185,6 +187,49 @@ namespace DetectiveFiles.UI
             return DetectiveFiles.Investigation.InvestigationRules.CountId(_progress?.collectedEvidenceIds, evidenceId);
         }
 
+        public bool OpenSuspectsForTest()
+        {
+            RestoreProgressIfNeeded();
+            EnsureInterrogation();
+            if (_progress == null) return false;
+            Go(AppScreen.Suspects);
+            return _navigator.Current == AppScreen.Suspects;
+        }
+
+        public bool OpenSuspectForTest(string suspectId)
+        {
+            RestoreProgressIfNeeded();
+            EnsureInterrogation();
+            if (_interrogation == null || !_interrogation.OpenSuspect(suspectId)) return false;
+            Go(AppScreen.Interrogation);
+            return _navigator.Current == AppScreen.Interrogation;
+        }
+
+        public bool CollectEvidenceForTest(string evidenceId)
+        {
+            RestoreProgressIfNeeded();
+            if (_progress == null || string.IsNullOrWhiteSpace(evidenceId)) return false;
+            _progress.collectedEvidenceIds = DetectiveFiles.Investigation.InvestigationRules.AddUnique(_progress.collectedEvidenceIds, evidenceId);
+            Persist();
+            return HasCollectedEvidenceForTest(evidenceId);
+        }
+
+        public bool ChooseDialogueForTest(string choiceId)
+        {
+            EnsureInterrogation();
+            return _interrogation != null && _interrogation.Choose(choiceId);
+        }
+
+        public bool PresentEvidenceForTest(string evidenceId)
+        {
+            EnsureInterrogation();
+            return _interrogation != null && _interrogation.PresentEvidence(evidenceId);
+        }
+
+        public bool PortraitLoadedForTest => _interrogation != null && _interrogation.PortraitLoaded;
+        public string CurrentDialogueNodeForTest => _progress?.currentDialogueNodeId;
+        public int WrongConfrontationCountForTest => _progress == null ? 0 : _progress.wrongConfrontationCount;
+
         bool FindRecordSelected()
         {
             return _progress != null && !string.IsNullOrWhiteSpace(_progress.currentRecordId);
@@ -285,6 +330,10 @@ namespace DetectiveFiles.UI
                 case AppScreen.InvestigationHub:
                     BuildHub();
                     break;
+                case AppScreen.Suspects:
+                case AppScreen.Interrogation:
+                    BuildInterrogation();
+                    break;
                 case AppScreen.Location:
                 case AppScreen.Inspect:
                 case AppScreen.Inventory:
@@ -356,7 +405,7 @@ namespace DetectiveFiles.UI
             left.Add(Crest("CASE FILES"));
             left.Add(Title("Available investigations"));
             left.Add(Subtitle(_catalog.LoadMessage));
-            left.Add(Subtitle("Search the rooms, inspect objects, and extract phone and computer records. Interviews and the final accusation come later."));
+            left.Add(Subtitle("Search the rooms, inspect objects, extract phone and computer records, and interview the suspects. The final accusation comes later."));
 
             if (_catalog.Cases != null)
             {
@@ -458,12 +507,36 @@ namespace DetectiveFiles.UI
             }
         }
 
+        void BuildInterrogation()
+        {
+            RestoreProgressIfNeeded();
+            EnsureInterrogation();
+            if (_library.ActiveCase == null || _progress == null || _interrogation == null)
+            {
+                _root.Add(Subtitle("No active investigation."));
+                return;
+            }
+
+            if (_navigator.Current == AppScreen.Suspects)
+                _interrogation.BuildRoster(_root, screen => Go(screen));
+            else
+                _interrogation.BuildInterview(_root, screen => Go(screen));
+        }
+
         void EnsureInvestigation()
         {
             if (_progress == null) return;
             if (_investigation != null && _investigationProgress == _progress) return;
             _investigation = new InvestigationUi(_library, _progress, message => ShowStatus(message), Render, Persist);
             _investigationProgress = _progress;
+        }
+
+        void EnsureInterrogation()
+        {
+            if (_progress == null) return;
+            if (_interrogation != null && _interrogationProgress == _progress) return;
+            _interrogation = new InterrogationUi(_library, _progress, message => ShowStatus(message), Render, Persist);
+            _interrogationProgress = _progress;
         }
 
         void BuildSettings()
@@ -515,6 +588,8 @@ namespace DetectiveFiles.UI
             var screen = load.progress.screen;
             if (screen == AppScreen.Title || screen == AppScreen.MainMenu || screen == AppScreen.Settings)
                 screen = AppScreen.Briefing;
+            if (screen == AppScreen.Interrogation && string.IsNullOrWhiteSpace(_progress.currentSuspectId))
+                screen = AppScreen.Suspects;
             _navigator.ResetTo(AppScreen.MainMenu);
             _navigator.Push(screen);
             Persist();

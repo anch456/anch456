@@ -914,6 +914,170 @@
     margin-bottom: 8px;
 }
 
+.suspect-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    flex-grow: 1;
+}
+
+.suspect-card {
+    width: 48%;
+    min-height: 168px;
+    margin-right: 2%;
+    margin-bottom: 12px;
+    padding-top: 12px;
+    padding-right: 12px;
+    padding-bottom: 12px;
+    padding-left: 12px;
+    background-color: #17202E;
+    border-width: 1px;
+    border-color: #3A4658;
+    border-radius: 8px;
+    align-items: flex-start;
+}
+
+.suspect-card-portrait {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 8px;
+    border-width: 1px;
+    border-color: #D4A857;
+}
+
+.suspect-card-name {
+    color: var(--paper);
+    font-size: 18px;
+    -unity-font-style: bold;
+}
+
+.suspect-card-role,
+.suspect-card-alibi,
+.suspect-count {
+    color: var(--paper-dim);
+    font-size: 14px;
+    white-space: normal;
+}
+
+.suspect-status {
+    color: var(--brass);
+    font-size: 14px;
+    margin-top: 4px;
+}
+
+.interrogation-layout {
+    flex-direction: row;
+    flex-grow: 1;
+}
+
+.interrogation-left {
+    width: 38%;
+    margin-right: 16px;
+}
+
+.interrogation-right {
+    width: 62%;
+}
+
+.suspect-portrait-frame {
+    width: 100%;
+    height: 280px;
+    border-width: 2px;
+    border-color: #8A8174;
+    background-color: #10141C;
+    margin-bottom: 8px;
+}
+
+.suspect-portrait {
+    flex-grow: 1;
+}
+
+.expression-neutral { border-color: #8A8174; }
+.expression-calm { border-color: #8FBF88; }
+.expression-guarded { border-color: #D4A857; }
+.expression-nervous { border-color: #C9844A; }
+.expression-defensive { border-color: #A3544C; }
+.expression-cornered { border-color: #E8E4DA; background-color: #1A1214; }
+
+.expression-badge {
+    color: var(--brass);
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.profile-drawer,
+.evidence-picker,
+.statement-card {
+    background-color: #17202E;
+    border-width: 1px;
+    border-color: #3A4658;
+    border-radius: 8px;
+    padding-top: 10px;
+    padding-right: 10px;
+    padding-bottom: 10px;
+    padding-left: 10px;
+    margin-bottom: 8px;
+}
+
+.statement-confrontable {
+    border-color: #D4A857;
+}
+
+.statement-speaker {
+    color: var(--brass);
+    font-size: 16px;
+    margin-bottom: 6px;
+}
+
+.key-claim {
+    color: #D4A857;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.dialogue-choice {
+    margin-bottom: 8px;
+}
+
+.dialogue-choice-clue {
+    border-color: #D4A857;
+}
+
+.dialogue-choice-locked {
+    opacity: 0.55;
+}
+
+.requires-clue {
+    color: var(--paper-dim);
+    font-size: 12px;
+}
+
+.contradiction-banner {
+    background-color: #2A1816;
+    border-width: 2px;
+    border-color: #D4A857;
+    border-radius: 8px;
+    padding-top: 12px;
+    padding-right: 12px;
+    padding-bottom: 12px;
+    padding-left: 12px;
+    margin-bottom: 10px;
+}
+
+.contradiction-banner-title {
+    color: #D4A857;
+    font-size: 22px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+}
+
+.dismissal {
+    color: var(--paper);
+    font-size: 15px;
+    white-space: normal;
+    margin-bottom: 8px;
+}
+
 .fade {
     position: absolute;
     left: 0;
