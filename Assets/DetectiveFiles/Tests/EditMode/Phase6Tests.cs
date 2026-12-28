@@ -50,6 +50,99 @@ namespace DetectiveFiles.Tests
         }
 
         [Test]
+        public void BlueDiamondCase_CanonicalSolutionScoresOneHundred()
+        {
+            var data = LoadBlueDiamond();
+            var result = CaseValidator.Validate(data);
+            Assert.IsTrue(result.IsValid, string.Join(" | ", result.Errors));
+
+            Assert.AreEqual(6, data.timelineEvents.Length);
+            Assert.AreEqual(4, data.motiveOptions.Length);
+            Assert.AreEqual("marcus", data.solution.ResolvedCulpritId());
+            Assert.AreEqual("motive_debt", data.solution.ResolvedMotiveId());
+            Assert.That(data.solution.ResolvedSupportingEvidenceIds().Length, Is.InRange(3, 5));
+            Assert.AreEqual(data.timelineEvents.Length, data.solution.ResolvedTimelineOrder().Length);
+
+            var progress = UnlockBlueDiamond(data);
+            var verified = TimelineDeductionService.VerifyTimeline(
+                data,
+                progress,
+                data.solution.ResolvedTimelineOrder().ToList());
+            Assert.IsTrue(verified.Success, verified.Response);
+            Assert.AreEqual(0, progress.wrongTimelineAttemptCount);
+
+            var scored = TimelineDeductionService.EvaluateFinalDeduction(
+                data,
+                progress,
+                data.solution.ResolvedCulpritId(),
+                data.solution.ResolvedMotiveId(),
+                data.solution.ResolvedSupportingEvidenceIds().ToList(),
+                true);
+
+            Assert.IsTrue(scored.Passed);
+            Assert.AreEqual(0, scored.PenaltyTotal);
+            Assert.AreEqual(100, scored.TotalScore);
+            Assert.AreEqual("S", scored.Rating);
+        }
+
+        [Test]
+        public void BlueDiamondCase_BlindEvidenceDumpScoresLowerThanTheDecisiveSet()
+        {
+            var data = LoadBlueDiamond();
+            var progress = UnlockBlueDiamond(data);
+            TimelineDeductionService.VerifyTimeline(data, progress, data.solution.ResolvedTimelineOrder().ToList());
+
+            var precise = TimelineDeductionService.EvaluateFinalDeduction(
+                data,
+                progress,
+                data.solution.ResolvedCulpritId(),
+                data.solution.ResolvedMotiveId(),
+                data.solution.ResolvedSupportingEvidenceIds().ToList(),
+                true);
+            var spam = TimelineDeductionService.EvaluateFinalDeduction(
+                data,
+                progress,
+                data.solution.ResolvedCulpritId(),
+                data.solution.ResolvedMotiveId(),
+                data.evidence.Select(item => item.id).ToList(),
+                true);
+
+            Assert.Less(spam.EvidenceScore, precise.EvidenceScore);
+            Assert.Less(spam.TotalScore, precise.TotalScore);
+        }
+
+        [Test]
+        public void BlueDiamondCase_WrongCulpritOrUnverifiedTimelineCannotReachS()
+        {
+            var data = LoadBlueDiamond();
+            var unlocked = UnlockBlueDiamond(data);
+            TimelineDeductionService.VerifyTimeline(data, unlocked, data.solution.ResolvedTimelineOrder().ToList());
+            var wrongCulprit = TimelineDeductionService.EvaluateFinalDeduction(
+                data,
+                unlocked,
+                "elena",
+                data.solution.ResolvedMotiveId(),
+                data.solution.ResolvedSupportingEvidenceIds().ToList(),
+                false);
+
+            var unverified = UnlockBlueDiamond(data);
+            var noTimeline = TimelineDeductionService.EvaluateFinalDeduction(
+                data,
+                unverified,
+                data.solution.ResolvedCulpritId(),
+                data.solution.ResolvedMotiveId(),
+                data.solution.ResolvedSupportingEvidenceIds().ToList(),
+                false);
+
+            Assert.IsFalse(wrongCulprit.Passed);
+            Assert.AreNotEqual("S", wrongCulprit.Rating);
+            Assert.Less(wrongCulprit.TotalScore, 90);
+            Assert.AreNotEqual("S", noTimeline.Rating);
+            Assert.AreEqual(0, noTimeline.TimelineScore);
+            Assert.Less(noTimeline.TotalScore, 90);
+        }
+
+        [Test]
         public void VerifyTimeline_ReportsCorrectSlotsAndIncrementsThePenalty()
         {
             var caseData = DeductionFixture();
@@ -219,6 +312,30 @@ namespace DetectiveFiles.Tests
             Assert.AreEqual(0, loaded.progress.wrongTimelineAttemptCount);
             Assert.AreEqual(0, loaded.progress.wrongDeductionAttemptCount);
             Assert.AreEqual(0, loaded.progress.bestScore);
+        }
+
+        static CaseData LoadBlueDiamond()
+        {
+            var path = System.IO.Path.Combine(UnityEngine.Application.dataPath, "StreamingAssets", "Cases", "blue_diamond", "case.json");
+            return UnityEngine.JsonUtility.FromJson<CaseData>(System.IO.File.ReadAllText(path));
+        }
+
+        static PlayerProgress UnlockBlueDiamond(CaseData data)
+        {
+            var progress = new PlayerProgress
+            {
+                caseId = data.id,
+                collectedEvidenceIds = data.evidence.Select(item => item.id).ToArray(),
+                discoveredContradictionIds = data.contradictions.Select(item => item.id).ToArray()
+            };
+            foreach (var connection in data.boardConnections ?? System.Array.Empty<BoardConnectionRule>())
+            {
+                if (connection == null) continue;
+                EvidenceBoardService.TryConnectNodes(data, progress, connection.nodeAId, connection.nodeBId);
+            }
+
+            progress.wrongBoardLinkCount = 0;
+            return progress;
         }
 
         static PlayerProgress UnlockedProgress()

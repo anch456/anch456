@@ -1270,11 +1270,21 @@
   ],
   "solution": {
     "suspectId": "marcus",
+    "culpritSuspectId": "marcus",
     "motiveId": "motive_debt",
+    "correctMotiveId": "motive_debt",
     "motiveSummary": "Marcus needed the Blue Diamond as collateral before the morning appraisal.",
+    "summaryExplanation": "Marcus Hale needed the stone as collateral before morning. He wrote a terrace exit into his phone, waited until Elena locked the study, walked the east-camera gap, left the billiard room at 21:22, crossed the carpet to the safe, and photographed the wet path at 21:31.",
     "supportingEvidenceIds": [
       "ev_msg_marcus",
       "ev_place",
+      "ev_cctv",
+      "ev_debt"
+    ],
+    "requiredSupportingEvidenceIds": [
+      "ev_msg_marcus",
+      "ev_place",
+      "ev_carpet",
       "ev_cctv",
       "ev_debt"
     ],
@@ -1282,10 +1292,25 @@
       "con_marcus_place",
       "con_jonah_cctv"
     ],
+    "requiredContradictionIds": [
+      "con_marcus_place",
+      "con_marcus_carpet",
+      "con_jonah_cctv",
+      "con_elena_latch",
+      "con_priya_keys"
+    ],
     "timelineEventIdsInOrder": [
       "tl_lock",
       "tl_gap",
       "tl_leave",
+      "tl_photo"
+    ],
+    "orderedTimelineEventIds": [
+      "tl_plan",
+      "tl_lock",
+      "tl_gap",
+      "tl_leave",
+      "tl_safe",
       "tl_photo"
     ]
   },
@@ -1310,6 +1335,151 @@
     ],
     "minimumScoreForFullClear": 100
   },
+  "motiveOptions": [
+    {
+      "id": "motive_debt",
+      "label": "Hidden Debt",
+      "description": "The failed transfer names the Blue Diamond as security before morning."
+    },
+    {
+      "id": "motive_cover",
+      "label": "Foundation Cover",
+      "description": "Elena might hide a lock mistake to protect the Hartwell name."
+    },
+    {
+      "id": "motive_archive",
+      "label": "Quiet Access",
+      "description": "Priya works the corridor keys and could have taken the study spare for the archive."
+    },
+    {
+      "id": "motive_feed",
+      "label": "Dark Feed",
+      "description": "Jonah might have dropped the east camera to hide a missed patrol."
+    }
+  ],
+  "timelineEvents": [
+    {
+      "id": "tl_plan",
+      "title": "Terrace exit planned",
+      "description": "Marcus wrote that the stone had to move through the terrace door after the rain started.",
+      "timeLabel": "20:51",
+      "chronologicalOrder": 1,
+      "verifiedOrder": 1,
+      "claimedTime": "20:51",
+      "verifiedTime": "20:51",
+      "requiredEvidenceId": "ev_msg_marcus",
+      "requiredContradictionId": "",
+      "requiredBoardConnectionId": "",
+      "requiredEvidenceIds": []
+    },
+    {
+      "id": "tl_lock",
+      "title": "Elena reports the study locked",
+      "description": "Elena locked the study and left for the station.",
+      "timeLabel": "21:10",
+      "chronologicalOrder": 2,
+      "verifiedOrder": 2,
+      "claimedTime": "21:10",
+      "verifiedTime": "21:10",
+      "requiredEvidenceId": "ev_msg_elena",
+      "requiredContradictionId": "",
+      "requiredBoardConnectionId": "",
+      "requiredEvidenceIds": []
+    },
+    {
+      "id": "tl_gap",
+      "title": "East camera goes dark",
+      "description": "The east feed records nothing from 21:20 to 21:36, and the terrace door sits inside that gap.",
+      "timeLabel": "21:20",
+      "chronologicalOrder": 3,
+      "verifiedOrder": 3,
+      "claimedTime": "21:20",
+      "verifiedTime": "21:20",
+      "requiredEvidenceId": "ev_cctv",
+      "requiredContradictionId": "con_jonah_cctv",
+      "requiredBoardConnectionId": "",
+      "requiredEvidenceIds": []
+    },
+    {
+      "id": "tl_leave",
+      "title": "Phone leaves the billiard room",
+      "description": "Location history leaves the billiard room at 21:22, inside the hour Marcus said he never left.",
+      "timeLabel": "21:22",
+      "chronologicalOrder": 4,
+      "verifiedOrder": 4,
+      "claimedTime": "21:22",
+      "verifiedTime": "21:22",
+      "requiredEvidenceId": "ev_place",
+      "requiredContradictionId": "con_marcus_place",
+      "requiredBoardConnectionId": "",
+      "requiredEvidenceIds": []
+    },
+    {
+      "id": "tl_safe",
+      "title": "Heel mark at the safe",
+      "description": "A fresh heel mark runs from the safe toward the terrace after the study was locked.",
+      "timeLabel": "21:22–21:31",
+      "chronologicalOrder": 5,
+      "verifiedOrder": 5,
+      "claimedTime": "21:22",
+      "verifiedTime": "21:22",
+      "requiredEvidenceId": "ev_carpet",
+      "requiredContradictionId": "con_marcus_carpet",
+      "requiredBoardConnectionId": "link_study_crossing",
+      "requiredEvidenceIds": []
+    },
+    {
+      "id": "tl_photo",
+      "title": "Terrace path photographed",
+      "description": "A 21:31 photo of the wet terrace sits inside the camera gap.",
+      "timeLabel": "21:31",
+      "chronologicalOrder": 6,
+      "verifiedOrder": 6,
+      "claimedTime": "21:31",
+      "verifiedTime": "21:31",
+      "requiredEvidenceId": "ev_photo",
+      "requiredContradictionId": "",
+      "requiredBoardConnectionId": "link_photo_gap",
+      "requiredEvidenceIds": []
+    }
+  ],
+  "deductionRules": [
+    {
+      "id": "rule_suspect",
+      "ruleType": 0,
+      "targetId": "marcus",
+      "description": "Name the guest who needed the stone before morning.",
+      "pointsValue": 20
+    },
+    {
+      "id": "rule_motive",
+      "ruleType": 1,
+      "targetId": "motive_debt",
+      "description": "The diamond was collateral for a failed transfer.",
+      "pointsValue": 20
+    },
+    {
+      "id": "rule_evidence",
+      "ruleType": 2,
+      "targetId": "ev_place",
+      "description": "The decisive clues are the plan, the alibi break, the carpet, the camera gap, and the debt letter.",
+      "pointsValue": 20
+    },
+    {
+      "id": "rule_contradiction",
+      "ruleType": 3,
+      "targetId": "con_marcus_place",
+      "description": "The interview contradictions have to be on the record.",
+      "pointsValue": 20
+    },
+    {
+      "id": "rule_timeline",
+      "ruleType": 4,
+      "targetId": "tl_leave",
+      "description": "The hours of the theft have to sit in order.",
+      "pointsValue": 20
+    }
+  ],
   "boardNodes": [
     {
       "id": "board_elena",
