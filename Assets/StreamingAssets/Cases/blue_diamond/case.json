@@ -615,46 +615,492 @@
     {
       "id": "elena",
       "displayName": "Elena Voss",
+      "fullName": "Elena Voss",
       "role": "Curator",
-      "history": "Keeps the foundation records.",
+      "age": 46,
+      "history": "Keeps the foundation records and locked the study before the train.",
+      "summary": "Keeps the foundation records and locked the study before the train.",
       "alibi": "Locked the study at 21:10 and left for the station.",
       "motive": "Protect the foundation.",
+      "motiveHint": "She wants the stone accounted for, not sold.",
       "relationshipIds": [
         "marcus"
       ],
-      "portraitKey": "elena"
+      "relationships": [
+        "marcus"
+      ],
+      "portraitKey": "elena",
+      "portraitResourcePath": "Portraits/elena",
+      "startingNodeId": "elena_start",
+      "dialogueNodes": [
+        {
+          "id": "elena_start",
+          "speakerName": "Elena Voss",
+          "expression": "Calm",
+          "statementText": "I locked the study at 21:10 and left for the station.",
+          "text": "I locked the study at 21:10 and left for the station.",
+          "isConfrontable": false,
+          "choices": [
+            {
+              "id": "elena_to_window",
+              "label": "Ask about the study window",
+              "nextNodeId": "elena_window"
+            },
+            {
+              "id": "elena_to_message",
+              "label": "Read her 21:08 message",
+              "nextNodeId": "elena_message",
+              "requiredEvidenceId": "ev_msg_elena"
+            }
+          ],
+          "statementId": "statement_elena_lock",
+          "expressionKind": 1
+        },
+        {
+          "id": "elena_message",
+          "speakerName": "Elena Voss",
+          "expression": "Neutral",
+          "statementText": "The message only repeats what I already told you.",
+          "text": "The message only repeats what I already told you.",
+          "isConfrontable": false,
+          "choices": [
+            {
+              "id": "elena_message_next",
+              "label": "Ask about the window",
+              "nextNodeId": "elena_window"
+            }
+          ],
+          "expressionKind": 0
+        },
+        {
+          "id": "elena_window",
+          "speakerName": "Elena Voss",
+          "expression": "Guarded",
+          "statementText": "I left the window clean.",
+          "text": "I left the window clean.",
+          "statementId": "statement_elena_window",
+          "isConfrontable": true,
+          "choices": [
+            {
+              "id": "elena_to_latch",
+              "label": "Show the soil on the latch",
+              "nextNodeId": "elena_latch",
+              "requiredEvidenceId": "ev_latch"
+            }
+          ],
+          "contradictionId": "con_elena_latch",
+          "expressionKind": 2
+        },
+        {
+          "id": "elena_latch",
+          "speakerName": "Elena Voss",
+          "expression": "Nervous",
+          "statementText": "That soil was not there when I locked the room.",
+          "text": "That soil was not there when I locked the room.",
+          "isConfrontable": false,
+          "choices": [
+            {
+              "id": "elena_latch_next",
+              "label": "Ask about the terrace",
+              "nextNodeId": "elena_terrace"
+            }
+          ],
+          "expressionKind": 3
+        },
+        {
+          "id": "elena_terrace",
+          "speakerName": "Elena Voss",
+          "expression": "Defensive",
+          "statementText": "I did not go out onto the terrace after dinner.",
+          "text": "I did not go out onto the terrace after dinner.",
+          "isConfrontable": false,
+          "choices": [
+            {
+              "id": "elena_terrace_end",
+              "label": "Let her finish",
+              "nextNodeId": "elena_confession"
+            }
+          ],
+          "expressionKind": 4
+        },
+        {
+          "id": "elena_confession",
+          "speakerName": "Elena Voss",
+          "expression": "Cornered",
+          "statementText": "If the latch is dirty, someone opened the study after I left. I was already on the way to the station.",
+          "text": "If the latch is dirty, someone opened the study after I left. I was already on the way to the station.",
+          "isConfrontable": false,
+          "choices": [],
+          "expressionKind": 5
+        }
+      ]
     },
     {
       "id": "marcus",
       "displayName": "Marcus Hale",
+      "fullName": "Marcus Hale",
       "role": "Donor",
-      "history": "Family friend and frequent guest.",
+      "age": 41,
+      "history": "Family friend and frequent guest who needed money before morning.",
+      "summary": "Family friend and frequent guest who needed money before morning.",
       "alibi": "Stayed in the billiard room until 22:00.",
       "motive": "Needed the stone as collateral for a private debt.",
+      "motiveHint": "The failed transfer and the vault note both name the diamond.",
       "relationshipIds": [
         "elena"
       ],
-      "portraitKey": "marcus"
+      "relationships": [
+        "elena"
+      ],
+      "portraitKey": "marcus",
+      "portraitResourcePath": "Portraits/marcus",
+      "startingNodeId": "marcus_start",
+      "dialogueNodes": [
+        {
+          "id": "marcus_start",
+          "speakerName": "Marcus Hale",
+          "expression": "Neutral",
+          "statementText": "I was only a guest. I had no reason to go near the safe.",
+          "text": "I was only a guest. I had no reason to go near the safe.",
+          "isConfrontable": false,
+          "choices": [
+            {
+              "id": "marcus_to_alibi",
+              "label": "Ask where he was after dinner",
+              "nextNodeId": "marcus_alibi"
+            }
+          ],
+          "expressionKind": 0
+        },
+        {
+          "id": "marcus_alibi",
+          "speakerName": "Marcus Hale",
+          "expression": "Guarded",
+          "statementText": "I stayed in the billiard room until 22:00.",
+          "text": "I stayed in the billiard room until 22:00.",
+          "isConfrontable": true,
+          "choices": [
+            {
+              "id": "marcus_to_study",
+              "label": "Ask whether he entered the study",
+              "nextNodeId": "marcus_study"
+            },
+            {
+              "id": "marcus_to_place",
+              "label": "Show the phone's location history",
+              "nextNodeId": "marcus_place",
+              "requiredEvidenceId": "ev_place"
+            },
+            {
+              "id": "marcus_to_call",
+              "label": "Play the 21:18 house call",
+              "nextNodeId": "marcus_place",
+              "requiredEvidenceId": "ev_call"
+            }
+          ],
+          "statementId": "statement_marcus_alibi",
+          "contradictionId": "con_marcus_place",
+          "expressionKind": 2
+        },
+        {
+          "id": "marcus_place",
+          "speakerName": "Marcus Hale",
+          "expression": "Defensive",
+          "statementText": "That phone never left the billiard room with me.",
+          "text": "That phone never left the billiard room with me.",
+          "isConfrontable": false,
+          "choices": [
+            {
+              "id": "marcus_place_next",
+              "label": "Press him on the study",
+              "nextNodeId": "marcus_study"
+            }
+          ],
+          "expressionKind": 4
+        },
+        {
+          "id": "marcus_study",
+          "speakerName": "Marcus Hale",
+          "expression": "Defensive",
+          "statementText": "Nobody crossed the study toward the terrace.",
+          "text": "Nobody crossed the study toward the terrace.",
+          "isConfrontable": true,
+          "choices": [
+            {
+              "id": "marcus_to_carpet",
+              "label": "Show the heel mark on the carpet",
+              "nextNodeId": "marcus_carpet",
+              "requiredEvidenceId": "ev_carpet"
+            },
+            {
+              "id": "marcus_to_photo",
+              "label": "Show the 21:31 terrace photo",
+              "nextNodeId": "marcus_carpet",
+              "requiredEvidenceId": "ev_photo"
+            }
+          ],
+          "contradictionId": "con_marcus_carpet",
+          "statementId": "statement_marcus_study",
+          "expressionKind": 4
+        },
+        {
+          "id": "marcus_carpet",
+          "speakerName": "Marcus Hale",
+          "expression": "Nervous",
+          "statementText": "A mark on a carpet does not put me in that room.",
+          "text": "A mark on a carpet does not put me in that room.",
+          "isConfrontable": false,
+          "choices": [
+            {
+              "id": "marcus_carpet_end",
+              "label": "Wait for him to finish",
+              "nextNodeId": "marcus_confession"
+            }
+          ],
+          "expressionKind": 3
+        },
+        {
+          "id": "marcus_confession",
+          "speakerName": "Marcus Hale",
+          "expression": "Cornered",
+          "statementText": "I left the billiard room after 21:22. The terrace was the only quiet door, and I crossed the study.",
+          "text": "I left the billiard room after 21:22. The terrace was the only quiet door, and I crossed the study.",
+          "isConfrontable": false,
+          "choices": [],
+          "expressionKind": 5
+        }
+      ]
     },
     {
       "id": "priya",
       "displayName": "Priya Shah",
+      "fullName": "Priya Shah",
       "role": "Archivist",
-      "history": "Works late in the archive.",
+      "age": 34,
+      "history": "Works late in the archive beside the service corridor.",
+      "summary": "Works late in the archive beside the service corridor.",
       "alibi": "Did not leave the archive after 20:40.",
       "motive": "None established.",
+      "motiveHint": "She had access to the key cabinet, but no reason to take the stone.",
       "relationshipIds": [],
-      "portraitKey": "priya"
+      "relationships": [],
+      "portraitKey": "priya",
+      "portraitResourcePath": "Portraits/priya",
+      "startingNodeId": "priya_start",
+      "dialogueNodes": [
+        {
+          "id": "priya_start",
+          "speakerName": "Priya Shah",
+          "expression": "Neutral",
+          "statementText": "I was in the archive after 20:40.",
+          "text": "I was in the archive after 20:40.",
+          "isConfrontable": false,
+          "choices": [
+            {
+              "id": "priya_to_keys",
+              "label": "Ask about the key cabinet",
+              "nextNodeId": "priya_keys"
+            }
+          ],
+          "expressionKind": 0
+        },
+        {
+          "id": "priya_keys",
+          "speakerName": "Priya Shah",
+          "expression": "Calm",
+          "statementText": "The study spare stayed on its hook.",
+          "text": "The study spare stayed on its hook.",
+          "isConfrontable": true,
+          "choices": [
+            {
+              "id": "priya_to_cabinet",
+              "label": "Show the empty study hook",
+              "nextNodeId": "priya_cabinet",
+              "requiredEvidenceId": "ev_keys"
+            }
+          ],
+          "contradictionId": "con_priya_keys",
+          "statementId": "statement_priya_keys",
+          "expressionKind": 1
+        },
+        {
+          "id": "priya_cabinet",
+          "speakerName": "Priya Shah",
+          "expression": "Guarded",
+          "statementText": "Staff would have written a missing key in the log.",
+          "text": "Staff would have written a missing key in the log.",
+          "isConfrontable": false,
+          "choices": [
+            {
+              "id": "priya_to_log",
+              "label": "Show the delivery log",
+              "nextNodeId": "priya_log",
+              "requiredEvidenceId": "ev_log"
+            }
+          ],
+          "expressionKind": 2
+        },
+        {
+          "id": "priya_log",
+          "speakerName": "Priya Shah",
+          "expression": "Nervous",
+          "statementText": "The last delivery was at 19:10. That does not move a key.",
+          "text": "The last delivery was at 19:10. That does not move a key.",
+          "isConfrontable": false,
+          "choices": [
+            {
+              "id": "priya_log_end",
+              "label": "Ask whether she left the archive",
+              "nextNodeId": "priya_archive"
+            }
+          ],
+          "expressionKind": 3
+        },
+        {
+          "id": "priya_archive",
+          "speakerName": "Priya Shah",
+          "expression": "Defensive",
+          "statementText": "I did not leave the archive.",
+          "text": "I did not leave the archive.",
+          "isConfrontable": false,
+          "choices": [
+            {
+              "id": "priya_archive_end",
+              "label": "Wait",
+              "nextNodeId": "priya_confession"
+            }
+          ],
+          "expressionKind": 4
+        },
+        {
+          "id": "priya_confession",
+          "speakerName": "Priya Shah",
+          "expression": "Cornered",
+          "statementText": "The study spare is gone. I did not take it, and I did not see who did.",
+          "text": "The study spare is gone. I did not take it, and I did not see who did.",
+          "isConfrontable": false,
+          "choices": [],
+          "expressionKind": 5
+        }
+      ]
     },
     {
       "id": "jonah",
       "displayName": "Jonah Reed",
+      "fullName": "Jonah Reed",
       "role": "Security lead",
-      "history": "Runs the night cameras.",
+      "age": 52,
+      "history": "Runs the night cameras from the security desk.",
+      "summary": "Runs the night cameras from the security desk.",
       "alibi": "Says the east camera never dropped.",
       "motive": "None established.",
+      "motiveHint": "His operator note conflicts with the recording index.",
       "relationshipIds": [],
-      "portraitKey": "jonah"
+      "relationships": [],
+      "portraitKey": "jonah",
+      "portraitResourcePath": "Portraits/jonah",
+      "startingNodeId": "jonah_start",
+      "dialogueNodes": [
+        {
+          "id": "jonah_start",
+          "speakerName": "Jonah Reed",
+          "expression": "Neutral",
+          "statementText": "I was on the security desk all evening.",
+          "text": "I was on the security desk all evening.",
+          "isConfrontable": false,
+          "choices": [
+            {
+              "id": "jonah_to_camera",
+              "label": "Ask about the east camera",
+              "nextNodeId": "jonah_camera"
+            }
+          ],
+          "expressionKind": 0
+        },
+        {
+          "id": "jonah_camera",
+          "speakerName": "Jonah Reed",
+          "expression": "Guarded",
+          "statementText": "The east camera never dropped.",
+          "text": "The east camera never dropped.",
+          "isConfrontable": true,
+          "choices": [
+            {
+              "id": "jonah_to_cctv",
+              "label": "Show the east-camera gap",
+              "nextNodeId": "jonah_cctv",
+              "requiredEvidenceId": "ev_cctv"
+            },
+            {
+              "id": "jonah_to_note",
+              "label": "Show his operator note",
+              "nextNodeId": "jonah_note",
+              "requiredEvidenceId": "ev_cctv_note"
+            }
+          ],
+          "statementId": "statement_jonah_camera",
+          "contradictionId": "con_jonah_cctv",
+          "expressionKind": 2
+        },
+        {
+          "id": "jonah_cctv",
+          "speakerName": "Jonah Reed",
+          "expression": "Defensive",
+          "statementText": "A gap in the index is not the same as a camera going dark.",
+          "text": "A gap in the index is not the same as a camera going dark.",
+          "isConfrontable": false,
+          "choices": [
+            {
+              "id": "jonah_cctv_next",
+              "label": "Ask about the terrace door",
+              "nextNodeId": "jonah_door"
+            }
+          ],
+          "expressionKind": 4
+        },
+        {
+          "id": "jonah_note",
+          "speakerName": "Jonah Reed",
+          "expression": "Nervous",
+          "statementText": "I wrote that the feed looked normal from the desk.",
+          "text": "I wrote that the feed looked normal from the desk.",
+          "isConfrontable": false,
+          "choices": [
+            {
+              "id": "jonah_note_next",
+              "label": "Ask about the terrace door",
+              "nextNodeId": "jonah_door"
+            }
+          ],
+          "expressionKind": 3
+        },
+        {
+          "id": "jonah_door",
+          "speakerName": "Jonah Reed",
+          "expression": "Defensive",
+          "statementText": "Nobody used the terrace door while I was watching.",
+          "text": "Nobody used the terrace door while I was watching.",
+          "isConfrontable": false,
+          "choices": [
+            {
+              "id": "jonah_door_end",
+              "label": "Wait",
+              "nextNodeId": "jonah_confession"
+            }
+          ],
+          "expressionKind": 4
+        },
+        {
+          "id": "jonah_confession",
+          "speakerName": "Jonah Reed",
+          "expression": "Cornered",
+          "statementText": "The east camera is dark from 21:20 to 21:36. The terrace door sits inside that gap.",
+          "text": "The east camera is dark from 21:20 to 21:36. The terrace door sits inside that gap.",
+          "isConfrontable": false,
+          "choices": [],
+          "expressionKind": 5
+        }
+      ]
     }
   ],
   "dialogue": [
@@ -663,7 +1109,16 @@
       "suspectId": "marcus",
       "statementId": "statement_marcus_alibi",
       "text": "I stayed in the billiard room until 22:00.",
-      "expression": "charming",
+      "expression": "Guarded",
+      "requiredEvidenceIds": [],
+      "nextNodeIds": []
+    },
+    {
+      "id": "dlg_marcus_study",
+      "suspectId": "marcus",
+      "statementId": "statement_marcus_study",
+      "text": "Nobody crossed the study toward the terrace.",
+      "expression": "Defensive",
       "requiredEvidenceIds": [],
       "nextNodeIds": []
     },
@@ -672,7 +1127,7 @@
       "suspectId": "jonah",
       "statementId": "statement_jonah_camera",
       "text": "The east camera never dropped.",
-      "expression": "guarded",
+      "expression": "Guarded",
       "requiredEvidenceIds": [],
       "nextNodeIds": []
     },
@@ -681,7 +1136,25 @@
       "suspectId": "elena",
       "statementId": "statement_elena_lock",
       "text": "I locked the study at 21:10.",
-      "expression": "calm",
+      "expression": "Calm",
+      "requiredEvidenceIds": [],
+      "nextNodeIds": []
+    },
+    {
+      "id": "dlg_elena_window",
+      "suspectId": "elena",
+      "statementId": "statement_elena_window",
+      "text": "I left the window clean.",
+      "expression": "Guarded",
+      "requiredEvidenceIds": [],
+      "nextNodeIds": []
+    },
+    {
+      "id": "dlg_priya_keys",
+      "suspectId": "priya",
+      "statementId": "statement_priya_keys",
+      "text": "The study spare stayed on its hook.",
+      "expression": "Calm",
       "requiredEvidenceIds": [],
       "nextNodeIds": []
     }
@@ -690,23 +1163,67 @@
     {
       "id": "con_marcus_place",
       "statementId": "statement_marcus_alibi",
+      "suspectId": "marcus",
+      "targetNodeId": "marcus_alibi",
       "conflictingEvidenceId": "ev_place",
+      "requiredEvidenceId": "ev_place",
       "conflictingStatementId": "",
-      "explanation": "Location history places the phone away from the billiard room after 21:22."
+      "title": "Billiard-room alibi",
+      "explanation": "Location history leaves the billiard room at 21:22, inside the time Marcus said he never left.",
+      "rewardNextNodeId": "marcus_confession",
+      "pointsValue": 10
+    },
+    {
+      "id": "con_marcus_carpet",
+      "statementId": "statement_marcus_study",
+      "suspectId": "marcus",
+      "targetNodeId": "marcus_study",
+      "conflictingEvidenceId": "ev_carpet",
+      "requiredEvidenceId": "ev_carpet",
+      "conflictingStatementId": "",
+      "title": "Study heel mark",
+      "explanation": "The heel mark runs from the safe toward the terrace, so the study was crossed.",
+      "rewardNextNodeId": "marcus_confession",
+      "pointsValue": 10
     },
     {
       "id": "con_jonah_cctv",
       "statementId": "statement_jonah_camera",
+      "suspectId": "jonah",
+      "targetNodeId": "jonah_camera",
       "conflictingEvidenceId": "ev_cctv",
+      "requiredEvidenceId": "ev_cctv",
       "conflictingStatementId": "",
-      "explanation": "The security computer shows an east-camera gap."
+      "title": "East-camera gap",
+      "explanation": "The security computer shows no east-camera recording from 21:20 to 21:36.",
+      "rewardNextNodeId": "jonah_confession",
+      "pointsValue": 10
     },
     {
-      "id": "con_call_place",
-      "statementId": "statement_marcus_alibi",
-      "conflictingEvidenceId": "ev_call",
+      "id": "con_elena_latch",
+      "statementId": "statement_elena_window",
+      "suspectId": "elena",
+      "targetNodeId": "elena_window",
+      "conflictingEvidenceId": "ev_latch",
+      "requiredEvidenceId": "ev_latch",
       "conflictingStatementId": "",
-      "explanation": "The 21:18 call repeats the billiard-room claim that later records contradict."
+      "title": "Dirty window latch",
+      "explanation": "Wet soil on the inside sill means the window was not left clean.",
+      "rewardNextNodeId": "elena_confession",
+      "pointsValue": 10
+    },
+    {
+      "id": "con_priya_keys",
+      "statementId": "statement_priya_keys",
+      "suspectId": "priya",
+      "targetNodeId": "priya_keys",
+      "conflictingEvidenceId": "ev_keys",
+      "requiredEvidenceId": "ev_keys",
+      "conflictingStatementId": "",
+      "title": "Missing study key",
+      "explanation": "The study spare is missing from the corridor cabinet, so it did not stay on its hook.",
+      "rewardNextNodeId": "priya_confession",
+      "pointsValue": 10
     }
   ],
   "timeline": [

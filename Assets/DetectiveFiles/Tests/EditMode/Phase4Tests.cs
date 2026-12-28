@@ -106,6 +106,89 @@ namespace DetectiveFiles.Tests
         }
 
         [Test]
+        public void BlueDiamondCase_HasPortraitsAndSolvableContradictions()
+        {
+            var path = System.IO.Path.Combine(UnityEngine.Application.dataPath, "StreamingAssets", "Cases", "blue_diamond", "case.json");
+            var data = UnityEngine.JsonUtility.FromJson<CaseData>(System.IO.File.ReadAllText(path));
+            var result = CaseValidator.Validate(data);
+            Assert.IsTrue(result.IsValid, string.Join(" | ", result.Errors));
+
+            Assert.AreEqual(4, data.suspects.Length);
+            var gatedChoices = 0;
+            var expressions = new System.Collections.Generic.HashSet<string>();
+            foreach (var suspect in data.suspects)
+            {
+                Assert.That(suspect.dialogueNodes.Count, Is.InRange(4, 6));
+                var portrait = UnityEngine.Resources.Load<UnityEngine.Texture2D>("Portraits/" + suspect.portraitKey);
+                Assert.IsNotNull(portrait, "Missing portrait for " + suspect.id);
+                Assert.AreEqual(512, portrait.width);
+                Assert.AreEqual(512, portrait.height);
+
+                foreach (var node in suspect.dialogueNodes)
+                {
+                    expressions.Add(node.expression);
+                    if (node.choices == null) continue;
+                    foreach (var choice in node.choices)
+                    {
+                        if (choice != null && !string.IsNullOrWhiteSpace(choice.requiredEvidenceId))
+                            gatedChoices++;
+                    }
+                }
+            }
+
+            Assert.GreaterOrEqual(gatedChoices, 4);
+            Assert.That(expressions, Does.Contain("Neutral"));
+            Assert.That(expressions, Does.Contain("Calm"));
+            Assert.That(expressions, Does.Contain("Guarded"));
+            Assert.That(expressions, Does.Contain("Nervous"));
+            Assert.That(expressions, Does.Contain("Defensive"));
+            Assert.That(expressions, Does.Contain("Cornered"));
+
+            var evidenceIds = new System.Collections.Generic.HashSet<string>();
+            var physical = false;
+            var digital = false;
+            foreach (var evidence in data.evidence)
+            {
+                if (evidence == null) continue;
+                evidenceIds.Add(evidence.id);
+            }
+
+            Assert.GreaterOrEqual(data.contradictions.Length, 3);
+            foreach (var contradiction in data.contradictions)
+            {
+                var evidenceId = string.IsNullOrWhiteSpace(contradiction.requiredEvidenceId)
+                    ? contradiction.conflictingEvidenceId
+                    : contradiction.requiredEvidenceId;
+                Assert.That(evidenceIds, Does.Contain(evidenceId), contradiction.id + " uses missing evidence.");
+
+                foreach (var evidence in data.evidence)
+                {
+                    if (evidence == null || evidence.id != evidenceId) continue;
+                    if (evidence.kind == EvidenceKind.Physical) physical = true;
+                    if (evidence.kind == EvidenceKind.Digital) digital = true;
+                }
+
+                var progress = new DetectiveFiles.Save.PlayerProgress
+                {
+                    caseId = data.id,
+                    collectedEvidenceIds = new[] { evidenceId }
+                };
+                var confrontation = InterrogationService.TryPresentEvidence(
+                    data,
+                    progress,
+                    contradiction.suspectId,
+                    contradiction.targetNodeId,
+                    evidenceId);
+                Assert.IsTrue(confrontation.Success, contradiction.id + " should break on " + evidenceId);
+                Assert.AreEqual(contradiction.rewardNextNodeId, confrontation.RewardNextNodeId);
+                Assert.That(progress.discoveredContradictionIds, Does.Contain(contradiction.id));
+            }
+
+            Assert.IsTrue(physical, "At least one contradiction should use physical evidence.");
+            Assert.IsTrue(digital, "At least one contradiction should use digital evidence.");
+        }
+
+        [Test]
         public void SaveService_FillsMissingInterrogationFieldsOnAnOlderSave()
         {
             var store = new MemorySaveStore();

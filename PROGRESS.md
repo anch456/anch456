@@ -1,14 +1,22 @@
 # Progress
 
-Last updated: 28 Dec 2026, 06:45 IST
+Last updated: 28 Dec 2026, 01:01 IST
 
 ## Current status
 
-Phase 4 interrogation data is in place. Suspects, dialogue nodes, choices, and contradictions can carry the new interview fields, and older case files still load through the Phase 1–3 names.
+Phase 4 now has interview content for The Missing Blue Diamond, plus placeholder portraits for the four suspects.
 
-`InterrogationService` unlocks a dialogue choice when its required clue is collected, records a matching confrontation once, and moves to the reward node. A wrong confrontation raises `wrongConfrontationCount` and returns a dismissal that does not name the correct clue. Saves keep interrogated suspects, visited nodes, discovered contradictions, and the wrong-confrontation count. Older saves that lack those fields load with empty lists and a zero count.
+Each suspect has six dialogue nodes. Questions unlock from clues already in the case, including the phone location history, the 21:18 call, the terrace photo, the window latch, the carpet heel, the key cabinet, the delivery log, the east-camera gap, and Jonah's operator note. Five contradictions can be broken by presenting the matching clue on the lying line:
 
-The Devices tab, scene pins, and object inspector from the previous branches remain. Interviews are not on screen yet. The evidence board, the timeline, and the final accusation are still later phases.
+- Marcus Hale's billiard-room alibi breaks on the phone location history.
+- The claim that nobody crossed the study breaks on the carpet heel.
+- Jonah Reed's claim that the east camera never dropped breaks on the camera gap.
+- Elena Voss's claim that she left the window clean breaks on the wet soil at the latch.
+- Priya Shah's claim that the study spare stayed on its hook breaks on the key cabinet.
+
+The solution still rests on Marcus, the debt, the location history, and the camera gap. The earring, cigarette case, and torn glove remain red herrings.
+
+Portraits live in `Assets/DetectiveFiles/Resources/Portraits`. The editor menu `Detective Files/Generate Suspect Portraits` writes any missing file and leaves an existing portrait in place. Interviews are still not on screen. The evidence board, the timeline, and the final accusation are later phases.
 
 ## Verification
 
@@ -16,12 +24,11 @@ The Devices tab, scene pins, and object inspector from the previous branches rem
 |---|---|
 | Edit Mode tests | Not run on this machine. Unity has no active license. |
 | Play Mode tests | Not run on this machine. Unity has no active license. |
-| Phase 4 Edit Mode tests | Added for validator links, clue-gated choices, confrontations, and save round-trip |
-| Android APK | Previous Phase 2 and Phase 3 build. Phase 4 is not in that APK. |
+| Phase 4 case test | Added. It loads the real Blue Diamond file, runs the validator, loads the four portraits, and checks each contradiction against its clue. |
+| Android APK | Previous Phase 2 and Phase 3 build. This interview content is not in that APK. |
 
 ## Test in the editor
 
-1. Run the Edit Mode tests, including `Phase4Tests`.
-2. Confirm a correct confrontation records the contradiction once and returns the reward node.
-3. Confirm a wrong confrontation increases the penalty and does not unlock the contradiction.
-4. Confirm an older save still loads.
+1. Run the Edit Mode tests, including `BlueDiamondCase_HasPortraitsAndSolvableContradictions`.
+2. Confirm `Resources/Portraits` contains elena, marcus, priya, and jonah.
+3. Confirm presenting the matching clue on each lying line unlocks that suspect's confession node.
