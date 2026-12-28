@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: 28 Dec 2026, 18:03 IST
+Last updated: 28 Dec 2026, 18:07 IST
 
 ## Current status
 
@@ -16,7 +16,9 @@ The timeline and the final accusation are still later phases.
 |---|---|
 | Edit Mode tests | 42 of 42 passed. |
 | Play Mode tests | 10 of 10 passed. |
-| Android APK | Built: `Builds/DetectiveFiles-HiddenTruth.apk`, ARM64 debug. Not yet tried on a phone. |
+| Android APK | Built 28 Dec 2026, 18:05 IST: `Builds/DetectiveFiles-HiddenTruth.apk`, 32.9 MB, ARM64 debug, version code 4. Not yet tried on a phone. |
+
+AndroidPlayerBuild now raises `bundleVersionCode` by 1 on each build so a new APK can replace the previous one on the phone.
 
 ## Test in the editor
 
