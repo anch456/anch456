@@ -129,8 +129,12 @@ namespace DetectiveFiles.Save
             progress.unlockedRecordIds = progress.unlockedRecordIds ?? Array.Empty<string>();
             progress.interrogatedSuspectIds = progress.interrogatedSuspectIds ?? Array.Empty<string>();
             progress.visitedDialogueNodeIds = progress.visitedDialogueNodeIds ?? Array.Empty<string>();
+            progress.verifiedBoardConnectionIds = progress.verifiedBoardConnectionIds ?? Array.Empty<string>();
+            progress.boardNodePositions = progress.boardNodePositions ?? Array.Empty<BoardNodePosition>();
             if (progress.wrongConfrontationCount < 0)
                 progress.wrongConfrontationCount = 0;
+            if (progress.wrongBoardLinkCount < 0)
+                progress.wrongBoardLinkCount = 0;
         }
 
         public GameSettings LoadSettings()

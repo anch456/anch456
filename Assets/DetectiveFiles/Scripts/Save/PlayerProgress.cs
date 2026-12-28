@@ -42,7 +42,18 @@ namespace DetectiveFiles.Save
         public string[] interrogatedSuspectIds = Array.Empty<string>();
         public string[] visitedDialogueNodeIds = Array.Empty<string>();
         public int wrongConfrontationCount;
+        public string[] verifiedBoardConnectionIds = Array.Empty<string>();
+        public BoardNodePosition[] boardNodePositions = Array.Empty<BoardNodePosition>();
+        public int wrongBoardLinkCount;
         public string updatedUtc;
+    }
+
+    [Serializable]
+    public class BoardNodePosition
+    {
+        public string nodeId;
+        public float x;
+        public float y;
     }
 
     [Serializable]

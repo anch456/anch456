@@ -76,6 +76,8 @@ namespace DetectiveFiles.Data
         public TimelineEvent[] timeline = Array.Empty<TimelineEvent>();
         public DeductionRule deduction;
         public CaseSolution solution;
+        public List<BoardNodeData> boardNodes = new List<BoardNodeData>();
+        public List<BoardConnectionRule> boardConnections = new List<BoardConnectionRule>();
     }
 
     [Serializable]
@@ -233,6 +235,50 @@ namespace DetectiveFiles.Data
         public string[] requiredContradictionIds = Array.Empty<string>();
         public string[] requiredTimelineEventIds = Array.Empty<string>();
         public int minimumScoreForFullClear = 100;
+    }
+
+    public enum BoardNodeType
+    {
+        Suspect = 0,
+        Evidence = 1,
+        Document = 2,
+        Motive = 3,
+        TimelineClue = 4
+    }
+
+    public enum BoardConnectionType
+    {
+        Relationship = 0,
+        Motive = 1,
+        EvidenceLink = 2,
+        AlibiBreak = 3,
+        TimelineLink = 4
+    }
+
+    [Serializable]
+    public class BoardNodeData
+    {
+        public string id;
+        public BoardNodeType nodeType;
+        public string referenceId;
+        public string title;
+        public string subtitle;
+        public float defaultX;
+        public float defaultY;
+        public string requiredEvidenceId;
+        public string requiredContradictionId;
+    }
+
+    [Serializable]
+    public class BoardConnectionRule
+    {
+        public string id;
+        public string nodeAId;
+        public string nodeBId;
+        public BoardConnectionType connectionType;
+        public string label;
+        public string explanation;
+        public int pointsValue;
     }
 
     [Serializable]
