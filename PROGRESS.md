@@ -1,26 +1,28 @@
 # Progress
 
-Last updated: 28 Dec 2026, 18:20 IST
+Last updated: 28 Dec 2026, 18:07 IST
 
 ## Current status
 
-The Blue Diamond case now has an evidence board. Four suspect cards sit along the top. Physical and digital clues appear after they are collected. Two insight cards — Hidden Debt and Terrace Blind Spot — appear after their Phase 4 contradictions.
+The Board tab on the investigation desk is open. It leads to a cork evidence board with pan, zoom, Auto-Arrange, and Connect Mode.
 
-Eight strings can be pinned: Timestamp Conflict, Study Crossing, Hidden Debt, Quiet Exit, Camera Gap, Terrace Blind Spot, Rain Timestamp, and Access Key. Each one matches the solution: Marcus took the stone for the debt, through the study and the terrace, while the east camera was dark.
+Suspect cards show portraits. Clue and document cards appear after they are collected. Motive and timeline cards use amber and crimson borders. Drag a card to move it; the position is saved. In Connect Mode, tap two cards. A matching pair draws a string and a deduction banner. A wrong pair flashes and says the cards do not belong together. Tap a card outside Connect Mode to read its notes.
 
-The board is not on screen yet. The timeline and the final accusation are still later phases.
+The timeline and the final accusation are still later phases.
 
 ## Verification
 
 | Check | Result |
 |---|---|
 | Edit Mode tests | 42 of 42 passed. |
-| Play Mode tests | Not rerun on this branch. Previous stack: 9 of 9 passed. |
-| Android APK | Not rebuilt. The previous APK still has the interrogation screen. |
+| Play Mode tests | 10 of 10 passed. |
+| Android APK | Built 28 Dec 2026, 18:05 IST: `Builds/DetectiveFiles-HiddenTruth.apk`, 32.9 MB, ARM64 debug, version code 4. Not yet tried on a phone. |
+
+AndroidPlayerBuild now raises `bundleVersionCode` by 1 on each build so a new APK can replace the previous one on the phone.
 
 ## Test in the editor
 
-1. Open the investigation desk and choose Suspects.
-2. Open Marcus Hale and move to the billiard-room alibi.
-3. Present a collected clue that does not match, then present the phone location history.
-4. Confirm the contradiction banner, the confession line, and the saved progress.
+1. Open the investigation desk and choose Board.
+2. Confirm the four suspects are on the cork board.
+3. Collect location history, return to Board, turn on Connect Mode, and tap Marcus then Elena. The dismissal should appear.
+4. Tap Marcus then Location history. The string, banner, and saved count should appear.

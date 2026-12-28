@@ -18,6 +18,8 @@ namespace DetectiveFiles.UI
         PlayerProgress _investigationProgress;
         InterrogationUi _interrogation;
         PlayerProgress _interrogationProgress;
+        EvidenceBoardUi _board;
+        PlayerProgress _boardProgress;
         readonly IMonetizationGateway _monetization;
         readonly VisualElement _root;
         readonly Label _status;
@@ -230,6 +232,26 @@ namespace DetectiveFiles.UI
         public string CurrentDialogueNodeForTest => _progress?.currentDialogueNodeId;
         public int WrongConfrontationCountForTest => _progress == null ? 0 : _progress.wrongConfrontationCount;
 
+        public bool OpenBoardForTest()
+        {
+            RestoreProgressIfNeeded();
+            EnsureBoard();
+            if (_progress == null) return false;
+            Go(AppScreen.Board);
+            return _navigator.Current == AppScreen.Board;
+        }
+
+        public bool TryBoardConnectForTest(string nodeAId, string nodeBId)
+        {
+            EnsureBoard();
+            return _board != null && _board.TryConnectForTest(nodeAId, nodeBId);
+        }
+
+        public int VisibleBoardCardCountForTest => _board == null ? 0 : _board.VisibleCardCount;
+        public int VerifiedBoardCountForTest => _progress?.verifiedBoardConnectionIds?.Length ?? 0;
+        public int WrongBoardLinkCountForTest => _progress == null ? 0 : _progress.wrongBoardLinkCount;
+        public bool HasVerifiedBoardLineForTest(string connectionId) => _board != null && _board.HasVerifiedLine(connectionId);
+
         bool FindRecordSelected()
         {
             return _progress != null && !string.IsNullOrWhiteSpace(_progress.currentRecordId);
@@ -333,6 +355,9 @@ namespace DetectiveFiles.UI
                 case AppScreen.Suspects:
                 case AppScreen.Interrogation:
                     BuildInterrogation();
+                    break;
+                case AppScreen.Board:
+                    BuildBoard();
                     break;
                 case AppScreen.Location:
                 case AppScreen.Inspect:
@@ -537,6 +562,27 @@ namespace DetectiveFiles.UI
             if (_interrogation != null && _interrogationProgress == _progress) return;
             _interrogation = new InterrogationUi(_library, _progress, message => ShowStatus(message), Render, Persist);
             _interrogationProgress = _progress;
+        }
+
+        void BuildBoard()
+        {
+            RestoreProgressIfNeeded();
+            EnsureBoard();
+            if (_library.ActiveCase == null || _progress == null || _board == null)
+            {
+                _root.Add(Subtitle("No active investigation."));
+                return;
+            }
+
+            _board.Build(_root, screen => Go(screen));
+        }
+
+        void EnsureBoard()
+        {
+            if (_progress == null) return;
+            if (_board != null && _boardProgress == _progress) return;
+            _board = new EvidenceBoardUi(_library, _progress, message => ShowStatus(message), Render, Persist);
+            _boardProgress = _progress;
         }
 
         void BuildSettings()

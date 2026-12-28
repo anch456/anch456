@@ -49,6 +49,26 @@ namespace DetectiveFiles.Core
         public bool PortraitLoadedForTest => _ui != null && _ui.PortraitLoadedForTest;
         public string CurrentDialogueNodeForTest => _ui == null ? null : _ui.CurrentDialogueNodeForTest;
         public int WrongConfrontationCountForTest => _ui == null ? 0 : _ui.WrongConfrontationCountForTest;
+        public bool OpenBoardForTest() => _ui != null && _ui.OpenBoardForTest();
+        public bool TryBoardConnectForTest(string nodeAId, string nodeBId) => _ui != null && _ui.TryBoardConnectForTest(nodeAId, nodeBId);
+        public int VisibleBoardCardCountForTest => _ui == null ? 0 : _ui.VisibleBoardCardCountForTest;
+        public int VerifiedBoardCountForTest => _ui == null ? 0 : _ui.VerifiedBoardCountForTest;
+        public int WrongBoardLinkCountForTest => _ui == null ? 0 : _ui.WrongBoardLinkCountForTest;
+        public bool HasVerifiedBoardLineForTest(string connectionId) => _ui != null && _ui.HasVerifiedBoardLineForTest(connectionId);
+
+        public bool SavedProgressHasBoardConnectionForTest(string connectionId)
+        {
+            if (_save == null) return false;
+            var load = _save.TryLoadProgress();
+            return load.progress != null && DetectiveFiles.Investigation.InvestigationRules.Contains(load.progress.verifiedBoardConnectionIds, connectionId);
+        }
+
+        public bool SavedProgressHasWrongBoardCountForTest(int count)
+        {
+            if (_save == null) return false;
+            var load = _save.TryLoadProgress();
+            return load.progress != null && load.progress.wrongBoardLinkCount == count;
+        }
 
         public bool SavedProgressHasContradictionForTest(string contradictionId)
         {
