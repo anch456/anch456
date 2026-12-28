@@ -93,6 +93,7 @@ namespace DetectiveFiles.Save
                     return result;
                 }
 
+                Normalize(progress);
                 result.found = true;
                 result.progress = progress;
                 result.message = "Saved investigation loaded.";
@@ -110,12 +111,27 @@ namespace DetectiveFiles.Save
         public void SaveProgress(PlayerProgress progress)
         {
             if (progress == null) throw new ArgumentNullException(nameof(progress));
+            Normalize(progress);
             progress.schemaVersion = CurrentSchemaVersion;
             progress.updatedUtc = DateTime.UtcNow.ToString("o");
             _store.Write(ProgressKey, JsonUtility.ToJson(progress, true));
         }
 
         public void ClearProgress() => _store.Delete(ProgressKey);
+
+        public static void Normalize(PlayerProgress progress)
+        {
+            if (progress == null) return;
+            progress.collectedEvidenceIds = progress.collectedEvidenceIds ?? Array.Empty<string>();
+            progress.examinedHotspotIds = progress.examinedHotspotIds ?? Array.Empty<string>();
+            progress.discoveredContradictionIds = progress.discoveredContradictionIds ?? Array.Empty<string>();
+            progress.unlockedDialogueIds = progress.unlockedDialogueIds ?? Array.Empty<string>();
+            progress.unlockedRecordIds = progress.unlockedRecordIds ?? Array.Empty<string>();
+            progress.interrogatedSuspectIds = progress.interrogatedSuspectIds ?? Array.Empty<string>();
+            progress.visitedDialogueNodeIds = progress.visitedDialogueNodeIds ?? Array.Empty<string>();
+            if (progress.wrongConfrontationCount < 0)
+                progress.wrongConfrontationCount = 0;
+        }
 
         public GameSettings LoadSettings()
         {
