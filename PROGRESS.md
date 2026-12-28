@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: 28 Dec 2026, 06:34 IST
+Last updated: 28 Dec 2026, 17:54 IST
 
 ## Current status
 
@@ -14,10 +14,12 @@ The evidence board, the timeline, and the final accusation are still later phase
 
 | Check | Result |
 |---|---|
-| Edit Mode tests | Not run on this machine. Unity has no active license. |
-| Play Mode tests | Not run on this machine. Unity has no active license. |
-| Interrogation Play Mode test | Added. It opens the Suspects tab, loads Marcus's portrait, checks a wrong clue and the matching location history, and confirms the saved contradiction. |
-| Android APK | Not rebuilt. Unity has no active license. The previous APK does not include this interview screen. |
+| Edit Mode tests | 32 of 32 passed. |
+| Play Mode tests | 9 of 9 passed. |
+| Interrogation Play Mode test | Passed. It opens the Suspects tab, loads Marcus's portrait, checks a wrong clue and the matching location history, and confirms the saved contradiction. |
+| Android APK | Built: `Builds/DetectiveFiles-HiddenTruth.apk`, ARM64 debug. Not yet tried on a phone. |
+
+This APK is signed with a different debug key from the previous one. Uninstall the old app before installing it, which also removes its saved progress.
 
 ## Test in the editor
 
