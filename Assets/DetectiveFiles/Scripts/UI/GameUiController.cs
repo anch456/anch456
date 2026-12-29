@@ -361,6 +361,17 @@ namespace DetectiveFiles.UI
             return _progress != null && (_progress.collectedEvidenceIds == null || _progress.collectedEvidenceIds.Length == 0);
         }
 
+        public bool ContinueSavedCaseForTest()
+        {
+            var load = _save.TryLoadProgress();
+            if (!load.found || load.corrupt || load.progress == null || string.IsNullOrWhiteSpace(load.progress.caseId))
+                return false;
+            if (!_library.Activate(load.progress.caseId))
+                return false;
+            ContinueSavedCase();
+            return _progress != null && !string.IsNullOrWhiteSpace(_progress.caseId);
+        }
+
         bool FindRecordSelected()
         {
             return _progress != null && !string.IsNullOrWhiteSpace(_progress.currentRecordId);
