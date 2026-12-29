@@ -38,7 +38,10 @@ namespace DetectiveFiles.UI
         public void BuildRoster(VisualElement root, Action<AppScreen> go)
         {
             root.AddToClassList("investigation-screen");
-            root.Add(Heading("SUSPECTS", _library.ActiveCase?.title ?? "Interviews"));
+            var hud = ScreenHud();
+            hud.Add(HudPill("Back to Desk", () => go(AppScreen.InvestigationHub)));
+            hud.Add(Heading("SUSPECTS", _library.ActiveCase?.title ?? "Interviews"));
+            root.Add(hud);
 
             var grid = new VisualElement { name = "suspect-grid" };
             grid.AddToClassList("suspect-grid");
@@ -52,8 +55,6 @@ namespace DetectiveFiles.UI
             }
 
             root.Add(grid);
-            var back = ActionButton("Back to Desk", () => go(AppScreen.InvestigationHub));
-            root.Add(back);
             _status("Choose a suspect to begin the interview.");
         }
 
@@ -72,25 +73,25 @@ namespace DetectiveFiles.UI
             var node = FindNode(suspect, _progress.currentDialogueNodeId);
             var expression = ExpressionName(node);
 
+            var hud = ScreenHud();
+            hud.Add(HudPill("Back to Desk", () =>
+            {
+                ClearInterviewChrome();
+                go(AppScreen.InvestigationHub);
+            }));
+            hud.Add(HudPill("Back to Suspects", () =>
+            {
+                ClearInterviewChrome();
+                go(AppScreen.Suspects);
+            }));
+            root.Add(hud);
+
             var layout = new VisualElement { name = "interrogation-layout" };
             layout.AddToClassList("interrogation-layout");
             layout.Add(LeftColumn(suspect, expression));
             layout.Add(RightColumn(suspect, node, go));
             root.Add(layout);
-
-            var controls = new VisualElement();
-            controls.AddToClassList("row");
-            controls.Add(ActionButton("Back to Suspects", () =>
-            {
-                ClearInterviewChrome();
-                go(AppScreen.Suspects);
-            }));
-            controls.Add(ActionButton("Back to Desk", () =>
-            {
-                ClearInterviewChrome();
-                go(AppScreen.InvestigationHub);
-            }));
-            root.Add(controls);
+            _status("Question the suspect or present evidence to challenge a claim.");
         }
 
         public bool OpenSuspect(string suspectId)
@@ -174,31 +175,35 @@ namespace DetectiveFiles.UI
             var portrait = PortraitElement(captured, "suspect-card-portrait");
             card.Add(portrait);
 
+            var details = new VisualElement();
+            details.AddToClassList("suspect-card-details");
+            details.pickingMode = PickingMode.Ignore;
             var name = new Label(DisplayName(captured));
             name.AddToClassList("suspect-card-name");
             name.pickingMode = PickingMode.Ignore;
-            card.Add(name);
+            details.Add(name);
 
             var role = new Label(captured.role ?? string.Empty);
             role.AddToClassList("suspect-card-role");
             role.pickingMode = PickingMode.Ignore;
-            card.Add(role);
+            details.Add(role);
 
             var alibi = new Label(Snippet(captured.alibi));
             alibi.AddToClassList("suspect-card-alibi");
             alibi.pickingMode = PickingMode.Ignore;
-            card.Add(alibi);
+            details.Add(alibi);
 
             var status = new Label(StatusLabel(captured));
             status.AddToClassList("suspect-status");
             status.pickingMode = PickingMode.Ignore;
-            card.Add(status);
+            details.Add(status);
 
             var count = ExposedCount(captured);
             var exposed = new Label(count + (count == 1 ? " contradiction exposed" : " contradictions exposed"));
             exposed.AddToClassList("suspect-count");
             exposed.pickingMode = PickingMode.Ignore;
-            card.Add(exposed);
+            details.Add(exposed);
+            card.Add(details);
             return card;
         }
 
@@ -304,16 +309,24 @@ namespace DetectiveFiles.UI
         VisualElement ChoiceButton(DialogueChoiceState state)
         {
             var choice = state.Choice;
-            var button = ActionButton(choice.label, () => Choose(choice.id));
+            var button = new Button(() => Choose(choice.id)) { text = string.Empty };
+            button.AddToClassList("menu-button");
             button.name = "choice-" + choice.id;
             button.AddToClassList("dialogue-choice");
+            var row = new VisualElement();
+            row.AddToClassList("choice-row");
+            row.pickingMode = PickingMode.Ignore;
+            var label = new Label(choice.label);
+            label.AddToClassList("choice-label");
+            label.pickingMode = PickingMode.Ignore;
+            row.Add(label);
             if (!string.IsNullOrWhiteSpace(choice.requiredEvidenceId) && state.IsUnlocked)
             {
                 button.AddToClassList("dialogue-choice-clue");
                 var badge = new Label("Clue");
-                badge.AddToClassList("clue-badge");
+                badge.AddToClassList("record-pill");
                 badge.pickingMode = PickingMode.Ignore;
-                button.Add(badge);
+                row.Add(badge);
             }
 
             if (!state.IsUnlocked)
@@ -322,10 +335,12 @@ namespace DetectiveFiles.UI
                 button.AddToClassList("dialogue-choice-locked");
                 var locked = new Label("Requires clue");
                 locked.AddToClassList("requires-clue");
+                locked.AddToClassList("record-pill");
                 locked.pickingMode = PickingMode.Ignore;
-                button.Add(locked);
+                row.Add(locked);
             }
 
+            button.Add(row);
             return button;
         }
 
@@ -361,10 +376,7 @@ namespace DetectiveFiles.UI
             if (className == "suspect-portrait")
                 _portrait = texture;
             if (texture != null)
-            {
-                portrait.style.backgroundImage = new StyleBackground(texture);
-                portrait.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Cover);
-            }
+                ApplyPortraitCover(portrait, texture);
             else
             {
                 portrait.style.backgroundColor = new Color(0.09f, 0.11f, 0.14f);
@@ -513,6 +525,30 @@ namespace DetectiveFiles.UI
             button.AddToClassList("menu-button");
             if (primary) button.AddToClassList("primary-button");
             return button;
+        }
+
+        static Button HudPill(string text, Action action)
+        {
+            var button = new Button(action) { text = text };
+            button.AddToClassList("hud-pill");
+            return button;
+        }
+
+        static VisualElement ScreenHud()
+        {
+            var hud = new VisualElement();
+            hud.AddToClassList("screen-hud");
+            return hud;
+        }
+
+        static void ApplyPortraitCover(VisualElement portrait, Texture2D texture)
+        {
+            portrait.style.backgroundImage = new StyleBackground(texture);
+            portrait.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Cover);
+            portrait.style.unityBackgroundScaleMode = ScaleMode.ScaleAndCrop;
+            portrait.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Center);
+            portrait.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Top);
+            portrait.style.backgroundRepeat = new BackgroundRepeat(Repeat.NoRepeat, Repeat.NoRepeat);
         }
     }
 }

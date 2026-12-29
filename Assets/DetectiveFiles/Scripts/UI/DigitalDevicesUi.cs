@@ -46,20 +46,22 @@ namespace DetectiveFiles.UI
             if (string.IsNullOrWhiteSpace(_progress.currentDeviceApp))
                 _progress.currentDeviceApp = DefaultApp(device);
 
+            var hud = new VisualElement();
+            hud.AddToClassList("screen-hud");
+            var back = new Button(() => go(AppScreen.InvestigationHub)) { text = "Back to Desk" };
+            back.AddToClassList("hud-pill");
+            hud.Add(back);
             var selector = new VisualElement { name = "device-selector" };
             selector.AddToClassList("device-selector");
             selector.Add(SelectorButton("Smartphone", "phone_marcus", device.id == "phone_marcus"));
             selector.Add(SelectorButton("Hartwell Security Computer", "security_pc", device.id == "security_pc"));
-            root.Add(selector);
+            hud.Add(selector);
+            root.Add(hud);
 
             if (device.kind == "computer")
                 root.Add(BuildComputer(device));
             else
                 root.Add(BuildPhone(device));
-
-            var back = new Button(() => go(AppScreen.InvestigationHub)) { text = "Back to desk" };
-            back.AddToClassList("menu-button");
-            root.Add(back);
             _status(device.kind == "computer"
                 ? "Compare camera times with the phone records."
                 : "Open an app, read a record, and extract it as evidence.");
@@ -106,8 +108,13 @@ namespace DetectiveFiles.UI
 
             var tabs = new VisualElement { name = "phone-tabs" };
             tabs.AddToClassList("phone-tabs");
+            tabs.AddToClassList("phone-app-grid");
             foreach (var app in PhoneApps)
-                tabs.Add(AppTab(app, device));
+            {
+                var tab = AppTab(app, device);
+                tab.AddToClassList("phone-app-cell");
+                tabs.Add(tab);
+            }
             frame.Add(tabs);
             return frame;
         }
@@ -166,10 +173,8 @@ namespace DetectiveFiles.UI
             foreach (var record in RecordsFor(device.id, "Messages"))
             {
                 var captured = record;
-                var bubble = RecordButton(captured, () => Select(captured));
+                var bubble = RecordButton(captured, () => Select(captured), Timestamp(captured));
                 bubble.AddToClassList("chat-bubble");
-                var stamp = Timestamp(captured);
-                bubble.Add(stamp);
                 list.Add(bubble);
             }
 
@@ -184,15 +189,16 @@ namespace DetectiveFiles.UI
             foreach (var record in RecordsFor(device.id, app))
             {
                 var captured = record;
-                var row = RecordButton(captured, () => Select(captured));
-                row.AddToClassList(rowClass);
+                VisualElement extra = Timestamp(captured);
                 if (app == "Calls")
                 {
-                    var direction = new Label((string.IsNullOrWhiteSpace(captured.direction) ? "Call" : captured.direction) + "  ·  " + (captured.duration ?? ""));
-                    direction.AddToClassList("record-meta");
-                    row.Add(direction);
+                    extra = new Label((string.IsNullOrWhiteSpace(captured.direction) ? "Call" : captured.direction) + "  ·  " + (captured.duration ?? "") + "  ·  " + (captured.timestamp ?? ""));
+                    extra.AddToClassList("record-meta");
+                    extra.AddToClassList("record-pill");
                 }
-                row.Add(Timestamp(captured));
+
+                var row = RecordButton(captured, () => Select(captured), extra);
+                row.AddToClassList(rowClass);
                 list.Add(row);
             }
 
@@ -209,10 +215,14 @@ namespace DetectiveFiles.UI
             foreach (var record in RecordsFor(device.id, app))
             {
                 var captured = record;
-                var unlocked = Unlocked(captured);
-                var button = RecordButton(captured, () => Select(captured));
-                if (!unlocked) button.text = "Locked  " + captured.title;
-                list.Add(button);
+                VisualElement extra = null;
+                if (!Unlocked(captured))
+                {
+                    extra = new Label("Locked");
+                    extra.AddToClassList("record-pill");
+                }
+
+                list.Add(RecordButton(captured, () => Select(captured), extra));
             }
 
             body.Add(list);
@@ -227,11 +237,11 @@ namespace DetectiveFiles.UI
             foreach (var record in RecordsFor(device.id, "Gallery"))
             {
                 var captured = record;
-                var thumb = RecordButton(captured, () => Select(captured));
-                thumb.AddToClassList("gallery-thumb");
                 var meta = new Label(string.IsNullOrWhiteSpace(captured.meta) ? captured.timestamp : captured.meta);
                 meta.AddToClassList(captured.contradiction ? "timestamp-conflict" : "record-meta");
-                thumb.Add(meta);
+                meta.AddToClassList("record-pill");
+                var thumb = RecordButton(captured, () => Select(captured), meta);
+                thumb.AddToClassList("gallery-thumb");
                 wrap.Add(thumb);
             }
 
@@ -284,9 +294,8 @@ namespace DetectiveFiles.UI
             foreach (var record in RecordsFor(device.id, "CCTV Logs"))
             {
                 var captured = record;
-                var card = RecordButton(captured, () => Select(captured));
+                var card = RecordButton(captured, () => Select(captured), Timestamp(captured));
                 card.AddToClassList(captured.contradiction ? "cctv-card-gap" : "cctv-card");
-                card.Add(Timestamp(captured));
                 list.Add(card);
             }
 
@@ -304,9 +313,10 @@ namespace DetectiveFiles.UI
             foreach (var record in RecordsFor(device.id, "Financial & Access Records"))
             {
                 var captured = record;
-                var row = RecordButton(captured, () => Select(captured));
+                var stamp = new Label(captured.timestamp ?? string.Empty);
+                stamp.AddToClassList("record-pill");
+                var row = RecordButton(captured, () => Select(captured), stamp);
                 row.AddToClassList("ledger-row");
-                row.text = captured.timestamp + "    " + captured.title;
                 table.Add(row);
             }
 
@@ -395,12 +405,27 @@ namespace DetectiveFiles.UI
             return button;
         }
 
-        Button RecordButton(DeviceRecord record, Action action)
+        Button RecordButton(DeviceRecord record, Action action, VisualElement extra = null)
         {
-            var button = new Button(action) { text = record.title };
+            var button = new Button(action) { text = string.Empty };
             button.AddToClassList("record-button");
             if (record.id == _progress.currentRecordId)
                 button.AddToClassList("record-selected");
+            var row = new VisualElement();
+            row.AddToClassList("record-row");
+            row.pickingMode = PickingMode.Ignore;
+            var title = new Label(record.title);
+            title.AddToClassList("record-title");
+            title.pickingMode = PickingMode.Ignore;
+            row.Add(title);
+            if (extra != null)
+            {
+                extra.pickingMode = PickingMode.Ignore;
+                extra.AddToClassList("record-pill");
+                row.Add(extra);
+            }
+
+            button.Add(row);
             return button;
         }
 

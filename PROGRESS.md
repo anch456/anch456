@@ -1,12 +1,12 @@
 # Progress
 
-Last updated: 28 Dec 2026, 22:45 IST
+Last updated: 29 Dec 2026, 07:30 IST
 
 ## Current status
 
-The Timeline tab is open on the investigation desk. Uncovered hours sit on a vertical rail with Move Up / Move Down. Timestamps stay hidden until the sequence verifies. A clean order stamps TIMELINE VERIFIED and lights Proceed to Final Deduction.
+Landing dossier cards now sit on the study backdrop instead of stretching full height. The desk tabs share one height, Inventory wears its count as a pill, and the three rooms hug their content with an Enter Room strip.
 
-The Final Deduction worksheet names the guest, the motive, and a short list of proof. Submit writes a verdict card with score, rank, and a breakdown. A failed check returns to the worksheet with category notes and no answer.
+Dialogue, phone, and computer rows no longer mix button text with child labels. Suspect portraits crop from the top, interrogation copy matches the active interview, and the object inspector is a dossier card with UV glow.
 
 ## Verification
 
@@ -14,12 +14,12 @@ The Final Deduction worksheet names the guest, the motive, and a short list of p
 |---|---|
 | Edit Mode tests | 57 of 57 passed. |
 | Play Mode tests | 11 of 11 passed. |
-| Android APK | `Builds/DetectiveFiles-HiddenTruth.apk` rebuilt. Version code 5. |
+| Android APK | `Builds/DetectiveFiles-HiddenTruth.apk` rebuilt. Version code 6. |
 
-## Test in the editor
+## Test on the phone
 
-1. Open the investigation desk and choose Timeline.
-2. Confirm the tab is unlocked and the header shows a Final Deduction badge.
-3. Collect the case clues (or use a save that already has them), scramble two hours, tap Verify Sequence, and confirm the mismatch banner.
-4. Restore the order, verify, and confirm TIMELINE VERIFIED plus visible timestamps.
-5. Open Final Deduction, pick Marcus, Hidden Debt, and the five decisive clues, then submit. Confirm the verdict card shows a score, rank, and breakdown.
+1. Open the landing desk and confirm the two cards sit over the study, with a brass progress bar.
+2. If a save has clues, the right card should read Investigation in progress — ready to resume.
+3. On the investigation desk, confirm six even tabs, Inventory count inside the Inventory tab, and shorter location cards.
+4. Open Suspects, a phone app, and a locked dialogue choice: labels should not sit on top of button text.
+5. Inspect an object with Magnifier / UV Light and confirm the glow overlay on the evidence card.

@@ -901,7 +901,7 @@ namespace DetectiveFiles.UI
             var total = TotalEvidenceCount();
             card.Add(Meta(collected + " clues collected"));
             card.Add(ProgressBar(total <= 0 ? 0f : collected / (float)total));
-            card.Add(Meta(total <= 0 ? "Open a case file to begin." : collected + " / " + total + " case records"));
+            card.Add(Meta(CaseStatusCopy(collected, total)));
             return card;
         }
 
@@ -918,6 +918,15 @@ namespace DetectiveFiles.UI
             if (_library.ActiveCase?.evidence != null)
                 return _library.ActiveCase.evidence.Length;
             return 0;
+        }
+
+        static string CaseStatusCopy(int collected, int total)
+        {
+            if (collected > 0)
+                return "Investigation in progress — ready to resume";
+            if (total <= 0)
+                return "Open a case file to begin.";
+            return collected + " / " + total + " case records";
         }
 
         static VisualElement DossierShell()
@@ -960,9 +969,12 @@ namespace DetectiveFiles.UI
         {
             var track = new VisualElement();
             track.AddToClassList("progress-track");
+            track.style.backgroundColor = new Color(0.04f, 0.06f, 0.09f);
             var fill = new VisualElement();
             fill.AddToClassList("progress-fill");
+            fill.style.backgroundColor = new Color(0.831f, 0.659f, 0.341f);
             fill.style.width = Length.Percent(Mathf.Clamp01(amount) * 100f);
+            fill.style.height = 12f;
             track.Add(fill);
             return track;
         }
