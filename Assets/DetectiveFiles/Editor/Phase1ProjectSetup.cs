@@ -80,6 +80,7 @@ namespace DetectiveFiles.Editor
                 new EditorBuildSettingsScene(ScenePath, true)
             };
 
+            MobileAssetOptimizer.Optimize();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log("Detective Files Phase 1 setup complete.");
