@@ -160,6 +160,14 @@ namespace DetectiveFiles.Data
         public string sceneId;
         public bool redHerring;
         public string[] contradictsStatementIds = Array.Empty<string>();
+        public string iconResourcePath;
+
+        public string ResolvedIconPath()
+        {
+            if (!string.IsNullOrWhiteSpace(iconResourcePath))
+                return iconResourcePath.Trim();
+            return string.IsNullOrWhiteSpace(id) ? null : "Evidence/" + id;
+        }
     }
 
     [Serializable]

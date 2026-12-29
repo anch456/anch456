@@ -50,6 +50,7 @@ namespace DetectiveFiles.UI
             _monetization = monetization;
             _settings = settings;
             _reducedMotion = settings.reducedMotion;
+            UiTransitionHelper.Bind(root, _reducedMotion);
             _status = new Label();
             _fade = new VisualElement { name = "fade" };
             _fade.AddToClassList("fade");
@@ -509,7 +510,9 @@ namespace DetectiveFiles.UI
                 _root.Add(_status);
             _root.Add(_fade);
             ApplySafeArea();
+            UiTransitionHelper.Bind(_root, _reducedMotion);
             PulseFade();
+            UiTransitionHelper.PlayScreenEnter(_root);
         }
 
         void BuildTitle()
@@ -798,6 +801,7 @@ namespace DetectiveFiles.UI
             {
                 _settings.reducedMotion = evt.newValue;
                 _reducedMotion = evt.newValue;
+                UiTransitionHelper.Bind(_root, _reducedMotion);
             });
             _root.Add(motion);
 
@@ -853,6 +857,7 @@ namespace DetectiveFiles.UI
                 Render();
             }));
             panel.Add(row);
+            UiTransitionHelper.PlayEnter(panel);
             return panel;
         }
 

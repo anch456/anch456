@@ -381,6 +381,7 @@ namespace DetectiveFiles.UI
             {
                 var badge = new Label("EXTRACTED") { name = "extracted-badge" };
                 badge.AddToClassList("extracted-badge");
+                UiTransitionHelper.PlayStamp(badge);
                 detail.Add(badge);
             }
 

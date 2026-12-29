@@ -20,6 +20,12 @@ namespace DetectiveFiles.Editor
         [MenuItem("Detective Files/Generate Suspect Portraits")]
         public static void GenerateFromMenu()
         {
+            GenerateMissing(false);
+        }
+
+        [MenuItem("Detective Files/Regenerate Suspect Portraits")]
+        public static void ForceRegenerateFromMenu()
+        {
             GenerateMissing(true);
         }
 
@@ -65,6 +71,7 @@ namespace DetectiveFiles.Editor
             importer.mipmapEnabled = false;
             importer.alphaIsTransparency = true;
             importer.npotScale = TextureImporterNPOTScale.None;
+            importer.filterMode = FilterMode.Bilinear;
             importer.maxTextureSize = Size;
             importer.SaveAndReimport();
         }
@@ -89,109 +96,173 @@ namespace DetectiveFiles.Editor
 
         static Color Sample(PortraitSpec spec, int x, int y)
         {
-            var color = new Color(0.03f, 0.035f, 0.047f);
-            var edge = Mathf.Min(x, y, Size - 1 - x, Size - 1 - y);
-            if (edge < 10)
-                color = spec.Accent;
-            else if (edge < 16)
-                color = new Color(0.024f, 0.027f, 0.035f);
-            else if (edge < 22)
-                color = Color.Lerp(new Color(0.04f, 0.047f, 0.063f), spec.Accent, 0.45f);
-            else if (x < 36 || x > 476 || y < 36 || y > 476)
-                color = new Color(0.047f, 0.055f, 0.07f);
+            var fx = x + 0.5f;
+            var fy = y + 0.5f;
+            var nx = fx / Size;
+            var ny = fy / Size;
 
-            if (CornerTick(x, y))
-                color = spec.Accent;
+            var topWash = Color.Lerp(new Color(0.035f, 0.04f, 0.055f), spec.Rim, 0.18f);
+            var floorWash = Color.Lerp(spec.Coat, new Color(0.02f, 0.022f, 0.03f), 0.35f);
+            var color = Color.Lerp(topWash, floorWash, Smooth(ny));
+            var rimFalloff = Mathf.Exp(-Mathf.Pow((nx - 0.22f) / 0.42f, 2f) - Mathf.Pow((ny - 0.38f) / 0.55f, 2f));
+            color = Color.Lerp(color, spec.Rim, rimFalloff * 0.28f);
 
-            var side = Mathf.Max(0f, 1f - Mathf.Abs(x - 150f) / 220f) * Mathf.Max(0f, 1f - Mathf.Abs(y - 210f) / 260f);
-            color = Color.Lerp(color, spec.Rim, side * 0.22f);
+            var edge = Mathf.Min(fx, fy, Size - fx, Size - fy);
+            Overlay(ref color, spec.Accent, Cover(10f - edge, 2.4f) * 0.92f);
+            Overlay(ref color, new Color(0.02f, 0.022f, 0.03f), Cover(edge - 16f, 2.2f) * Cover(22f - edge, 2.2f));
+            Overlay(ref color, Color.Lerp(new Color(0.05f, 0.055f, 0.07f), spec.Accent, 0.4f), Cover(edge - 22f, 2.4f) * Cover(30f - edge, 2.4f) * 0.7f);
+            Overlay(ref color, spec.Accent, CornerTick(fx, fy));
 
-            var head = InsideEllipse(x, y, 256f, 198f, 72f, 90f);
-            var neck = Mathf.Abs(x - 256) < 22 && y >= 278 && y <= 318;
-            bool torso;
-            bool collar;
-            bool hair;
+            var leftShoulder = EllipseCover(fx, fy, 150f, 430f, 118f, 86f, 2.4f);
+            var rightShoulder = EllipseCover(fx, fy, 362f, 430f, 118f, 86f, 2.4f);
+            var torso = Mathf.Max(leftShoulder, rightShoulder);
+            torso = Mathf.Max(torso, CapsuleCover(fx, fy, 256f, 330f, 256f, 500f, 108f, 2.6f));
+            var coat = Color.Lerp(spec.Coat, spec.Rim, Smooth((fx - 210f) / 140f) * 0.55f);
+            Overlay(ref color, coat, torso);
+
+            var collar = 0f;
+            var hair = 0f;
+            var extra = 0f;
+            var extraColor = spec.Accent;
             if (spec.Style == "elena")
             {
-                torso = y > 312 && Mathf.Abs(x - 256) < 118f - (y - 312) * 0.05f;
-                collar = y >= 312 && y <= 348 && Mathf.Abs(x - 256) < 46;
-                hair = head && (y < 168 || (y < 230 && Mathf.Abs(x - 256) > 48));
+                collar = Mathf.Max(
+                    CapsuleCover(fx, fy, 214f, 318f, 298f, 318f, 16f, 2.2f),
+                    EllipseCover(fx, fy, 256f, 338f, 52f, 18f, 2.2f));
+                hair = Mathf.Max(
+                    EllipseCover(fx, fy, 256f, 168f, 86f, 72f, 2.4f),
+                    EllipseCover(fx, fy, 186f, 230f, 42f, 88f, 2.6f),
+                    EllipseCover(fx, fy, 326f, 232f, 42f, 90f, 2.6f));
+                extra = EllipseCover(fx, fy, 328f, 236f, 6.5f, 9f, 1.6f);
             }
             else if (spec.Style == "marcus")
             {
-                torso = y > 318 && Mathf.Abs(x - 256) < 156f - (y - 318) * 0.02f;
-                collar = y >= 318 && y <= 360 && Mathf.Abs(x - 256) < 28;
-                hair = head && y < 156;
+                collar = CapsuleCover(fx, fy, 244f, 328f, 268f, 328f, 12f, 2f);
+                hair = EllipseCover(fx, fy, 256f, 148f, 78f, 42f, 2.4f);
+                extra = Mathf.Max(
+                    CapsuleCover(fx, fy, 256f, 350f, 256f, 430f, 9f, 1.8f),
+                    EllipseCover(fx, fy, 224f, 340f, 16f, 10f, 1.8f),
+                    EllipseCover(fx, fy, 288f, 340f, 16f, 10f, 1.8f));
+                extraColor = Color.Lerp(spec.Accent, spec.Coat, 0.35f);
             }
             else if (spec.Style == "priya")
             {
-                torso = y > 316 && Mathf.Abs(x - 256) < 132f;
-                collar = y >= 316 && y <= 352 && x >= 236 && x <= 276;
-                hair = head && (y < 172 || Mathf.Abs(x - 256) > 52);
+                collar = CapsuleCover(fx, fy, 236f, 322f, 276f, 322f, 14f, 2.1f);
+                hair = Mathf.Max(
+                    EllipseCover(fx, fy, 256f, 176f, 92f, 80f, 2.5f),
+                    EllipseCover(fx, fy, 176f, 248f, 36f, 86f, 2.4f),
+                    EllipseCover(fx, fy, 336f, 248f, 36f, 86f, 2.4f));
+                extra = Mathf.Max(
+                    RingCover(fx, fy, 228f, 196f, 16f, 11f, 1.7f),
+                    RingCover(fx, fy, 284f, 196f, 16f, 11f, 1.7f),
+                    CapsuleCover(fx, fy, 244f, 196f, 268f, 196f, 1.6f, 1.2f));
             }
             else
             {
-                torso = y > 322 && Mathf.Abs(x - 256) < 168f;
-                collar = y >= 300 && y <= 328 && Mathf.Abs(x - 256) < 78;
-                hair = false;
+                collar = CapsuleCover(fx, fy, 196f, 312f, 316f, 312f, 18f, 2.3f);
+                hair = EllipseCover(fx, fy, 256f, 154f, 70f, 28f, 2.2f);
+                extra = Mathf.Max(
+                    EllipseCover(fx, fy, 256f, 128f, 96f, 22f, 2.2f),
+                    CapsuleCover(fx, fy, 168f, 138f, 344f, 138f, 8f, 2f),
+                    EllipseCover(fx, fy, 314f, 352f, 16f, 10f, 1.8f));
             }
 
-            if (torso)
-            {
-                var shade = 0.18f + 0.55f * Mathf.Max(0f, (x - 170f) / 180f);
-                color = Color.Lerp(new Color(0.024f, 0.027f, 0.039f), spec.Coat, 0.35f + shade * 0.4f);
-                if (x > 300)
-                    color = Color.Lerp(color, spec.Rim, 0.35f);
-            }
+            var hairColor = Color.Lerp(new Color(0.04f, 0.035f, 0.035f), spec.Rim, 0.12f + Smooth((fx - 210f) / 120f) * 0.22f);
+            Overlay(ref color, hairColor, hair);
 
-            if (collar)
-                color = Color.Lerp(spec.Coat, spec.Accent, spec.Style == "jonah" ? 0.25f : 0.55f);
-            if (neck)
-                color = Color.Lerp(new Color(0.16f, 0.13f, 0.12f), spec.Rim, 0.25f);
-            if (head)
-            {
-                var lit = Mathf.Max(0f, (x - 210f) / 90f);
-                color = Color.Lerp(new Color(0.063f, 0.055f, 0.055f), spec.Rim, 0.18f + lit * 0.62f);
-                if (hair)
-                    color = Color.Lerp(new Color(0.05f, 0.04f, 0.04f), spec.Rim, 0.08f + lit * 0.15f);
-                if (y >= 188 && y <= 194 && ((x >= 228 && x <= 242) || (x >= 270 && x <= 284)))
-                    color = Color.Lerp(color, Color.black, 0.7f);
-            }
+            Overlay(ref color, Color.Lerp(spec.Coat, spec.Accent, spec.Style == "jonah" ? 0.28f : 0.58f), collar);
 
-            if (spec.Style == "elena" && InsideEllipse(x, y, 318f, 214f, 5f, 7f))
-                color = spec.Accent;
-            if (spec.Style == "marcus" && y >= 348 && y <= 430 && x >= 248 && x <= 264)
-                color = Color.Lerp(spec.Accent, new Color(0.08f, 0.06f, 0.06f), 0.25f);
-            if (spec.Style == "marcus" && y >= 332 && y <= 352 && ((x >= 214 && x <= 236) || (x >= 276 && x <= 298)))
-                color = Color.Lerp(spec.Coat, spec.Rim, 0.4f);
-            if (spec.Style == "priya" && y >= 186 && y <= 198 && ((x >= 214 && x <= 248) || (x >= 264 && x <= 298)))
-            {
-                if (y == 186 || y == 198 || x == 214 || x == 248 || x == 264 || x == 298)
-                    color = spec.Accent;
-            }
-            if (spec.Style == "jonah" && y >= 118 && y <= 148 && Mathf.Abs(x - 256) < 86)
-                color = Color.Lerp(new Color(0.04f, 0.047f, 0.07f), spec.Rim, 0.35f);
-            if (spec.Style == "jonah" && y >= 146 && y <= 158 && Mathf.Abs(x - 256) < 98)
-                color = Color.Lerp(spec.Rim, new Color(0.03f, 0.03f, 0.04f), 0.2f);
-            if (spec.Style == "jonah" && y >= 340 && y <= 358 && x >= 300 && x <= 328)
-                color = spec.Accent;
+            var neck = CapsuleCover(fx, fy, 256f, 278f, 256f, 328f, 22f, 2.1f);
+            Overlay(ref color, Color.Lerp(new Color(0.16f, 0.13f, 0.12f), spec.Rim, 0.22f), neck);
 
+            var head = EllipseCover(fx, fy, 256f, 198f, 74f, 92f, 2.5f);
+            var faceLit = Color.Lerp(new Color(0.07f, 0.06f, 0.06f), spec.Rim, 0.16f + Smooth((fx - 200f) / 110f) * 0.7f);
+            Overlay(ref color, faceLit, head);
+            Overlay(ref color, hairColor, hair * (1f - head) + EllipseCover(fx, fy, 256f, 136f, 66f, 26f, 2.1f) * head * 0.9f);
+
+            var leftEye = EllipseCover(fx, fy, 232f, 192f, 8f, 4.2f, 1.4f);
+            var rightEye = EllipseCover(fx, fy, 280f, 192f, 8f, 4.2f, 1.4f);
+            Overlay(ref color, new Color(0.02f, 0.02f, 0.025f), Mathf.Max(leftEye, rightEye) * 0.82f);
+
+            Overlay(ref color, extraColor, extra);
+
+            var cx = (fx - 256f) / 256f;
+            var cy = (fy - 256f) / 256f;
+            var vignette = Mathf.Clamp01((cx * cx + cy * cy - 0.22f) / 0.95f);
+            color = Color.Lerp(color, new Color(0.015f, 0.016f, 0.02f), vignette * 0.42f);
+
+            var grain = Hash(x, y) - 0.5f;
+            color.r = Mathf.Clamp01(color.r + grain * 0.045f);
+            color.g = Mathf.Clamp01(color.g + grain * 0.04f);
+            color.b = Mathf.Clamp01(color.b + grain * 0.035f);
             return color;
         }
 
-        static bool CornerTick(int x, int y)
+        static float CornerTick(float x, float y)
         {
-            return (x >= 28 && x <= 52 && y >= 28 && y <= 32) || (x >= 28 && x <= 32 && y >= 28 && y <= 52)
-                || (x >= 460 && x <= 484 && y >= 28 && y <= 32) || (x >= 480 && x <= 484 && y >= 28 && y <= 52)
-                || (x >= 28 && x <= 52 && y >= 480 && y <= 484) || (x >= 28 && x <= 32 && y >= 460 && y <= 484)
-                || (x >= 460 && x <= 484 && y >= 480 && y <= 484) || (x >= 480 && x <= 484 && y >= 460 && y <= 484);
+            var a = CapsuleCover(x, y, 30f, 30f, 52f, 30f, 1.6f, 1.2f);
+            var b = CapsuleCover(x, y, 30f, 30f, 30f, 52f, 1.6f, 1.2f);
+            var c = CapsuleCover(x, y, 482f, 30f, 460f, 30f, 1.6f, 1.2f);
+            var d = CapsuleCover(x, y, 482f, 30f, 482f, 52f, 1.6f, 1.2f);
+            var e = CapsuleCover(x, y, 30f, 482f, 52f, 482f, 1.6f, 1.2f);
+            var f = CapsuleCover(x, y, 30f, 482f, 30f, 460f, 1.6f, 1.2f);
+            var g = CapsuleCover(x, y, 482f, 482f, 460f, 482f, 1.6f, 1.2f);
+            var h = CapsuleCover(x, y, 482f, 482f, 482f, 460f, 1.6f, 1.2f);
+            return Mathf.Max(a, Mathf.Max(b, Mathf.Max(c, Mathf.Max(d, Mathf.Max(e, Mathf.Max(f, Mathf.Max(g, h)))))));
         }
 
-        static bool InsideEllipse(float x, float y, float cx, float cy, float rx, float ry)
+        static float EllipseCover(float x, float y, float cx, float cy, float rx, float ry, float px)
         {
             var dx = (x - cx) / rx;
             var dy = (y - cy) / ry;
-            return dx * dx + dy * dy <= 1f;
+            return Cover(Mathf.Sqrt(dx * dx + dy * dy) - 1f, px);
+        }
+
+        static float RingCover(float x, float y, float cx, float cy, float rx, float ry, float width)
+        {
+            var dx = (x - cx) / rx;
+            var dy = (y - cy) / ry;
+            return Cover(Mathf.Abs(Mathf.Sqrt(dx * dx + dy * dy) - 1f) - width / Mathf.Max(rx, ry), 1.3f);
+        }
+
+        static float CapsuleCover(float x, float y, float ax, float ay, float bx, float by, float radius, float px)
+        {
+            var pax = x - ax;
+            var pay = y - ay;
+            var bax = bx - ax;
+            var bay = by - ay;
+            var denom = bax * bax + bay * bay;
+            var t = denom <= 0.0001f ? 0f : Mathf.Clamp01((pax * bax + pay * bay) / denom);
+            var dx = pax - bax * t;
+            var dy = pay - bay * t;
+            return Cover(Mathf.Sqrt(dx * dx + dy * dy) - radius, px);
+        }
+
+        static float Cover(float sdf, float px)
+        {
+            return Mathf.SmoothStep(px, -px, sdf);
+        }
+
+        static float Smooth(float t)
+        {
+            t = Mathf.Clamp01(t);
+            return t * t * (3f - 2f * t);
+        }
+
+        static void Overlay(ref Color dst, Color src, float alpha)
+        {
+            if (alpha <= 0.001f) return;
+            dst = Color.Lerp(dst, src, Mathf.Clamp01(alpha));
+        }
+
+        static float Hash(int x, int y)
+        {
+            unchecked
+            {
+                var n = x * 374761393 + y * 668265263;
+                n = (n ^ (n >> 13)) * 1274126177;
+                return (n & 0xffff) / 65535f;
+            }
         }
 
         readonly struct PortraitSpec

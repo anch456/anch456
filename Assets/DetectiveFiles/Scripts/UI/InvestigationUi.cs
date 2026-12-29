@@ -162,6 +162,7 @@ namespace DetectiveFiles.UI
             }, true);
             close.name = "lead-continue";
             modal.Add(close);
+            UiTransitionHelper.PlayEnter(modal);
             return modal;
         }
 
@@ -351,20 +352,35 @@ namespace DetectiveFiles.UI
         void PulseScan()
         {
             _scanActive = true;
-            if (_hotspotLayer == null) return;
-            foreach (var pin in _hotspotLayer.Query(className: "hotspot-pin").ToList())
+            if (_hotspotLayer != null)
             {
-                if (pin.ClassListContains("hotspot-pin-collected")) continue;
-                pin.AddToClassList("hotspot-pin-scan");
+                foreach (var pin in _hotspotLayer.Query(className: "hotspot-pin").ToList())
+                {
+                    if (pin.ClassListContains("hotspot-pin-collected")) continue;
+                    pin.AddToClassList("hotspot-pin-scan");
+                }
             }
 
-            _hotspotLayer.schedule.Execute(() =>
+            if (_canvas != null && !UiTransitionHelper.ReducedMotion)
+            {
+                var existing = _canvas.Q("scan-sweep-ring");
+                existing?.RemoveFromHierarchy();
+                var ring = new VisualElement { name = "scan-sweep-ring" };
+                ring.AddToClassList("scan-sweep-ring");
+                ring.pickingMode = PickingMode.Ignore;
+                _canvas.Add(ring);
+                ring.schedule.Execute(() => ring.AddToClassList("scan-sweep-on")).StartingIn(16);
+                ring.schedule.Execute(() => ring.RemoveFromHierarchy()).StartingIn(1200);
+            }
+
+            var delay = UiTransitionHelper.ReducedMotion ? 0 : 1200;
+            _hotspotLayer?.schedule.Execute(() =>
             {
                 _scanActive = false;
                 if (_hotspotLayer == null) return;
                 foreach (var pin in _hotspotLayer.Query(className: "hotspot-pin").ToList())
                     pin.RemoveFromClassList("hotspot-pin-scan");
-            }).StartingIn(1200);
+            }).StartingIn(delay);
         }
 
         public void BuildInspect(VisualElement root, Action<AppScreen> go)
@@ -476,13 +492,20 @@ namespace DetectiveFiles.UI
                     if (evidence == null) continue;
                     var card = new VisualElement();
                     card.AddToClassList("evidence-card");
+                    var row = new VisualElement();
+                    row.AddToClassList("evidence-card-row");
+                    row.Add(EvidenceArt.Thumbnail(evidence, "inventory-evidence-art"));
+                    var copy = new VisualElement();
+                    copy.AddToClassList("evidence-card-copy");
                     var title = new Label(evidence.title + (evidence.redHerring ? " · possible distraction" : ""));
                     title.AddToClassList("card-title");
                     var body = new Label(evidence.description);
                     body.AddToClassList("subtitle");
-                    card.Add(CategoryPill(evidence.kind));
-                    card.Add(title);
-                    card.Add(body);
+                    copy.Add(CategoryPill(evidence.kind));
+                    copy.Add(title);
+                    copy.Add(body);
+                    row.Add(copy);
+                    card.Add(row);
                     scroll.Add(card);
                 }
             }
@@ -641,10 +664,14 @@ namespace DetectiveFiles.UI
                 _progress.currentHotspotId = captured.id;
                 go(AppScreen.Inspect);
             });
-            pin.schedule.Execute(() =>
+            if (!collected && !UiTransitionHelper.ReducedMotion)
             {
-                pin.ToggleInClassList("hotspot-pin-pulse");
-            }).Every(700);
+                pin.schedule.Execute(() =>
+                {
+                    pin.ToggleInClassList("hotspot-pin-pulse");
+                }).Every(700);
+            }
+
             return pin;
         }
 
