@@ -171,7 +171,7 @@ namespace DetectiveFiles.Save
             try
             {
                 var settings = JsonUtility.FromJson<GameSettings>(_store.Read(SettingsKey));
-                return settings ?? new GameSettings();
+                return NormalizeSettings(settings ?? new GameSettings());
             }
             catch (Exception)
             {
@@ -182,10 +182,26 @@ namespace DetectiveFiles.Save
         public void SaveSettings(GameSettings settings)
         {
             if (settings == null) throw new ArgumentNullException(nameof(settings));
-            settings.musicVolume = Mathf.Clamp01(settings.musicVolume);
-            settings.sfxVolume = Mathf.Clamp01(settings.sfxVolume);
-            settings.textScale = Mathf.Clamp(settings.textScale, 0.85f, 1.35f);
+            NormalizeSettings(settings);
             _store.Write(SettingsKey, JsonUtility.ToJson(settings, true));
+        }
+
+        public static GameSettings NormalizeSettings(GameSettings settings)
+        {
+            if (settings == null)
+                return new GameSettings();
+
+            if (settings.schemaVersion < GameSettings.CurrentSchemaVersion)
+            {
+                settings.ambientVolume = settings.musicVolume;
+                settings.schemaVersion = GameSettings.CurrentSchemaVersion;
+            }
+
+            settings.ambientVolume = Mathf.Clamp01(settings.ambientVolume);
+            settings.sfxVolume = Mathf.Clamp01(settings.sfxVolume);
+            settings.musicVolume = settings.ambientVolume;
+            settings.textScale = Mathf.Clamp(settings.textScale, 0.85f, 1.35f);
+            return settings;
         }
     }
 }

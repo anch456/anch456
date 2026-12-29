@@ -1,4 +1,5 @@
 using System.IO;
+using DetectiveFiles.Audio;
 using DetectiveFiles.Cases;
 using DetectiveFiles.Monetization;
 using DetectiveFiles.Navigation;
@@ -171,6 +172,8 @@ namespace DetectiveFiles.Core
             _panelRenderer.RegisterUIReloadCallback(OnUiReload);
 
             var settings = _save.LoadSettings();
+            AudioService.Ensure();
+            AudioService.ApplySettings(settings);
             _ui = new GameUiController(
                 new VisualElement(),
                 _navigator,

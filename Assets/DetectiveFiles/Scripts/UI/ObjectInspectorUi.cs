@@ -1,4 +1,5 @@
 using System;
+using DetectiveFiles.Audio;
 using DetectiveFiles.Data;
 using DetectiveFiles.Investigation;
 using UnityEngine;
@@ -27,11 +28,13 @@ namespace DetectiveFiles.UI
             _offset = Vector2.zero;
             _toolOn = false;
             ForensicNoteVisible = false;
+            AudioService.PlayCardFlip();
         }
 
         public void ToggleTool()
         {
             _toolOn = !_toolOn;
+            AudioService.PlayUv();
         }
 
         public VisualElement Build(
@@ -189,6 +192,7 @@ namespace DetectiveFiles.UI
                 startAngle = _angle;
                 startOffset = _offset;
                 item.CapturePointer(evt.pointerId);
+                AudioService.PlayCardFlip();
                 evt.StopPropagation();
             });
             item.RegisterCallback<PointerMoveEvent>(evt =>

@@ -1,4 +1,5 @@
 using System;
+using DetectiveFiles.Audio;
 using DetectiveFiles.Cases;
 using DetectiveFiles.Monetization;
 using DetectiveFiles.Navigation;
@@ -51,6 +52,8 @@ namespace DetectiveFiles.UI
             _settings = settings;
             _reducedMotion = settings.reducedMotion;
             UiTransitionHelper.Bind(root, _reducedMotion);
+            AudioService.Ensure();
+            AudioService.ApplySettings(_settings);
             _status = new Label();
             _fade = new VisualElement { name = "fade" };
             _fade.AddToClassList("fade");
@@ -513,6 +516,8 @@ namespace DetectiveFiles.UI
             UiTransitionHelper.Bind(_root, _reducedMotion);
             PulseFade();
             UiTransitionHelper.PlayScreenEnter(_root);
+            AudioService.ApplySettings(_settings);
+            AudioService.PlayAmbientFor(_navigator.Current, _progress?.currentSceneId);
         }
 
         void BuildTitle()
@@ -790,20 +795,39 @@ namespace DetectiveFiles.UI
 
         void BuildSettings()
         {
-            _root.Add(Kicker("SETTINGS"));
-            _root.Add(Title("Desk preferences"));
-            _root.Add(SliderRow("Music", _settings.musicVolume, value => _settings.musicVolume = value));
-            _root.Add(SliderRow("Effects", _settings.sfxVolume, value => _settings.sfxVolume = value));
-            _root.Add(SliderRow("Text size", (_settings.textScale - 0.85f) / 0.5f, value => _settings.textScale = 0.85f + value * 0.5f));
+            var shell = DossierShell();
+            var left = DossierColumn(false);
+            left.Add(Crest("DESK PREFERENCES"));
+            left.Add(Title("Settings"));
+            left.Add(Subtitle("Volume, motion, and the saved investigation on this device."));
+            left.Add(SliderRow("Ambient Volume", _settings.ambientVolume, value =>
+            {
+                _settings.ambientVolume = value;
+                _settings.musicVolume = value;
+                AudioService.ApplySettings(_settings);
+            }));
+            left.Add(SliderRow("SFX Volume", _settings.sfxVolume, value =>
+            {
+                _settings.sfxVolume = value;
+                AudioService.ApplySettings(_settings);
+            }));
 
-            var motion = new Toggle("Reduced motion") { value = _settings.reducedMotion };
+            var mute = new Toggle("Mute All") { value = _settings.isMuted, name = "mute-all" };
+            mute.RegisterValueChangedCallback(evt =>
+            {
+                _settings.isMuted = evt.newValue;
+                AudioService.ApplySettings(_settings);
+            });
+            left.Add(mute);
+
+            var motion = new Toggle("Reduce Motion") { value = _settings.reducedMotion, name = "reduce-motion" };
             motion.RegisterValueChangedCallback(evt =>
             {
                 _settings.reducedMotion = evt.newValue;
                 _reducedMotion = evt.newValue;
                 UiTransitionHelper.Bind(_root, _reducedMotion);
             });
-            _root.Add(motion);
+            left.Add(motion);
 
             var difficulty = new DropdownField("Difficulty", new System.Collections.Generic.List<string> { "Story", "Detective", "Inspector" }, (int)_settings.difficulty);
             difficulty.style.minHeight = 52;
@@ -814,14 +838,25 @@ namespace DetectiveFiles.UI
             {
                 _settings.difficulty = (DetectiveFiles.Data.DifficultyLevel)difficulty.index;
             });
-            _root.Add(difficulty);
+            left.Add(difficulty);
 
+            var test = CompactButton("Test Sound", () => AudioService.PlayLogged(), true);
+            test.name = "test-sound";
+            left.Add(test);
             var row = Row();
-            row.Add(Button("Save settings", SaveSettings, true));
+            row.Add(CompactButton("Save settings", SaveSettings, true));
             if (HasCaseProgress())
-                row.Add(Button("Reset Case Progress", RequestResetCase));
-            row.Add(Button("Back", () => _navigator.Back()));
-            _root.Add(row);
+                row.Add(CompactButton("Reset Case Progress", RequestResetCase));
+            row.Add(CompactButton("Back", () => _navigator.Back()));
+            left.Add(row);
+
+            var right = DossierColumn(true);
+            right.Add(Crest("OFFLINE AUDIO"));
+            right.Add(Subtitle("Rain beds follow the rooms. Clicks stay on the desk. Nothing leaves this device."));
+            right.Add(Meta(_settings.isMuted ? "Muted" : "Ambient " + Mathf.RoundToInt(_settings.ambientVolume * 100f) + "%"));
+            shell.Add(left);
+            shell.Add(right);
+            _root.Add(shell);
             ShowStatus("Preferences stay on this device.");
         }
 
@@ -959,6 +994,7 @@ namespace DetectiveFiles.UI
         void SaveSettings()
         {
             _save.SaveSettings(_settings);
+            AudioService.ApplySettings(_settings);
             ShowStatus("Settings saved.");
         }
 
@@ -1015,7 +1051,8 @@ namespace DetectiveFiles.UI
             return screen == AppScreen.Title
                 || screen == AppScreen.MainMenu
                 || screen == AppScreen.CaseFiles
-                || screen == AppScreen.Briefing;
+                || screen == AppScreen.Briefing
+                || screen == AppScreen.Settings;
         }
 
         void AddStudyBackdrop()
@@ -1171,7 +1208,11 @@ namespace DetectiveFiles.UI
 
         static Button Button(string text, Action action, bool primary = false)
         {
-            var button = new Button(action) { text = text };
+            var button = new Button(() =>
+            {
+                AudioService.PlayTap();
+                action?.Invoke();
+            }) { text = text };
             button.AddToClassList("menu-button");
             if (primary) button.AddToClassList("primary-button");
             return button;

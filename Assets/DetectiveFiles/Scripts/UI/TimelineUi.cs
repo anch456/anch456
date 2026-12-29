@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DetectiveFiles.Audio;
 using DetectiveFiles.Cases;
 using DetectiveFiles.Data;
 using DetectiveFiles.Investigation;
@@ -147,6 +148,10 @@ namespace DetectiveFiles.UI
             _banner = result.Success
                 ? result.Response
                 : result.Response + " A wrong guess on this table costs points later.";
+            if (result.Success)
+                AudioService.PlayTimeline();
+            else
+                AudioService.PlayLinkInvalid();
             _persist();
             _refresh();
             return result.Success;
@@ -246,7 +251,11 @@ namespace DetectiveFiles.UI
 
         static Button ActionButton(string text, Action action, bool primary = false)
         {
-            var button = new Button(action) { text = text };
+            var button = new Button(() =>
+            {
+                AudioService.PlayTap();
+                action?.Invoke();
+            }) { text = text };
             button.AddToClassList("menu-button");
             button.AddToClassList("timeline-hud-button");
             if (primary) button.AddToClassList("primary-button");

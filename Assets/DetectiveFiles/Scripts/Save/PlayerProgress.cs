@@ -73,11 +73,15 @@ namespace DetectiveFiles.Save
     [Serializable]
     public class GameSettings
     {
-        public int schemaVersion = 1;
-        public float musicVolume = 0.7f;
-        public float sfxVolume = 0.8f;
+        public const int CurrentSchemaVersion = 2;
+
+        public int schemaVersion = CurrentSchemaVersion;
+        public float musicVolume = 0.35f;
+        public float ambientVolume = 0.35f;
+        public float sfxVolume = 0.7f;
         public float textScale = 1f;
         public bool reducedMotion;
+        public bool isMuted;
         public DifficultyLevel difficulty = DifficultyLevel.Detective;
     }
 
