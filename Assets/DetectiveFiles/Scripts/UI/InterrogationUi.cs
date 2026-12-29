@@ -341,6 +341,14 @@ namespace DetectiveFiles.UI
             }
 
             button.Add(row);
+            if (!state.IsUnlocked)
+            {
+                var guide = new Label(CaseHintService.LockedChoiceGuidance(_library.ActiveCase, choice.requiredEvidenceId));
+                guide.AddToClassList("lead-copy");
+                guide.pickingMode = PickingMode.Ignore;
+                button.Add(guide);
+            }
+
             return button;
         }
 
@@ -363,7 +371,7 @@ namespace DetectiveFiles.UI
             }
 
             if (!any)
-                drawer.Add(Body("No physical or digital evidence has been collected yet."));
+                drawer.Add(Body("The evidence drawer is empty. Collect a room mark or extract a device record first."));
             return drawer;
         }
 

@@ -16,17 +16,19 @@ namespace DetectiveFiles.UI
         readonly Action<string> _status;
         readonly Action _refresh;
         readonly Action _persist;
+        readonly Action _replay;
         DeductionEvaluationResult _lastResult;
         bool _showResults;
         bool _confirming;
 
-        public DeductionResultsUi(CaseLibrary library, PlayerProgress progress, Action<string> status, Action refresh, Action persist)
+        public DeductionResultsUi(CaseLibrary library, PlayerProgress progress, Action<string> status, Action refresh, Action persist, Action replay = null)
         {
             _library = library;
             _progress = progress;
             _status = status;
             _refresh = refresh;
             _persist = persist;
+            _replay = replay;
         }
 
         public bool ShowingResults => _showResults;
@@ -175,6 +177,12 @@ namespace DetectiveFiles.UI
             hud.AddToClassList("timeline-hud");
             hud.Add(ActionButton("Review Case", () => go(AppScreen.InvestigationHub)));
             hud.Add(ActionButton("Return to Menu", () => go(AppScreen.MainMenu)));
+            if (_replay != null)
+            {
+                var replay = ActionButton("Replay Case", _replay);
+                replay.name = "replay-case";
+                hud.Add(replay);
+            }
             if (_lastResult != null && !_lastResult.Passed)
             {
                 var retry = ActionButton("Retry Deduction", RetryWorksheet);
@@ -229,6 +237,14 @@ namespace DetectiveFiles.UI
                 withheld.AddToClassList("subtitle");
                 card.Add(withheld);
             }
+            if (_progress.hintsUsedCount > 0)
+            {
+                var leads = new Label("Leads consulted: " + _progress.hintsUsedCount);
+                leads.name = "results-hints";
+                leads.AddToClassList("subtitle");
+                card.Add(leads);
+            }
+
             root.Add(card);
             _status(_lastResult.Passed ? "The desk accepts the accusation." : "The accusation does not hold.");
         }
@@ -277,8 +293,20 @@ namespace DetectiveFiles.UI
 
             var grid = new VisualElement { name = "evidence-grid" };
             grid.AddToClassList("evidence-grid");
+            var any = false;
             foreach (var evidence in CollectedClues())
+            {
+                any = true;
                 grid.Add(EvidenceChip(evidence));
+            }
+
+            if (!any)
+            {
+                var empty = new Label("No supporting proof is in inventory yet. Collect clues before you accuse.");
+                empty.AddToClassList("lead-copy");
+                grid.Add(empty);
+            }
+
             column.Add(grid);
 
             var chips = new VisualElement { name = "readiness-chips" };

@@ -58,6 +58,7 @@ namespace DetectiveFiles.Save
         public bool isCaseSolved;
         public int bestScore;
         public string bestRating;
+        public int hintsUsedCount;
         public string updatedUtc;
     }
 

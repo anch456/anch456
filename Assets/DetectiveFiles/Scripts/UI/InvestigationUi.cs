@@ -35,6 +35,7 @@ namespace DetectiveFiles.UI
         Button _forensicCollect;
         bool _locationArtLoaded;
         bool _scanActive;
+        bool _leadOpen;
         readonly ObjectInspectorUi _inspector = new ObjectInspectorUi();
         DigitalDevicesUi _devices;
 
@@ -68,14 +69,35 @@ namespace DetectiveFiles.UI
         public void BuildHub(VisualElement root, Action<AppScreen> go)
         {
             root.AddToClassList("investigation-screen");
+            var snapshot = CaseHintService.Snapshot(_library.ActiveCase, _progress);
             var header = new VisualElement { name = "desk-header" };
             header.AddToClassList("desk-header");
-            header.Add(Heading("INVESTIGATION", _library.ActiveCase?.title ?? "Desk overview"));
-            var deduction = DeskTab("Final Deduction", () => go(AppScreen.Deduction));
+            var titles = Heading("INVESTIGATION", _library.ActiveCase?.title ?? "Desk overview");
+            header.Add(titles);
+
+            var actions = new VisualElement();
+            actions.AddToClassList("desk-header-actions");
+            var lead = DeskTab("Lead", OpenLead);
+            lead.name = "desk-lead";
+            lead.AddToClassList("desk-lead-pill");
+            actions.Add(lead);
+            var deduction = DeskTab("Final Deduction", () => go(AppScreen.Deduction), snapshot.DeductionReady);
             deduction.name = "desk-final-deduction";
             deduction.AddToClassList("desk-final-badge");
-            header.Add(deduction);
+            deduction.EnableInClassList("desk-final-ready", snapshot.DeductionReady);
+            actions.Add(deduction);
+            header.Add(actions);
             root.Add(header);
+
+            var chips = new VisualElement { name = "desk-progress" };
+            chips.AddToClassList("desk-progress");
+            chips.Add(ProgressChip("desk-clues", "Clues Found " + snapshot.CluesFound + "/" + snapshot.CluesTotal));
+            chips.Add(ProgressChip("desk-contradictions", "Contradictions " + snapshot.ContradictionsFound + "/" + snapshot.ContradictionsTotal));
+            chips.Add(ProgressChip("desk-board", "Board Links " + snapshot.BoardLinksFound + "/" + snapshot.BoardLinksTotal));
+            chips.Add(ProgressChip("desk-timeline", snapshot.TimelineVerified ? "Timeline Verified" : "Timeline Pending"));
+            root.Add(chips);
+            if (!snapshot.DeductionReady)
+                root.Add(Body("Final Deduction stays open if you want to accuse early. The desk will warn you."));
 
             var nav = new VisualElement();
             nav.AddToClassList("desk-nav");
@@ -98,7 +120,56 @@ namespace DetectiveFiles.UI
                 }
             }
             root.Add(locations);
-            _status("Collected evidence: " + Count(_progress.collectedEvidenceIds));
+
+            if (_leadOpen)
+                root.Add(LeadModal());
+
+            _status("Collected evidence: " + snapshot.CluesFound + "/" + snapshot.CluesTotal);
+        }
+
+        public bool OpenLeadForTest()
+        {
+            OpenLead();
+            return _leadOpen;
+        }
+
+        public string CurrentLeadText => CaseHintService.NextHint(_library.ActiveCase, _progress).Body;
+
+        void OpenLead()
+        {
+            _progress.hintsUsedCount++;
+            _leadOpen = true;
+            _persist();
+            _refresh();
+        }
+
+        VisualElement LeadModal()
+        {
+            var hint = CaseHintService.NextHint(_library.ActiveCase, _progress);
+            var modal = new VisualElement { name = "lead-modal" };
+            modal.AddToClassList("lead-modal");
+            var title = new Label(hint.Title ?? "Lead");
+            title.AddToClassList("crest");
+            modal.Add(title);
+            var body = new Label(hint.Body);
+            body.name = "lead-copy";
+            body.AddToClassList("lead-copy");
+            modal.Add(body);
+            var close = ActionButton("Continue", () =>
+            {
+                _leadOpen = false;
+                _refresh();
+            }, true);
+            close.name = "lead-continue";
+            modal.Add(close);
+            return modal;
+        }
+
+        static Label ProgressChip(string name, string text)
+        {
+            var chip = new Label(text) { name = name };
+            chip.AddToClassList("desk-progress-chip");
+            return chip;
         }
 
         VisualElement LocationCard(SceneData scene, Action<AppScreen> go)
@@ -188,7 +259,7 @@ namespace DetectiveFiles.UI
             _canvas.AddToClassList("scene-canvas");
             _locationArtLoaded = LocationArt.Apply(_canvas, scene.id);
             if (!_locationArtLoaded)
-                _status("Location image missing for " + scene.displayName + ".");
+                _status("This room has no photograph on file. The marks are still there.");
             _hotspotLayer = new VisualElement();
             _hotspotLayer.AddToClassList("hotspot-layer");
             _canvas.Add(_hotspotLayer);
@@ -221,8 +292,26 @@ namespace DetectiveFiles.UI
             stage.schedule.Execute(() => UpdatePinch(go)).Every(50);
             stage.Add(BuildHud(scene, go));
             root.Add(stage);
+            var gated = GatedHotspotNote(scene.id);
+            if (!string.IsNullOrWhiteSpace(gated))
+                root.Add(Body(gated));
             if (_locationArtLoaded)
                 _status(_zoom < 1.45f ? "Some marks stay hidden until the view is closer." : "Close view. Hidden marks can be tapped.");
+            else
+                _status("The marks in this room can still be tapped.");
+        }
+
+        string GatedHotspotNote(string sceneId)
+        {
+            foreach (var hotspot in HotspotsFor(sceneId))
+            {
+                if (hotspot == null || string.IsNullOrWhiteSpace(hotspot.requiredEvidenceId)) continue;
+                if (InvestigationRules.Contains(_progress.collectedEvidenceIds, hotspot.requiredEvidenceId)) continue;
+                if (InvestigationRules.Contains(_progress.collectedEvidenceIds, hotspot.evidenceId)) continue;
+                return "One angle in this room waits on a clue from another floor. Check the study window before the camera line.";
+            }
+
+            return null;
         }
 
         VisualElement BuildHud(SceneData scene, Action<AppScreen> go)
@@ -377,7 +466,7 @@ namespace DetectiveFiles.UI
             scroll.AddToClassList("inventory-scroll");
             if (_progress.collectedEvidenceIds == null || _progress.collectedEvidenceIds.Length == 0)
             {
-                scroll.Add(Body("Nothing has been collected yet."));
+                scroll.Add(Body("The inventory is empty. Walk the rooms and extract the devices."));
             }
             else
             {
