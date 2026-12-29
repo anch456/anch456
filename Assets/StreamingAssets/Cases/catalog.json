@@ -5,7 +5,19 @@
       "title": "The Missing Blue Diamond",
       "folder": "blue_diamond",
       "mode": 4,
-      "unlockedByDefault": true
+      "unlockedByDefault": true,
+      "briefing": "The Hartwell Foundation kept the Blue Diamond in the study safe before a charity viewing. Overnight the stone vanished. Search the study, the service corridor, and the conservatory terrace, then extract the phones and the security computer. Interview the four people who were in the house, rebuild the hour of the theft, and name who took the stone — and why.",
+      "difficultyLabel": "Detective",
+      "estimatedDuration": "15–25 min",
+      "offline": true,
+      "objectives": [
+        "Search the Hartwell study, service corridor, and conservatory terrace.",
+        "Inspect objects, zoom for hidden marks, and dust the window latch.",
+        "Extract Marcus Hale's phone, including the PIN-locked vault.",
+        "Read the security computer: CCTV, ledger, and the encrypted debt letter.",
+        "Interview all four suspects and break every contradiction.",
+        "Pin the board, order the timeline, and name the culprit and motive."
+      ]
     }
   ]
 }

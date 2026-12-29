@@ -1,30 +1,41 @@
 {
   "id": "blue_diamond",
   "title": "The Missing Blue Diamond",
-  "briefing": "The Hartwell Foundation kept the Blue Diamond in the study safe before a charity viewing. Overnight the stone disappeared. Search the study, the service corridor, and the terrace, then check the phones and the security computer. Interrogation and the final accusation come later.",
+  "briefing": "The Hartwell Foundation kept the Blue Diamond in the study safe before a charity viewing. Overnight the stone vanished. Search the study, the service corridor, and the conservatory terrace. Inspect objects, extract Marcus Hale's phone and the security computer, then interview the four people who were in the house. Rebuild the hour of the theft and name who took the stone, and why.",
   "mode": 4,
   "recommendedDifficulty": 1,
+  "difficultyLabel": "Detective",
+  "estimatedDuration": "15–25 min",
+  "offline": true,
+  "objectives": [
+    "Search the Hartwell study, service corridor, and conservatory terrace.",
+    "Inspect objects, zoom for hidden marks, and dust the window latch.",
+    "Extract Marcus Hale's phone, including the PIN-locked vault.",
+    "Read the security computer: CCTV, ledger, and the encrypted debt letter.",
+    "Interview all four suspects and break every contradiction.",
+    "Pin the board, order the timeline, and name the culprit and motive."
+  ],
   "scenes": [
     {
       "id": "study",
       "displayName": "Hartwell study",
       "summary": "Lamp light, a closed safe, and rain on the window.",
-      "hotspotEvidenceIds": [],
-      "hiddenEvidenceIds": []
+      "hotspotEvidenceIds": ["ev_safe", "ev_latch", "ev_ash"],
+      "hiddenEvidenceIds": ["ev_carpet", "ev_blotter"]
     },
     {
       "id": "corridor",
       "displayName": "Service corridor",
       "summary": "Staff office, key cabinet, and a damp delivery bench.",
-      "hotspotEvidenceIds": [],
-      "hiddenEvidenceIds": []
+      "hotspotEvidenceIds": ["ev_keys", "ev_log", "ev_umbrella"],
+      "hiddenEvidenceIds": ["ev_glove"]
     },
     {
       "id": "terrace",
       "displayName": "Conservatory terrace",
       "summary": "Wet stone, a camera blind spot, and the garden path.",
-      "hotspotEvidenceIds": [],
-      "hiddenEvidenceIds": []
+      "hotspotEvidenceIds": ["ev_footprint", "ev_cigarette", "ev_blindspot"],
+      "hiddenEvidenceIds": ["ev_earring"]
     }
   ],
   "hotspots": [
@@ -84,6 +95,23 @@
       "height": 0.18,
       "hidden": true,
       "revealZoom": 1.55,
+      "minZoom": 1.55,
+      "requiredEvidenceId": "",
+      "inspectable": true,
+      "forensic": false
+    },
+    {
+      "id": "hs_blotter",
+      "sceneId": "study",
+      "evidenceId": "ev_blotter",
+      "label": "Desk blotter",
+      "x": 0.58,
+      "y": 0.48,
+      "width": 0.14,
+      "height": 0.12,
+      "hidden": true,
+      "revealZoom": 1.6,
+      "minZoom": 1.6,
       "requiredEvidenceId": "",
       "inspectable": true,
       "forensic": false
@@ -144,6 +172,7 @@
       "height": 0.14,
       "hidden": true,
       "revealZoom": 1.4,
+      "minZoom": 1.4,
       "requiredEvidenceId": "",
       "inspectable": true,
       "forensic": false
@@ -189,6 +218,7 @@
       "height": 0.1,
       "hidden": true,
       "revealZoom": 1.5,
+      "minZoom": 1.5,
       "requiredEvidenceId": "",
       "inspectable": true,
       "forensic": false
@@ -204,8 +234,9 @@
       "height": 0.16,
       "hidden": false,
       "revealZoom": 1.0,
+      "minZoom": 1.0,
       "requiredEvidenceId": "ev_latch",
-      "inspectable": false,
+      "inspectable": true,
       "forensic": false
     }
   ],
@@ -322,11 +353,12 @@
       "deviceId": "security_pc",
       "app": "Encrypted Documents",
       "title": "Debt letter",
-      "body": "A locked letter demands payment and names the Blue Diamond as acceptable security.",
+      "body": "A locked letter demands payment and names the Blue Diamond as acceptable security. The folder code is the terrace-camera install year.",
       "timestamp": "15:10",
       "evidenceId": "ev_debt",
       "locked": true,
-      "unlockEvidenceId": "ev_pay"
+      "unlockEvidenceId": "",
+      "pin": "7304"
     },
     {
       "id": "rec_cctv",
@@ -362,6 +394,28 @@
       "evidenceId": "ev_pc_mail",
       "locked": false,
       "unlockEvidenceId": ""
+    },
+    {
+      "id": "rec_badge",
+      "deviceId": "security_pc",
+      "app": "Financial & Access Records",
+      "title": "Archive door log",
+      "body": "Priya Shah's badge opened the archive at 20:41 and did not swipe out until 22:05. She was inside during the east-camera gap.",
+      "timestamp": "20:41",
+      "evidenceId": "ev_badge",
+      "locked": false,
+      "unlockEvidenceId": ""
+    },
+    {
+      "id": "rec_front_hall",
+      "deviceId": "security_pc",
+      "app": "CCTV Logs",
+      "title": "Front hall exit",
+      "body": "The front-hall camera shows Elena Voss leaving with her coat at 21:12, two minutes after she said she locked the study.",
+      "timestamp": "21:12",
+      "evidenceId": "ev_front_hall",
+      "locked": false,
+      "unlockEvidenceId": ""
     }
   ],
   "evidence": [
@@ -395,7 +449,8 @@
       "sceneId": "study",
       "redHerring": false,
       "contradictsStatementIds": [],
-      "reverseDescription": "The dusted print is partial. Turning the card shows the smear continues toward the sill."
+      "reverseDescription": "The dusted print is partial. Turning the card shows the smear continues toward the sill.",
+      "forensicNote": "The smear holds wet terrace grit, not the dry soil packed into the gardener's glove."
     },
     {
       "id": "ev_ash",
@@ -426,7 +481,8 @@
       "sceneId": "corridor",
       "redHerring": false,
       "contradictsStatementIds": [],
-      "reverseDescription": "The empty study hook is brighter than the others, so the spare was taken recently."
+      "reverseDescription": "The empty study hook is brighter than the others, so the spare was taken recently.",
+      "forensicNote": "No archive-ink stain on the hook. Whoever took the spare did not come from the folio desk."
     },
     {
       "id": "ev_log",
@@ -466,7 +522,8 @@
       "sceneId": "terrace",
       "redHerring": false,
       "contradictsStatementIds": [],
-      "reverseDescription": "The print leaves toward the garden wall, not back toward the study door."
+      "reverseDescription": "The print leaves toward the garden wall, not back toward the study door.",
+      "forensicNote": "UV light shows a narrow dress heel, the same cut as the carpet mark, not a work boot."
     },
     {
       "id": "ev_cigarette",
@@ -497,6 +554,35 @@
       "redHerring": false,
       "contradictsStatementIds": [],
       "reverseDescription": "From this angle the terrace door sits outside the camera while the east feed is dark."
+    },
+    {
+      "id": "ev_blotter",
+      "title": "Desk blotter code",
+      "description": "A pencil note on the blotter: sealed files use terrace-camera install year 7304.",
+      "kind": 2,
+      "sceneId": "study",
+      "redHerring": false,
+      "contradictsStatementIds": [],
+      "reverseDescription": "The reverse lists camera jobs. East terrace install is marked 7304, the same digits as the sealed-file code.",
+      "forensicNote": "The pencil is fresh. The code was written today, not years ago."
+    },
+    {
+      "id": "ev_badge",
+      "title": "Archive door log",
+      "description": "Priya Shah's badge stayed inside the archive from 20:41 until 22:05.",
+      "kind": 1,
+      "sceneId": "",
+      "redHerring": false,
+      "contradictsStatementIds": []
+    },
+    {
+      "id": "ev_front_hall",
+      "title": "Front hall exit",
+      "description": "Elena Voss left through the front hall at 21:12, after locking the study.",
+      "kind": 1,
+      "sceneId": "",
+      "redHerring": false,
+      "contradictsStatementIds": []
     },
     {
       "id": "ev_msg_elena",
@@ -638,7 +724,7 @@
           "speakerName": "Elena Voss",
           "expression": "Calm",
           "statementText": "I locked the study at 21:10 and left for the station.",
-          "text": "I locked the study at 21:10 and left for the station.",
+          "text": "I locked the study at 21:10 and left for the station. The southbound does not wait.",
           "isConfrontable": false,
           "choices": [
             {
@@ -651,6 +737,18 @@
               "label": "Read her 21:08 message",
               "nextNodeId": "elena_message",
               "requiredEvidenceId": "ev_msg_elena"
+            },
+            {
+              "id": "elena_to_earring",
+              "label": "Show the fallen earring",
+              "nextNodeId": "elena_terrace",
+              "requiredEvidenceId": "ev_earring"
+            },
+            {
+              "id": "elena_to_hall",
+              "label": "Show the front-hall camera",
+              "nextNodeId": "elena_confession",
+              "requiredEvidenceId": "ev_front_hall"
             }
           ],
           "statementId": "statement_elena_lock",
@@ -661,7 +759,7 @@
           "speakerName": "Elena Voss",
           "expression": "Neutral",
           "statementText": "The message only repeats what I already told you.",
-          "text": "The message only repeats what I already told you.",
+          "text": "That message is me telling the house I was leaving. I sent it from the hall, not from the terrace.",
           "isConfrontable": false,
           "choices": [
             {
@@ -677,7 +775,7 @@
           "speakerName": "Elena Voss",
           "expression": "Guarded",
           "statementText": "I left the window clean.",
-          "text": "I left the window clean.",
+          "text": "I wiped that latch after dinner. If there is soil on it now, it arrived after I turned the key.",
           "statementId": "statement_elena_window",
           "isConfrontable": true,
           "choices": [
@@ -712,7 +810,7 @@
           "speakerName": "Elena Voss",
           "expression": "Defensive",
           "statementText": "I did not go out onto the terrace after dinner.",
-          "text": "I did not go out onto the terrace after dinner.",
+          "text": "I walked the terrace at dinner. One clasp went then — I felt it. I did not go back after I locked the study.",
           "isConfrontable": false,
           "choices": [
             {
@@ -728,7 +826,7 @@
           "speakerName": "Elena Voss",
           "expression": "Cornered",
           "statementText": "If the latch is dirty, someone opened the study after I left. I was already on the way to the station.",
-          "text": "If the latch is dirty, someone opened the study after I left. I was already on the way to the station.",
+          "text": "If the latch is dirty, someone opened the study after I left. The front hall camera has me in a coat at 21:12. I was already on the way to the station.",
           "isConfrontable": false,
           "choices": [],
           "expressionKind": 5
@@ -761,13 +859,25 @@
           "speakerName": "Marcus Hale",
           "expression": "Neutral",
           "statementText": "I was only a guest. I had no reason to go near the safe.",
-          "text": "I was only a guest. I had no reason to go near the safe.",
+          "text": "I was only a guest. I had no reason to go near the safe, and no interest in foundation keys.",
           "isConfrontable": false,
           "choices": [
             {
               "id": "marcus_to_alibi",
               "label": "Ask where he was after dinner",
               "nextNodeId": "marcus_alibi"
+            },
+            {
+              "id": "marcus_to_glove",
+              "label": "Show the torn glove",
+              "nextNodeId": "marcus_alibi",
+              "requiredEvidenceId": "ev_glove"
+            },
+            {
+              "id": "marcus_to_cigarette",
+              "label": "Show the cigarette case",
+              "nextNodeId": "marcus_alibi",
+              "requiredEvidenceId": "ev_cigarette"
             }
           ],
           "expressionKind": 0
@@ -807,7 +917,7 @@
           "speakerName": "Marcus Hale",
           "expression": "Defensive",
           "statementText": "That phone never left the billiard room with me.",
-          "text": "That phone never left the billiard room with me.",
+          "text": "If that phone walked to the terrace, someone else was carrying it. I was still at the table.",
           "isConfrontable": false,
           "choices": [
             {
@@ -893,13 +1003,25 @@
           "speakerName": "Priya Shah",
           "expression": "Neutral",
           "statementText": "I was in the archive after 20:40.",
-          "text": "I was in the archive after 20:40.",
+          "text": "I was in the archive after 20:40. Folios do not reshelve themselves.",
           "isConfrontable": false,
           "choices": [
             {
               "id": "priya_to_keys",
               "label": "Ask about the key cabinet",
               "nextNodeId": "priya_keys"
+            },
+            {
+              "id": "priya_to_glove",
+              "label": "Show the torn glove",
+              "nextNodeId": "priya_archive",
+              "requiredEvidenceId": "ev_glove"
+            },
+            {
+              "id": "priya_to_badge",
+              "label": "Show the archive door log",
+              "nextNodeId": "priya_archive",
+              "requiredEvidenceId": "ev_badge"
             }
           ],
           "expressionKind": 0
@@ -961,7 +1083,7 @@
           "speakerName": "Priya Shah",
           "expression": "Defensive",
           "statementText": "I did not leave the archive.",
-          "text": "I did not leave the archive.",
+          "text": "That glove is from the garden crew. I was in the archive. The door log will show I did not walk the terrace.",
           "isConfrontable": false,
           "choices": [
             {
@@ -977,7 +1099,7 @@
           "speakerName": "Priya Shah",
           "expression": "Cornered",
           "statementText": "The study spare is gone. I did not take it, and I did not see who did.",
-          "text": "The study spare is gone. I did not take it, and I did not see who did.",
+          "text": "The study spare is gone. I copied a restricted donor folio without signing it out — that is my only secret. I did not take the key, and I did not see who did.",
           "isConfrontable": false,
           "choices": [],
           "expressionKind": 5
@@ -1006,13 +1128,25 @@
           "speakerName": "Jonah Reed",
           "expression": "Neutral",
           "statementText": "I was on the security desk all evening.",
-          "text": "I was on the security desk all evening.",
+          "text": "I was on the security desk all evening. If someone used the terrace, the east camera would have had them.",
           "isConfrontable": false,
           "choices": [
             {
               "id": "jonah_to_camera",
               "label": "Ask about the east camera",
               "nextNodeId": "jonah_camera"
+            },
+            {
+              "id": "jonah_to_mail",
+              "label": "Show the unlogged restart mail",
+              "nextNodeId": "jonah_note",
+              "requiredEvidenceId": "ev_pc_mail"
+            },
+            {
+              "id": "jonah_to_cigarette",
+              "label": "Show the cigarette case",
+              "nextNodeId": "jonah_door",
+              "requiredEvidenceId": "ev_cigarette"
             }
           ],
           "expressionKind": 0
@@ -1063,7 +1197,7 @@
           "speakerName": "Jonah Reed",
           "expression": "Nervous",
           "statementText": "I wrote that the feed looked normal from the desk.",
-          "text": "I wrote that the feed looked normal from the desk.",
+          "text": "I skipped logging a planned restart. I did not want a missed patrol on the night sheet. That is my only lie.",
           "isConfrontable": false,
           "choices": [
             {
@@ -1079,7 +1213,7 @@
           "speakerName": "Jonah Reed",
           "expression": "Defensive",
           "statementText": "Nobody used the terrace door while I was watching.",
-          "text": "Nobody used the terrace door while I was watching.",
+          "text": "A cigarette case on wet stone is from dinner, not from my desk. Nobody used the terrace door while I was watching.",
           "isConfrontable": false,
           "choices": [
             {
@@ -1274,7 +1408,7 @@
     "motiveId": "motive_debt",
     "correctMotiveId": "motive_debt",
     "motiveSummary": "Marcus needed the Blue Diamond as collateral before the morning appraisal.",
-    "summaryExplanation": "Marcus Hale needed the stone as collateral before morning. He wrote a terrace exit into his phone, waited until Elena locked the study, walked the east-camera gap, left the billiard room at 21:22, crossed the carpet to the safe, and photographed the wet path at 21:31.",
+    "summaryExplanation": "Marcus Hale needed the Blue Diamond as collateral for a private debt before the morning appraisal. Elena locked the study at 21:10 and left through the front hall at 21:12. Jonah's east camera went dark from 21:20 to 21:36 — he hid a restart, not a theft. Priya's badge never left the archive. Marcus called the house at 21:18 claiming the billiard room, then his phone left at 21:22, crossed the study (heel mark from safe to terrace), and photographed the wet path at 21:31 inside the camera gap.",
     "supportingEvidenceIds": [
       "ev_msg_marcus",
       "ev_place",

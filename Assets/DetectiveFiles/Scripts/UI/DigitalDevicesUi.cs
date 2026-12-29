@@ -79,14 +79,14 @@ namespace DetectiveFiles.UI
 
             if (!InvestigationRules.PinMatches(record, _pinEntry))
             {
-                _pinMessage = "That PIN does not open the vault.";
+                _pinMessage = "That PIN does not open this file.";
                 _pinEntry = string.Empty;
                 return false;
             }
 
             _progress.unlockedRecordIds = InvestigationRules.AddUnique(_progress.unlockedRecordIds, record.id);
             _progress.currentRecordId = record.id;
-            _pinMessage = "Vault opened.";
+            _pinMessage = CanonicalApp(record.app) == "Locked Vault" ? "Vault opened." : "File opened.";
             _pinEntry = string.Empty;
             _persist();
             return true;
@@ -263,17 +263,23 @@ namespace DetectiveFiles.UI
             var title = new Label("Locked Vault");
             title.AddToClassList("card-title");
             vault.Add(title);
-            var hint = new Label("Enter the 4-digit PIN.");
+            var hint = new Label("Enter the 4-digit PIN found in the case.");
             hint.AddToClassList("subtitle");
             vault.Add(hint);
+            AddPinPad(vault);
+            return vault;
+        }
+
+        void AddPinPad(VisualElement parent)
+        {
             var dots = new Label(PinDots()) { name = "pin-dots" };
             dots.AddToClassList("pin-dots");
-            vault.Add(dots);
+            parent.Add(dots);
             if (!string.IsNullOrWhiteSpace(_pinMessage))
             {
                 var message = new Label(_pinMessage) { name = "pin-message" };
                 message.AddToClassList("conflict-note");
-                vault.Add(message);
+                parent.Add(message);
             }
 
             var pad = new VisualElement();
@@ -283,8 +289,7 @@ namespace DetectiveFiles.UI
             pad.Add(PinKey("Clear"));
             pad.Add(PinKey("0"));
             pad.Add(PinKey("Enter"));
-            vault.Add(pad);
-            return vault;
+            parent.Add(pad);
         }
 
         VisualElement BuildCctv(DeviceData device)
@@ -338,9 +343,16 @@ namespace DetectiveFiles.UI
             if (!Unlocked(selected))
             {
                 detail.Add(Body("This file is locked."));
-                detail.Add(Body(string.IsNullOrWhiteSpace(selected.pin)
-                    ? "Collect the related record before this file opens."
-                    : "Enter the vault PIN to open this record."));
+                if (string.IsNullOrWhiteSpace(selected.pin))
+                {
+                    detail.Add(Body("Collect the related record before this file opens."));
+                }
+                else
+                {
+                    detail.Add(Body("Enter the 4-digit code found in the case to open this file."));
+                    AddPinPad(detail);
+                }
+
                 return detail;
             }
 
@@ -472,11 +484,24 @@ namespace DetectiveFiles.UI
 
         DeviceRecord LockedPinRecord()
         {
+            var selected = _library.FindRecord(_progress.currentRecordId);
+            if (selected != null && !string.IsNullOrWhiteSpace(selected.pin) && !Unlocked(selected))
+                return selected;
+
+            var app = CanonicalApp(_progress.currentDeviceApp);
+            foreach (var record in _library.ActiveCase?.records ?? Array.Empty<DeviceRecord>())
+            {
+                if (record == null || string.IsNullOrWhiteSpace(record.pin) || Unlocked(record)) continue;
+                if (record.deviceId == _progress.currentDeviceId && CanonicalApp(record.app) == app)
+                    return record;
+            }
+
             foreach (var record in _library.ActiveCase?.records ?? Array.Empty<DeviceRecord>())
             {
                 if (record != null && !string.IsNullOrWhiteSpace(record.pin) && !Unlocked(record))
                     return record;
             }
+
             return null;
         }
 

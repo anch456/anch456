@@ -539,6 +539,14 @@ namespace DetectiveFiles.UI
                     if (summary == null) continue;
                     var captured = summary;
                     left.Add(CompactButton(captured.title, () => StartCase(captured.id), true));
+                    if (!string.IsNullOrWhiteSpace(captured.difficultyLabel) || !string.IsNullOrWhiteSpace(captured.estimatedDuration))
+                    {
+                        var bits = new System.Collections.Generic.List<string>();
+                        if (!string.IsNullOrWhiteSpace(captured.difficultyLabel)) bits.Add(captured.difficultyLabel);
+                        if (!string.IsNullOrWhiteSpace(captured.estimatedDuration)) bits.Add(captured.estimatedDuration);
+                        if (captured.offline) bits.Add("Offline");
+                        left.Add(Meta(string.Join(" · ", bits)));
+                    }
                 }
             }
 
@@ -558,9 +566,22 @@ namespace DetectiveFiles.UI
             left.Add(Crest("BRIEFING"));
             left.Add(Title(_library.ActiveCase?.title ?? "No case selected"));
             left.Add(Subtitle(_library.ActiveCase?.briefing ?? "The case file could not be loaded."));
-            left.Add(Objective("Search the study, service corridor, and terrace."));
-            left.Add(Objective("Inspect objects and collect physical evidence."));
-            left.Add(Objective("Extract phone and security-computer records."));
+            var objectives = _library.ActiveCase?.objectives;
+            if (objectives == null || objectives.Length == 0)
+            {
+                objectives = new[]
+                {
+                    "Search the study, service corridor, and terrace.",
+                    "Inspect objects and collect physical evidence.",
+                    "Extract phone and security-computer records."
+                };
+            }
+
+            foreach (var objective in objectives)
+            {
+                if (!string.IsNullOrWhiteSpace(objective))
+                    left.Add(Objective(objective));
+            }
             var openDesk = CompactButton("Open investigation desk", OpenInvestigationDesk, true);
             openDesk.RegisterCallback<PointerUpEvent>(_ => OpenInvestigationDesk());
             left.Add(openDesk);
@@ -574,9 +595,16 @@ namespace DetectiveFiles.UI
             strip.Add(LocationArt.Thumbnail("corridor", "strip-thumb"));
             strip.Add(LocationArt.Thumbnail("terrace", "strip-thumb"));
             right.Add(strip);
-            right.Add(Meta("Difficulty: " + DifficultyName(_library.ActiveCase?.recommendedDifficulty ?? _settings.difficulty)));
-            right.Add(Meta("Estimated time: 15–25 minutes"));
-            right.Add(Meta("Offline case"));
+            var difficulty = !string.IsNullOrWhiteSpace(_library.ActiveCase?.difficultyLabel)
+                ? _library.ActiveCase.difficultyLabel
+                : DifficultyName(_library.ActiveCase?.recommendedDifficulty ?? _settings.difficulty);
+            var duration = !string.IsNullOrWhiteSpace(_library.ActiveCase?.estimatedDuration)
+                ? _library.ActiveCase.estimatedDuration
+                : "15–25 min";
+            right.Add(Meta("Difficulty: " + difficulty));
+            right.Add(Meta("Estimated time: " + duration));
+            if (_library.ActiveCase == null || _library.ActiveCase.offline)
+                right.Add(Meta("Offline case"));
             shell.Add(right);
             _root.Add(shell);
             ShowStatus("Progress is saved when you change screens.");

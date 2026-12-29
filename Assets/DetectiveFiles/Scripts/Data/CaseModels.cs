@@ -55,6 +55,11 @@ namespace DetectiveFiles.Data
         public string folder;
         public CaseMode mode;
         public bool unlockedByDefault;
+        public string briefing;
+        public string difficultyLabel;
+        public string estimatedDuration;
+        public bool offline = true;
+        public string[] objectives = Array.Empty<string>();
     }
 
     [Serializable]
@@ -65,6 +70,10 @@ namespace DetectiveFiles.Data
         public string briefing;
         public CaseMode mode;
         public DifficultyLevel recommendedDifficulty;
+        public string difficultyLabel;
+        public string estimatedDuration;
+        public bool offline = true;
+        public string[] objectives = Array.Empty<string>();
         public SceneData[] scenes = Array.Empty<SceneData>();
         public HotspotData[] hotspots = Array.Empty<HotspotData>();
         public DeviceData[] devices = Array.Empty<DeviceData>();

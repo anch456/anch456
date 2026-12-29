@@ -108,6 +108,7 @@ namespace DetectiveFiles.Data
             ValidateInterrogation(caseData, result, evidenceIds, suspectIds);
             ValidateBoard(caseData, result, evidenceIds, suspectIds, contradictionIds);
             ValidatePhase6(caseData, result, evidenceIds, suspectIds, contradictionIds, timelineIds, motiveIds, boardConnectionIds);
+            ValidateReachability(caseData, result);
             return result;
         }
 
@@ -611,6 +612,519 @@ namespace DetectiveFiles.Data
         {
             if (string.IsNullOrWhiteSpace(value))
                 result.Add(error);
+        }
+
+        static void ValidateReachability(CaseData caseData, CaseValidationResult result)
+        {
+            ValidatePinSources(caseData, result);
+
+            var obtainedEvidence = new HashSet<string>();
+            var unlockedRecords = new HashSet<string>();
+            var visitedNodes = new HashSet<string>();
+            var foundContradictions = new HashSet<string>();
+            var openBoardNodes = new HashSet<string>();
+            var openLinks = new HashSet<string>();
+            var openTimeline = new HashSet<string>();
+
+            var sourcedEvidence = SourcedEvidenceIds(caseData);
+            foreach (var evidence in caseData.evidence ?? Array.Empty<EvidenceData>())
+            {
+                if (evidence == null || string.IsNullOrWhiteSpace(evidence.id)) continue;
+                if (sourcedEvidence.Contains(evidence.id)) continue;
+                if (IsForensicFollowUp(caseData, evidence)) continue;
+                obtainedEvidence.Add(evidence.id);
+            }
+
+            foreach (var suspect in caseData.suspects ?? Array.Empty<SuspectData>())
+            {
+                if (suspect == null || string.IsNullOrWhiteSpace(suspect.startingNodeId)) continue;
+                visitedNodes.Add(suspect.startingNodeId);
+            }
+
+            var nodes = CollectNodes(caseData);
+            var changed = true;
+            var guard = 0;
+            while (changed && guard++ < 80)
+            {
+                changed = false;
+
+                foreach (var hotspot in caseData.hotspots ?? Array.Empty<HotspotData>())
+                {
+                    if (hotspot == null || string.IsNullOrWhiteSpace(hotspot.evidenceId)) continue;
+                    if (!RequirementMet(hotspot.requiredEvidenceId, obtainedEvidence)) continue;
+                    if (obtainedEvidence.Add(hotspot.evidenceId)) changed = true;
+                }
+
+                foreach (var record in caseData.records ?? Array.Empty<DeviceRecord>())
+                {
+                    if (record == null || string.IsNullOrWhiteSpace(record.id)) continue;
+                    if (!RecordUnlockable(caseData, record, obtainedEvidence, unlockedRecords)) continue;
+                    if (unlockedRecords.Add(record.id)) changed = true;
+                    if (!string.IsNullOrWhiteSpace(record.evidenceId) && obtainedEvidence.Add(record.evidenceId))
+                        changed = true;
+                }
+
+                foreach (var evidence in caseData.evidence ?? Array.Empty<EvidenceData>())
+                {
+                    if (evidence == null || string.IsNullOrWhiteSpace(evidence.id)) continue;
+                    if (!IsForensicFollowUp(caseData, evidence)) continue;
+                    if (!ForensicParentObtained(caseData, evidence, obtainedEvidence)) continue;
+                    if (obtainedEvidence.Add(evidence.id)) changed = true;
+                }
+
+                foreach (var node in nodes)
+                {
+                    if (node == null || !visitedNodes.Contains(node.id) || node.choices == null) continue;
+                    foreach (var choice in node.choices)
+                    {
+                        if (choice == null || string.IsNullOrWhiteSpace(choice.nextNodeId)) continue;
+                        if (!RequirementMet(choice.requiredEvidenceId, obtainedEvidence)) continue;
+                        if (visitedNodes.Add(choice.nextNodeId)) changed = true;
+                    }
+                }
+
+                foreach (var contradiction in caseData.contradictions ?? Array.Empty<ContradictionData>())
+                {
+                    if (contradiction == null || string.IsNullOrWhiteSpace(contradiction.id)) continue;
+                    var evidenceId = RequiredEvidence(contradiction);
+                    if (!RequirementMet(evidenceId, obtainedEvidence)) continue;
+                    if (!string.IsNullOrWhiteSpace(contradiction.targetNodeId) &&
+                        !visitedNodes.Contains(contradiction.targetNodeId))
+                        continue;
+                    if (foundContradictions.Add(contradiction.id)) changed = true;
+                    if (!string.IsNullOrWhiteSpace(contradiction.rewardNextNodeId) &&
+                        visitedNodes.Add(contradiction.rewardNextNodeId))
+                        changed = true;
+                }
+
+                foreach (var node in caseData.boardNodes ?? Array.Empty<BoardNodeData>())
+                {
+                    if (node == null || string.IsNullOrWhiteSpace(node.id)) continue;
+                    if (!RequirementMet(node.requiredEvidenceId, obtainedEvidence)) continue;
+                    if (!string.IsNullOrWhiteSpace(node.requiredContradictionId) &&
+                        !foundContradictions.Contains(node.requiredContradictionId))
+                        continue;
+                    if (openBoardNodes.Add(node.id)) changed = true;
+                }
+
+                foreach (var connection in caseData.boardConnections ?? Array.Empty<BoardConnectionRule>())
+                {
+                    if (connection == null || string.IsNullOrWhiteSpace(connection.id)) continue;
+                    if (!BoardEndpointOpen(connection.nodeAId, openBoardNodes, obtainedEvidence, caseData)) continue;
+                    if (!BoardEndpointOpen(connection.nodeBId, openBoardNodes, obtainedEvidence, caseData)) continue;
+                    if (openLinks.Add(connection.id)) changed = true;
+                }
+
+                foreach (var timelineEvent in TimelineEvents(caseData))
+                {
+                    if (timelineEvent == null || string.IsNullOrWhiteSpace(timelineEvent.id)) continue;
+                    if (!RequirementMet(timelineEvent.requiredEvidenceId, obtainedEvidence)) continue;
+                    if (!string.IsNullOrWhiteSpace(timelineEvent.requiredContradictionId) &&
+                        !foundContradictions.Contains(timelineEvent.requiredContradictionId))
+                        continue;
+                    if (!string.IsNullOrWhiteSpace(timelineEvent.requiredBoardConnectionId) &&
+                        !openLinks.Contains(timelineEvent.requiredBoardConnectionId))
+                        continue;
+                    var ready = true;
+                    foreach (var evidenceId in timelineEvent.requiredEvidenceIds ?? Array.Empty<string>())
+                    {
+                        if (!RequirementMet(evidenceId, obtainedEvidence))
+                        {
+                            ready = false;
+                            break;
+                        }
+                    }
+
+                    if (!ready) continue;
+                    if (openTimeline.Add(timelineEvent.id)) changed = true;
+                }
+            }
+
+            var required = RequiredSolutionIds(caseData);
+            foreach (var evidenceId in required.Evidence)
+            {
+                if (!obtainedEvidence.Contains(evidenceId))
+                    result.Add($"Solution evidence '{evidenceId}' is not reachable from zero clues.");
+            }
+
+            foreach (var contradictionId in required.Contradictions)
+            {
+                if (!foundContradictions.Contains(contradictionId))
+                    result.Add($"Solution contradiction '{contradictionId}' is not reachable from zero clues.");
+            }
+
+            foreach (var eventId in required.Timeline)
+            {
+                if (!openTimeline.Contains(eventId))
+                    result.Add($"Solution timeline event '{eventId}' is not reachable from zero clues.");
+            }
+
+            foreach (var nodeId in required.BoardNodes)
+            {
+                if (!openBoardNodes.Contains(nodeId))
+                    result.Add($"Board node '{nodeId}' needed for the solution is not reachable from zero clues.");
+            }
+
+            foreach (var linkId in required.BoardLinks)
+            {
+                if (!openLinks.Contains(linkId))
+                    result.Add($"Board rule '{linkId}' needed for the solution is not reachable from zero clues.");
+            }
+
+            foreach (var record in caseData.records ?? Array.Empty<DeviceRecord>())
+            {
+                if (record == null || string.IsNullOrWhiteSpace(record.pin)) continue;
+                if (string.IsNullOrWhiteSpace(record.evidenceId) || !required.Evidence.Contains(record.evidenceId))
+                    continue;
+                if (!unlockedRecords.Contains(record.id))
+                    result.Add($"PIN or passcode for '{record.id}' is not reachable from in-case evidence.");
+            }
+
+            foreach (var cycle in FindCircularLocks(caseData, required))
+                result.Add($"Circular lock: {cycle}.");
+        }
+
+        static void ValidatePinSources(CaseData caseData, CaseValidationResult result)
+        {
+            foreach (var record in caseData.records ?? Array.Empty<DeviceRecord>())
+            {
+                if (record == null || string.IsNullOrWhiteSpace(record.pin)) continue;
+                if (!PinHasExternalSource(caseData, record))
+                    result.Add($"PIN '{record.pin}' on '{record.id}' is not written in any other in-case clue.");
+            }
+        }
+
+        static bool PinHasExternalSource(CaseData caseData, DeviceRecord record)
+        {
+            if (record == null || string.IsNullOrWhiteSpace(record.pin)) return false;
+            foreach (var evidence in caseData.evidence ?? Array.Empty<EvidenceData>())
+            {
+                if (ContainsPin(EvidenceText(evidence), record.pin)) return true;
+            }
+
+            foreach (var other in caseData.records ?? Array.Empty<DeviceRecord>())
+            {
+                if (other == null || other.id == record.id) continue;
+                if (ContainsPin(RecordText(other), record.pin)) return true;
+            }
+
+            return false;
+        }
+
+        static bool RecordUnlockable(
+            CaseData caseData,
+            DeviceRecord record,
+            HashSet<string> obtainedEvidence,
+            HashSet<string> unlockedRecords)
+        {
+            if (record == null) return false;
+            if (!string.IsNullOrWhiteSpace(record.pin))
+                return PinAppearsInObtained(caseData, record.pin, obtainedEvidence, unlockedRecords);
+            if (!record.locked) return true;
+            return RequirementMet(record.unlockEvidenceId, obtainedEvidence);
+        }
+
+        static bool PinAppearsInObtained(
+            CaseData caseData,
+            string pin,
+            HashSet<string> obtainedEvidence,
+            HashSet<string> unlockedRecords)
+        {
+            foreach (var evidence in caseData.evidence ?? Array.Empty<EvidenceData>())
+            {
+                if (evidence == null || !obtainedEvidence.Contains(evidence.id)) continue;
+                if (ContainsPin(EvidenceText(evidence), pin)) return true;
+            }
+
+            foreach (var record in caseData.records ?? Array.Empty<DeviceRecord>())
+            {
+                if (record == null || !unlockedRecords.Contains(record.id)) continue;
+                if (ContainsPin(RecordText(record), pin)) return true;
+            }
+
+            return false;
+        }
+
+        static bool ContainsPin(string text, string pin)
+        {
+            if (string.IsNullOrWhiteSpace(text) || string.IsNullOrWhiteSpace(pin)) return false;
+            return text.IndexOf(pin, StringComparison.Ordinal) >= 0;
+        }
+
+        static string EvidenceText(EvidenceData evidence)
+        {
+            if (evidence == null) return string.Empty;
+            return (evidence.title ?? "") + "\n" + (evidence.description ?? "") + "\n" +
+                   (evidence.reverseDescription ?? "") + "\n" + (evidence.forensicNote ?? "");
+        }
+
+        static string RecordText(DeviceRecord record)
+        {
+            if (record == null) return string.Empty;
+            return (record.title ?? "") + "\n" + (record.body ?? "") + "\n" + (record.meta ?? "");
+        }
+
+        static HashSet<string> SourcedEvidenceIds(CaseData caseData)
+        {
+            var ids = new HashSet<string>();
+            foreach (var hotspot in caseData.hotspots ?? Array.Empty<HotspotData>())
+            {
+                if (hotspot != null && !string.IsNullOrWhiteSpace(hotspot.evidenceId))
+                    ids.Add(hotspot.evidenceId);
+            }
+
+            foreach (var record in caseData.records ?? Array.Empty<DeviceRecord>())
+            {
+                if (record != null && !string.IsNullOrWhiteSpace(record.evidenceId))
+                    ids.Add(record.evidenceId);
+            }
+
+            return ids;
+        }
+
+        static bool IsForensicFollowUp(CaseData caseData, EvidenceData evidence)
+        {
+            if (evidence == null || evidence.kind != EvidenceKind.Forensic) return false;
+            foreach (var hotspot in caseData.hotspots ?? Array.Empty<HotspotData>())
+            {
+                if (hotspot == null || !hotspot.forensic) continue;
+                if (string.IsNullOrWhiteSpace(evidence.sceneId) || hotspot.sceneId == evidence.sceneId)
+                    return true;
+            }
+
+            return false;
+        }
+
+        static bool ForensicParentObtained(CaseData caseData, EvidenceData evidence, HashSet<string> obtainedEvidence)
+        {
+            foreach (var hotspot in caseData.hotspots ?? Array.Empty<HotspotData>())
+            {
+                if (hotspot == null || !hotspot.forensic) continue;
+                if (!string.IsNullOrWhiteSpace(evidence.sceneId) && hotspot.sceneId != evidence.sceneId) continue;
+                if (!string.IsNullOrWhiteSpace(hotspot.evidenceId) && obtainedEvidence.Contains(hotspot.evidenceId))
+                    return true;
+            }
+
+            return false;
+        }
+
+        static bool RequirementMet(string requiredId, HashSet<string> obtained)
+        {
+            return string.IsNullOrWhiteSpace(requiredId) || obtained.Contains(requiredId);
+        }
+
+        static bool BoardEndpointOpen(string id, HashSet<string> openBoardNodes, HashSet<string> obtainedEvidence, CaseData caseData)
+        {
+            if (string.IsNullOrWhiteSpace(id)) return false;
+            if (openBoardNodes.Contains(id)) return true;
+            if (obtainedEvidence.Contains(id)) return true;
+            foreach (var suspect in caseData.suspects ?? Array.Empty<SuspectData>())
+            {
+                if (suspect != null && suspect.id == id) return true;
+            }
+
+            return false;
+        }
+
+        sealed class RequiredSet
+        {
+            public HashSet<string> Evidence { get; } = new HashSet<string>();
+            public HashSet<string> Contradictions { get; } = new HashSet<string>();
+            public HashSet<string> Timeline { get; } = new HashSet<string>();
+            public HashSet<string> BoardNodes { get; } = new HashSet<string>();
+            public HashSet<string> BoardLinks { get; } = new HashSet<string>();
+        }
+
+        static RequiredSet RequiredSolutionIds(CaseData caseData)
+        {
+            var required = new RequiredSet();
+            var solution = caseData.solution;
+            if (solution == null) return required;
+
+            foreach (var id in solution.ResolvedSupportingEvidenceIds())
+                if (!string.IsNullOrWhiteSpace(id)) required.Evidence.Add(id);
+            foreach (var id in solution.ResolvedContradictionIds())
+                if (!string.IsNullOrWhiteSpace(id)) required.Contradictions.Add(id);
+            foreach (var id in solution.ResolvedTimelineOrder())
+                if (!string.IsNullOrWhiteSpace(id)) required.Timeline.Add(id);
+
+            foreach (var timelineEvent in TimelineEvents(caseData))
+            {
+                if (timelineEvent == null || !required.Timeline.Contains(timelineEvent.id)) continue;
+                if (!string.IsNullOrWhiteSpace(timelineEvent.requiredEvidenceId))
+                    required.Evidence.Add(timelineEvent.requiredEvidenceId);
+                foreach (var evidenceId in timelineEvent.requiredEvidenceIds ?? Array.Empty<string>())
+                {
+                    if (!string.IsNullOrWhiteSpace(evidenceId)) required.Evidence.Add(evidenceId);
+                }
+
+                if (!string.IsNullOrWhiteSpace(timelineEvent.requiredContradictionId))
+                    required.Contradictions.Add(timelineEvent.requiredContradictionId);
+                if (!string.IsNullOrWhiteSpace(timelineEvent.requiredBoardConnectionId))
+                    required.BoardLinks.Add(timelineEvent.requiredBoardConnectionId);
+            }
+
+            foreach (var contradiction in caseData.contradictions ?? Array.Empty<ContradictionData>())
+            {
+                if (contradiction == null || !required.Contradictions.Contains(contradiction.id)) continue;
+                var evidenceId = RequiredEvidence(contradiction);
+                if (!string.IsNullOrWhiteSpace(evidenceId)) required.Evidence.Add(evidenceId);
+            }
+
+            foreach (var connection in caseData.boardConnections ?? Array.Empty<BoardConnectionRule>())
+            {
+                if (connection == null || !required.BoardLinks.Contains(connection.id)) continue;
+                if (!string.IsNullOrWhiteSpace(connection.nodeAId)) required.BoardNodes.Add(connection.nodeAId);
+                if (!string.IsNullOrWhiteSpace(connection.nodeBId)) required.BoardNodes.Add(connection.nodeBId);
+            }
+
+            foreach (var node in caseData.boardNodes ?? Array.Empty<BoardNodeData>())
+            {
+                if (node == null || !required.BoardNodes.Contains(node.id)) continue;
+                if (!string.IsNullOrWhiteSpace(node.requiredEvidenceId)) required.Evidence.Add(node.requiredEvidenceId);
+                if (!string.IsNullOrWhiteSpace(node.requiredContradictionId))
+                    required.Contradictions.Add(node.requiredContradictionId);
+            }
+
+            foreach (var record in caseData.records ?? Array.Empty<DeviceRecord>())
+            {
+                if (record == null || string.IsNullOrWhiteSpace(record.pin)) continue;
+                if (!string.IsNullOrWhiteSpace(record.evidenceId) && required.Evidence.Contains(record.evidenceId))
+                {
+                    foreach (var evidence in caseData.evidence ?? Array.Empty<EvidenceData>())
+                    {
+                        if (evidence != null && ContainsPin(EvidenceText(evidence), record.pin))
+                            required.Evidence.Add(evidence.id);
+                    }
+                }
+            }
+
+            return required;
+        }
+
+        static List<string> FindCircularLocks(CaseData caseData, RequiredSet required)
+        {
+            var graph = new Dictionary<string, HashSet<string>>();
+
+            void Edge(string from, string to)
+            {
+                if (string.IsNullOrWhiteSpace(from) || string.IsNullOrWhiteSpace(to) || from == to) return;
+                if (!graph.TryGetValue(from, out var edges))
+                {
+                    edges = new HashSet<string>();
+                    graph[from] = edges;
+                }
+
+                edges.Add(to);
+            }
+
+            foreach (var hotspot in caseData.hotspots ?? Array.Empty<HotspotData>())
+            {
+                if (hotspot == null || string.IsNullOrWhiteSpace(hotspot.evidenceId)) continue;
+                if (!string.IsNullOrWhiteSpace(hotspot.requiredEvidenceId))
+                    Edge("e:" + hotspot.evidenceId, "e:" + hotspot.requiredEvidenceId);
+            }
+
+            foreach (var record in caseData.records ?? Array.Empty<DeviceRecord>())
+            {
+                if (record == null || string.IsNullOrWhiteSpace(record.evidenceId)) continue;
+                if (!string.IsNullOrWhiteSpace(record.pin))
+                {
+                    foreach (var evidence in caseData.evidence ?? Array.Empty<EvidenceData>())
+                    {
+                        if (evidence != null && ContainsPin(EvidenceText(evidence), record.pin))
+                            Edge("e:" + record.evidenceId, "e:" + evidence.id);
+                    }
+                }
+                else if (record.locked && !string.IsNullOrWhiteSpace(record.unlockEvidenceId))
+                {
+                    Edge("e:" + record.evidenceId, "e:" + record.unlockEvidenceId);
+                }
+            }
+
+            foreach (var contradiction in caseData.contradictions ?? Array.Empty<ContradictionData>())
+            {
+                if (contradiction == null || string.IsNullOrWhiteSpace(contradiction.id)) continue;
+                var evidenceId = RequiredEvidence(contradiction);
+                if (!string.IsNullOrWhiteSpace(evidenceId))
+                    Edge("c:" + contradiction.id, "e:" + evidenceId);
+            }
+
+            foreach (var timelineEvent in TimelineEvents(caseData))
+            {
+                if (timelineEvent == null || string.IsNullOrWhiteSpace(timelineEvent.id)) continue;
+                if (!string.IsNullOrWhiteSpace(timelineEvent.requiredEvidenceId))
+                    Edge("t:" + timelineEvent.id, "e:" + timelineEvent.requiredEvidenceId);
+                if (!string.IsNullOrWhiteSpace(timelineEvent.requiredContradictionId))
+                    Edge("t:" + timelineEvent.id, "c:" + timelineEvent.requiredContradictionId);
+                if (!string.IsNullOrWhiteSpace(timelineEvent.requiredBoardConnectionId))
+                    Edge("t:" + timelineEvent.id, "l:" + timelineEvent.requiredBoardConnectionId);
+            }
+
+            foreach (var node in caseData.boardNodes ?? Array.Empty<BoardNodeData>())
+            {
+                if (node == null || string.IsNullOrWhiteSpace(node.id)) continue;
+                if (!string.IsNullOrWhiteSpace(node.requiredEvidenceId))
+                    Edge("n:" + node.id, "e:" + node.requiredEvidenceId);
+                if (!string.IsNullOrWhiteSpace(node.requiredContradictionId))
+                    Edge("n:" + node.id, "c:" + node.requiredContradictionId);
+            }
+
+            foreach (var connection in caseData.boardConnections ?? Array.Empty<BoardConnectionRule>())
+            {
+                if (connection == null || string.IsNullOrWhiteSpace(connection.id)) continue;
+                if (!string.IsNullOrWhiteSpace(connection.nodeAId))
+                    Edge("l:" + connection.id, "n:" + connection.nodeAId);
+                if (!string.IsNullOrWhiteSpace(connection.nodeBId))
+                    Edge("l:" + connection.id, "n:" + connection.nodeBId);
+            }
+
+            var interesting = new HashSet<string>();
+            foreach (var id in required.Evidence) interesting.Add("e:" + id);
+            foreach (var id in required.Contradictions) interesting.Add("c:" + id);
+            foreach (var id in required.Timeline) interesting.Add("t:" + id);
+            foreach (var id in required.BoardNodes) interesting.Add("n:" + id);
+            foreach (var id in required.BoardLinks) interesting.Add("l:" + id);
+
+            var cycles = new List<string>();
+            var visiting = new HashSet<string>();
+            var visited = new HashSet<string>();
+            var stack = new List<string>();
+
+            foreach (var start in interesting)
+                WalkCycles(start, graph, visiting, visited, stack, cycles);
+
+            return cycles;
+        }
+
+        static void WalkCycles(
+            string node,
+            Dictionary<string, HashSet<string>> graph,
+            HashSet<string> visiting,
+            HashSet<string> visited,
+            List<string> stack,
+            List<string> cycles)
+        {
+            if (visited.Contains(node)) return;
+            if (visiting.Contains(node))
+            {
+                var index = stack.IndexOf(node);
+                if (index >= 0)
+                    cycles.Add(string.Join(" -> ", stack.GetRange(index, stack.Count - index).ToArray()) + " -> " + node);
+                return;
+            }
+
+            visiting.Add(node);
+            stack.Add(node);
+            if (graph.TryGetValue(node, out var edges))
+            {
+                foreach (var next in edges)
+                    WalkCycles(next, graph, visiting, visited, stack, cycles);
+            }
+
+            stack.RemoveAt(stack.Count - 1);
+            visiting.Remove(node);
+            visited.Add(node);
         }
     }
 }
