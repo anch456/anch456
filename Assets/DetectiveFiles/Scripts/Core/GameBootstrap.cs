@@ -70,6 +70,9 @@ namespace DetectiveFiles.Core
         public bool ShowingDeductionResultsForTest => _ui != null && _ui.ShowingDeductionResultsForTest;
         public int BestScoreForTest => _ui == null ? 0 : _ui.BestScoreForTest;
         public bool IsCaseSolvedForTest => _ui != null && _ui.IsCaseSolvedForTest;
+        public int HintsUsedForTest => _ui == null ? 0 : _ui.HintsUsedForTest;
+        public bool ResetCaseForTest() => _ui != null && _ui.ResetCaseForTest();
+        public bool ContinueSavedCaseForTest() => _ui != null && _ui.ContinueSavedCaseForTest();
 
         public bool SavedProgressHasBoardConnectionForTest(string connectionId)
         {

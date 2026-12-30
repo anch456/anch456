@@ -1,19 +1,18 @@
 # Progress
 
-Last updated: 29 Dec 2026, 07:30 IST
+Last updated: 29 Dec 2026, 08:50 IST
 
 ## Current status
 
-Phase 7 wires the first playable case from Title → Briefing → Desk → rooms, devices, interviews, board, timeline → Final Deduction → Results. Locked screens show in-universe guidance instead of blank or error text. The desk header tracks Clues, Contradictions, Board Links, and Timeline, with a Lead pill and a Final Deduction button (usable early, with a warning). Replay / Reset Case Progress clears the investigation and keeps best score.
+Phase 7 now has a full Blue Diamond walkthrough in Edit Mode, a Boot-to-Results Play Mode smoke, and a phone QA sheet (`PLAYTEST_BLUE_DIAMOND.md`). The first playable case still runs Title → Briefing → Desk → rooms, devices, interviews, board, timeline → Final Deduction → Results. Lead/Replay from the previous pass stay in place.
 
 The Missing Blue Diamond is a complete 15–25 minute offline case. Marcus Hale remains the culprit (hidden debt). Vault PIN 1847 is on the burned note. Encrypted letter code 7304 is on the study blotter.
 
-## Phase 7
+## Phase 7 tests
 
-- Soft-lock copy on Locations, Devices, Suspects, Board, Timeline, and Deduction (PIN vault, locked questions, empty evidence picker, locked hours).
-- Offline `CaseHintService` picks the next non-spoiler nudge. Desk Lead pill opens a modal and increments `hintsUsedCount` (defaults to 0 on older saves).
-- Resume keeps clues, vaults, contradictions, board pins/links, and timeline/deduction drafts. Replay on Results, Settings, and Briefing is confirmed.
-- No leftover `"Coming Soon"` / `"TODO"` / `"placeholder"` copy in UI scripts or `blue_diamond/case.json`.
+- Edit Mode `Phase7FullCaseTests`: S-rank path from a blank file scores 100 / S; wrong culprit, red-herring motive, evidence dump, unverified timeline, and extra wrongs cannot reach S; hints never name the culprit or `motive_debt`; Replay keeps `bestScore` / `bestRating`.
+- Play Mode `Phase7PlaythroughPlayModeTests`: Boot → Briefing → Desk → study latch → extract location history → Marcus contradiction → board link → timeline verify → Final Deduction → Results → reload Resume → Replay/Reset.
+- Phone sheet: `PLAYTEST_BLUE_DIAMOND.md` (landscape ergonomics, copy, resume, Phase 8 audio/blank flags).
 
 ## Case counts
 
@@ -34,14 +33,15 @@ The Missing Blue Diamond is a complete 15–25 minute offline case. Marcus Hale 
 
 | Check | Result |
 |---|---|
-| C# compile / Edit Mode | **67 of 67 passed** (includes 5 new Phase 7 tests). Ran 29 Dec 2026, 07:28 IST via `unity test --mode EditMode`. |
-| Play Mode | Not re-run this pass (no APK / scene change). |
+| Edit Mode | **71 of 71 passed** (4 new full-case tests). Ran 29 Dec 2026, 08:48 IST via `unity test --mode EditMode`. |
+| Play Mode | **12 of 12 passed** (1 new smoke walkthrough). Ran 29 Dec 2026, 08:49 IST via `unity test --mode PlayMode`. |
 | Save compatibility | Schema still version 1. Missing `hintsUsedCount` loads as 0. Reset keeps `bestScore` / `bestRating`. |
-| Android APK | Not rebuilt (flow and save only). |
+| Android APK | Rebuilt. Version code **7**. Size **33.0 MB** (34,611,441 bytes). Written 29 Dec 2026, **08:50 IST**. Path `Builds/DetectiveFiles-HiddenTruth.apk`. |
 
 ## Test on the phone
 
-1. Open the desk and confirm Clues / Contradictions / Board Links / Timeline chips, plus Lead and Final Deduction.
-2. Tap Lead. Follow the note. Close and reopen the app — clues, vault, board pins, and timeline draft should still be there.
-3. Accuse early if you want. The desk should warn, not freeze.
-4. On Results, Settings, or Briefing, Replay Case. Best score stays. The investigation starts clean.
+Use `PLAYTEST_BLUE_DIAMOND.md`. Short version:
+
+1. Airplane mode. Landscape. Open Briefing, then the desk. Confirm chips, Lead, Final Deduction.
+2. Walk study / corridor / terrace, vault 1847, blotter 7304, interviews, board, timeline, accuse Marcus / Hidden Debt.
+3. Force-close and Resume. Replay Case. Best score stays.
