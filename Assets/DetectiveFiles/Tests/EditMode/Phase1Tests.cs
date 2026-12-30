@@ -55,6 +55,7 @@ namespace DetectiveFiles.Tests
             var save = new SaveService(new MemorySaveStore());
             save.SaveSettings(new GameSettings
             {
+                ambientVolume = 4f,
                 musicVolume = 4f,
                 sfxVolume = -2f,
                 textScale = 3f,
@@ -62,10 +63,12 @@ namespace DetectiveFiles.Tests
             });
 
             var settings = save.LoadSettings();
+            Assert.AreEqual(1f, settings.ambientVolume);
             Assert.AreEqual(1f, settings.musicVolume);
             Assert.AreEqual(0f, settings.sfxVolume);
             Assert.AreEqual(1.35f, settings.textScale);
             Assert.IsTrue(settings.reducedMotion);
+            Assert.IsFalse(settings.isMuted);
         }
 
         [Test]

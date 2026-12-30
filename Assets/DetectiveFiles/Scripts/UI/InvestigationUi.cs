@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DetectiveFiles.Audio;
 using DetectiveFiles.Cases;
 using DetectiveFiles.Data;
 using DetectiveFiles.Investigation;
@@ -344,7 +345,11 @@ namespace DetectiveFiles.UI
                 _pan = Vector2.zero;
                 SetZoom(1f, true, go);
             }));
-            bottom.Add(HudPill("Scan", () => PulseScan()));
+            bottom.Add(HudPill("Scan", () =>
+            {
+                AudioService.PlayPinGlint();
+                PulseScan();
+            }));
             hud.Add(bottom);
             return hud;
         }
@@ -583,7 +588,10 @@ namespace DetectiveFiles.UI
 
         void Collect(string evidenceId)
         {
+            var before = _progress.collectedEvidenceIds == null ? 0 : _progress.collectedEvidenceIds.Length;
             _progress.collectedEvidenceIds = InvestigationRules.AddUnique(_progress.collectedEvidenceIds, evidenceId);
+            if (_progress.collectedEvidenceIds.Length > before)
+                AudioService.PlayLogged();
             _persist();
             var evidence = _library.FindEvidence(evidenceId);
             _status(evidence == null ? "Evidence collected." : "Collected: " + evidence.title);
@@ -597,7 +605,10 @@ namespace DetectiveFiles.UI
             if (_zoom <= 1f) _pan = Vector2.zero;
             ApplyTransform();
             if (rebuildHotspots && go != null && VisibilityChanged(previous, _zoom))
+            {
+                AudioService.PlayPinGlint();
                 RebuildHotspots(go);
+            }
             _status(_zoom < 1.45f ? "Some marks stay hidden until the view is closer." : "Close view. Hidden marks can be tapped.");
         }
 
@@ -800,7 +811,11 @@ namespace DetectiveFiles.UI
 
         static Button ActionButton(string text, Action action, bool primary = false)
         {
-            var button = new Button(action) { text = text };
+            var button = new Button(() =>
+            {
+                AudioService.PlayTap();
+                action?.Invoke();
+            }) { text = text };
             button.AddToClassList("menu-button");
             if (primary) button.AddToClassList("primary-button");
             return button;
@@ -808,7 +823,11 @@ namespace DetectiveFiles.UI
 
         static Button HudPill(string text, Action action)
         {
-            var button = new Button(action) { text = text };
+            var button = new Button(() =>
+            {
+                AudioService.PlayTap();
+                action?.Invoke();
+            }) { text = text };
             button.AddToClassList("hud-pill");
             return button;
         }

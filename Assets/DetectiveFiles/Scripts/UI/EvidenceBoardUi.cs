@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DetectiveFiles.Audio;
 using DetectiveFiles.Cases;
 using DetectiveFiles.Data;
 using DetectiveFiles.Investigation;
@@ -486,6 +487,7 @@ namespace DetectiveFiles.UI
                 _bannerText = result.Response;
                 _inspectNodeId = null;
                 _status(result.Connection?.label ?? "Connection verified.");
+                AudioService.PlayLinkValid();
             }
             else
             {
@@ -496,6 +498,7 @@ namespace DetectiveFiles.UI
                 if (_cards.TryGetValue(nodeBId, out var b))
                     b.AddToClassList("board-card-flash");
                 _status(result.Response);
+                AudioService.PlayLinkInvalid();
             }
 
             _persist();
@@ -742,7 +745,11 @@ namespace DetectiveFiles.UI
 
         static Button ActionButton(string text, Action action)
         {
-            var button = new Button(action) { text = text };
+            var button = new Button(() =>
+            {
+                AudioService.PlayTap();
+                action?.Invoke();
+            }) { text = text };
             button.AddToClassList("menu-button");
             button.AddToClassList("board-hud-button");
             return button;

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DetectiveFiles.Audio;
 using DetectiveFiles.Cases;
 using DetectiveFiles.Data;
 using DetectiveFiles.Investigation;
@@ -106,6 +107,7 @@ namespace DetectiveFiles.UI
                 new List<string>(_progress.selectedSupportingEvidenceIds ?? Array.Empty<string>()),
                 true);
             _showResults = true;
+            AudioService.PlayVerdict();
             _persist();
             _refresh();
             return true;
@@ -469,7 +471,11 @@ namespace DetectiveFiles.UI
 
         static Button ActionButton(string text, Action action, bool primary = false)
         {
-            var button = new Button(action) { text = text };
+            var button = new Button(() =>
+            {
+                AudioService.PlayTap();
+                action?.Invoke();
+            }) { text = text };
             button.AddToClassList("menu-button");
             button.AddToClassList("timeline-hud-button");
             if (primary) button.AddToClassList("primary-button");

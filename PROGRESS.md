@@ -1,12 +1,19 @@
 # Progress
 
-Last updated: 30 Dec 2026, 05:30 IST
+Last updated: 30 Dec 2026, 05:50 IST
 
 ## Current status
 
-Phase 8 upgrades the placeholder portraits and evidence inspection art, and adds UI Toolkit screen/modal transitions with a Reduced Motion opt-out (`GameSettings.reducedMotion`). Phase 7 first-playable flow, hints, replay, and full-case tests stay in place.
+Phase 9 adds offline procedural noir audio (ambient room beds + SFX) and a dossier Settings screen for Ambient / SFX / Mute All / Reduce Motion. Phase 8 portraits, evidence art, and UI transitions stay in place.
 
 The Missing Blue Diamond is a complete 15–25 minute offline case. Marcus Hale remains the culprit (hidden debt). Vault PIN 1847 is on the burned note. Encrypted letter code 7304 is on the study blotter.
+
+## Phase 9 audio
+
+- `NoirAudioGenerator` menu `Detective Files/Generate Noir Audio` writes mono 16-bit WAVs to `Resources/Audio/` (3 looping rain beds, 13 short SFX). Vorbis on import.
+- `AudioService` is a DontDestroyOnLoad mixer: two ambient sources for crossfade, one SFX one-shot. Missing clips and Edit Mode runs no-op.
+- Settings persist on `GameSettings`: `ambientVolume` default 0.35, `sfxVolume` default 0.7, `isMuted`, `reducedMotion`. Settings schema 2. Older `musicVolume` JSON migrates into ambient. Case save schema stays 1.
+- Cues: room beds on study/corridor/terrace (desk/menu use study), taps, inspect flip, Scan/hidden glint, collect/extract stamp, UV, keypad, vault unlock/error, contradiction, board link, timeline verify, verdict sting.
 
 ## Phase 8 visuals
 
@@ -40,10 +47,10 @@ The Missing Blue Diamond is a complete 15–25 minute offline case. Marcus Hale 
 
 | Check | Result |
 |---|---|
-| Edit Mode | **75 of 75 passed** (4 new Phase 8 visual tests). Ran 30 Dec 2026, **05:15 IST** via `unity test --mode EditMode`. |
-| Play Mode | **12 of 12 passed**. Ran 30 Dec 2026, **05:15 IST** via `unity test --mode PlayMode`. |
-| Art bake | `Detective Files/Generate All Case Art` regenerated 4×512 portraits and 28×384×256 evidence icons. |
-| Save compatibility | Schema still version 1. `iconResourcePath` is optional; missing paths fall back to `Evidence/{id}`. Reduced motion stays on `GameSettings`. |
+| Edit Mode | **80 of 80 passed** (5 new Phase 9 audio/settings tests). Ran 30 Dec 2026, **05:20 IST** via `unity test --mode EditMode`. |
+| Play Mode | **12 of 12 passed**. Ran 30 Dec 2026, **05:21 IST** via `unity test --mode PlayMode`. |
+| Audio bake | `Detective Files/Generate Noir Audio` wrote 16 mono WAVs (~0.88 MB uncompressed) under `Resources/Audio/`. |
+| Save compatibility | Case schema still version 1. Settings schema 2. Older `musicVolume` JSON copies into `ambientVolume`. Missing `isMuted` loads false. |
 | Android APK | Unchanged this pass. Version code **7**. Path `Builds/DetectiveFiles-HiddenTruth.apk`. |
 
 ## Test on the phone

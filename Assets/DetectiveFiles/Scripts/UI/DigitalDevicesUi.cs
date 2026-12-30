@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DetectiveFiles.Audio;
 using DetectiveFiles.Cases;
 using DetectiveFiles.Data;
 using DetectiveFiles.Investigation;
@@ -81,6 +82,7 @@ namespace DetectiveFiles.UI
             {
                 _pinMessage = "That PIN does not open this file.";
                 _pinEntry = string.Empty;
+                AudioService.PlayError();
                 return false;
             }
 
@@ -88,6 +90,7 @@ namespace DetectiveFiles.UI
             _progress.currentRecordId = record.id;
             _pinMessage = CanonicalApp(record.app) == "Locked Vault" ? "Vault opened." : "File opened.";
             _pinEntry = string.Empty;
+            AudioService.PlayUnlock();
             _persist();
             return true;
         }
@@ -467,7 +470,10 @@ namespace DetectiveFiles.UI
             }
 
             if (_pinEntry.Length < 4)
+            {
                 _pinEntry += label;
+                AudioService.PlayBeep();
+            }
             _refresh();
         }
 

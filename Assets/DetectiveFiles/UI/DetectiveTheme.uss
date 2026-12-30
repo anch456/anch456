@@ -2058,3 +2058,12 @@
 .reduce-motion .modal-fade-on {
     opacity: 1;
 }
+
+.unity-toggle {
+    margin-bottom: 10px;
+}
+
+#test-sound {
+    margin-top: 8px;
+    margin-bottom: 10px;
+}

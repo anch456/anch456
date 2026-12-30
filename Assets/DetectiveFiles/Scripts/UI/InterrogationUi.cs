@@ -1,4 +1,5 @@
 using System;
+using DetectiveFiles.Audio;
 using DetectiveFiles.Cases;
 using DetectiveFiles.Data;
 using DetectiveFiles.Investigation;
@@ -146,6 +147,7 @@ namespace DetectiveFiles.UI
                 if (!string.IsNullOrWhiteSpace(result.RewardNextNodeId))
                     _progress.currentDialogueNodeId = result.RewardNextNodeId;
                 _status("Contradiction exposed.");
+                AudioService.PlayContradiction();
             }
             else
             {
@@ -153,6 +155,7 @@ namespace DetectiveFiles.UI
                 _bannerExplanation = null;
                 _dismissal = result.Response;
                 _status(result.Response);
+                AudioService.PlayLinkInvalid();
             }
 
             _persist();
@@ -512,7 +515,11 @@ namespace DetectiveFiles.UI
 
         static Button ActionButton(string text, Action action, bool primary = false)
         {
-            var button = new Button(action) { text = text };
+            var button = new Button(() =>
+            {
+                AudioService.PlayTap();
+                action?.Invoke();
+            }) { text = text };
             button.AddToClassList("menu-button");
             if (primary) button.AddToClassList("primary-button");
             return button;
@@ -520,7 +527,11 @@ namespace DetectiveFiles.UI
 
         static Button HudPill(string text, Action action)
         {
-            var button = new Button(action) { text = text };
+            var button = new Button(() =>
+            {
+                AudioService.PlayTap();
+                action?.Invoke();
+            }) { text = text };
             button.AddToClassList("hud-pill");
             return button;
         }
