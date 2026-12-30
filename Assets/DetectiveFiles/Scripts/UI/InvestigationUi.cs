@@ -68,7 +68,14 @@ namespace DetectiveFiles.UI
         public void BuildHub(VisualElement root, Action<AppScreen> go)
         {
             root.AddToClassList("investigation-screen");
-            root.Add(Heading("INVESTIGATION", _library.ActiveCase?.title ?? "Desk overview"));
+            var header = new VisualElement { name = "desk-header" };
+            header.AddToClassList("desk-header");
+            header.Add(Heading("INVESTIGATION", _library.ActiveCase?.title ?? "Desk overview"));
+            var deduction = DeskTab("Final Deduction", () => go(AppScreen.Deduction));
+            deduction.name = "desk-final-deduction";
+            deduction.AddToClassList("desk-final-badge");
+            header.Add(deduction);
+            root.Add(header);
 
             var nav = new VisualElement();
             nav.AddToClassList("desk-nav");
@@ -86,7 +93,7 @@ namespace DetectiveFiles.UI
             nav.Add(inventoryGroup);
             nav.Add(DeskTab("Suspects", () => go(AppScreen.Suspects)));
             nav.Add(DeskTab("Board", () => go(AppScreen.Board)));
-            nav.Add(LockedTab("Timeline"));
+            nav.Add(DeskTab("Timeline", () => go(AppScreen.Timeline)));
             root.Add(nav);
 
             var locations = new VisualElement();
@@ -151,19 +158,6 @@ namespace DetectiveFiles.UI
             var button = ActionButton(text, action, primary);
             button.AddToClassList("desk-tab");
             return button;
-        }
-
-        static VisualElement LockedTab(string text)
-        {
-            var tab = new VisualElement();
-            tab.AddToClassList("desk-tab-locked");
-            var name = new Label(text);
-            name.AddToClassList("location-card-title");
-            var lockLabel = new Label("Coming Soon");
-            lockLabel.AddToClassList("lock-label");
-            tab.Add(name);
-            tab.Add(lockLabel);
-            return tab;
         }
 
         public void BuildLocation(VisualElement root, Action<AppScreen> go)
