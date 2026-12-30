@@ -286,20 +286,14 @@ namespace DetectiveFiles.UI
                 var portrait = new VisualElement { name = "board-portrait-" + node.id };
                 portrait.AddToClassList("board-portrait");
                 portrait.pickingMode = PickingMode.Ignore;
-                var texture = LoadPortrait(FindSuspect(node.referenceId));
-                if (texture != null)
-                {
-                    portrait.style.backgroundImage = new StyleBackground(texture);
-                    portrait.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Cover);
-                    portrait.style.unityBackgroundScaleMode = ScaleMode.ScaleAndCrop;
-                    portrait.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Center);
-                    portrait.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Top);
-                    portrait.style.backgroundRepeat = new BackgroundRepeat(Repeat.NoRepeat, Repeat.NoRepeat);
-                }
+                PortraitArt.Apply(portrait, FindSuspect(node.referenceId));
                 card.Add(portrait);
             }
             else
             {
+                var art = EvidenceArt.Thumbnail(_library.FindEvidence(node.referenceId), "board-evidence-art");
+                art.AddToClassList("board-portrait");
+                card.Add(art);
                 var badge = new Label(BadgeText(node));
                 badge.AddToClassList("board-badge");
                 badge.pickingMode = PickingMode.Ignore;
@@ -641,20 +635,6 @@ namespace DetectiveFiles.UI
                 if (suspect != null && (suspect.id == suspectId)) return suspect;
             }
 
-            return null;
-        }
-
-        static Texture2D LoadPortrait(SuspectData suspect)
-        {
-            if (suspect == null) return null;
-            if (!string.IsNullOrWhiteSpace(suspect.portraitResourcePath))
-            {
-                var loaded = Resources.Load<Texture2D>(suspect.portraitResourcePath);
-                if (loaded != null) return loaded;
-            }
-
-            if (!string.IsNullOrWhiteSpace(suspect.portraitKey))
-                return Resources.Load<Texture2D>("Portraits/" + suspect.portraitKey);
             return null;
         }
 

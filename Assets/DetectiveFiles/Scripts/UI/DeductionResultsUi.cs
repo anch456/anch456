@@ -4,7 +4,6 @@ using DetectiveFiles.Cases;
 using DetectiveFiles.Data;
 using DetectiveFiles.Investigation;
 using DetectiveFiles.Save;
-using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace DetectiveFiles.UI
@@ -338,16 +337,7 @@ namespace DetectiveFiles.UI
             var portrait = new VisualElement { name = "culprit-portrait-" + captured.id };
             portrait.AddToClassList("culprit-portrait");
             portrait.pickingMode = PickingMode.Ignore;
-            var texture = LoadPortrait(captured);
-            if (texture != null)
-            {
-                portrait.style.backgroundImage = new StyleBackground(texture);
-                portrait.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Cover);
-            }
-            else
-            {
-                portrait.style.backgroundColor = new Color(0.09f, 0.11f, 0.14f);
-            }
+            PortraitArt.Apply(portrait, captured);
 
             button.Add(portrait);
             var name = new Label(string.IsNullOrWhiteSpace(captured.displayName) ? captured.fullName : captured.displayName);
@@ -475,20 +465,6 @@ namespace DetectiveFiles.UI
                 default:
                     return note;
             }
-        }
-
-        static Texture2D LoadPortrait(SuspectData suspect)
-        {
-            if (suspect == null) return null;
-            if (!string.IsNullOrWhiteSpace(suspect.portraitResourcePath))
-            {
-                var loaded = Resources.Load<Texture2D>(suspect.portraitResourcePath);
-                if (loaded != null) return loaded;
-            }
-
-            if (!string.IsNullOrWhiteSpace(suspect.portraitKey))
-                return Resources.Load<Texture2D>("Portraits/" + suspect.portraitKey);
-            return null;
         }
 
         static Button ActionButton(string text, Action action, bool primary = false)

@@ -65,6 +65,7 @@ namespace DetectiveFiles.UI
                 var stamp = new Label("TIMELINE VERIFIED");
                 stamp.name = "timeline-verified-stamp";
                 stamp.AddToClassList("timeline-verified-stamp");
+                UiTransitionHelper.PlayStamp(stamp);
                 root.Add(stamp);
             }
 

@@ -72,19 +72,34 @@ namespace DetectiveFiles.UI
             var grid = new VisualElement();
             grid.AddToClassList("evidence-inspect-grid");
             grid.pickingMode = PickingMode.Ignore;
-            var item = new Label(InspectFace(evidence, false));
+            var item = new VisualElement { name = "inspector-object" };
             item.AddToClassList("inspector-object");
-            item.name = "inspector-object";
+            var art = new VisualElement { name = "inspector-art" };
+            art.AddToClassList("inspector-art");
+            art.pickingMode = PickingMode.Ignore;
+            EvidenceArt.Apply(art, evidence);
+            var caption = new Label(InspectFace(evidence, false)) { name = "inspector-caption" };
+            caption.AddToClassList("inspector-caption");
+            caption.pickingMode = PickingMode.Ignore;
+            item.Add(art);
+            item.Add(caption);
             ApplyItemTransform(item);
-            BindInspectDrag(item, detail, evidence);
+            BindInspectDrag(item, caption, detail, evidence);
             var glow = new VisualElement { name = "inspector-glow" };
             glow.AddToClassList("inspector-glow");
             if (_toolOn)
                 glow.AddToClassList("inspector-glow-on");
             glow.pickingMode = PickingMode.Ignore;
+            var scan = new VisualElement { name = "inspector-scanlines" };
+            scan.AddToClassList("inspector-scanlines");
+            if (_toolOn)
+                scan.AddToClassList("inspector-scanlines-on");
+            scan.pickingMode = PickingMode.Ignore;
+            scan.generateVisualContent += DrawScanlines;
             paper.Add(grid);
             paper.Add(item);
             paper.Add(glow);
+            paper.Add(scan);
             card.Add(category);
             card.Add(paper);
             stage.Add(card);
@@ -133,6 +148,7 @@ namespace DetectiveFiles.UI
             {
                 var stamp = new Label("LOGGED") { name = "logged-stamp" };
                 stamp.AddToClassList("logged-stamp");
+                UiTransitionHelper.PlayStamp(stamp);
                 modal.Add(stamp);
             }
             else if (evidence != null)
@@ -156,10 +172,11 @@ namespace DetectiveFiles.UI
             modal.Add(back);
 
             overlay.Add(modal);
+            UiTransitionHelper.PlayModal(overlay, modal);
             return overlay;
         }
 
-        void BindInspectDrag(Label item, Label detail, EvidenceData evidence)
+        void BindInspectDrag(VisualElement item, Label caption, Label detail, EvidenceData evidence)
         {
             var turning = false;
             var start = Vector2.zero;
@@ -182,7 +199,7 @@ namespace DetectiveFiles.UI
                 _angle = startAngle + delta.x * 0.45f;
                 ApplyItemTransform(item);
                 var reverse = InvestigationRules.ReverseSideVisible(_angle);
-                item.text = InspectFace(evidence, reverse);
+                caption.text = InspectFace(evidence, reverse);
                 detail.text = InspectText(evidence, reverse);
             });
             item.RegisterCallback<PointerUpEvent>(evt =>
@@ -191,6 +208,25 @@ namespace DetectiveFiles.UI
                 if (item.HasPointerCapture(evt.pointerId))
                     item.ReleasePointer(evt.pointerId);
             });
+        }
+
+        static void DrawScanlines(MeshGenerationContext ctx)
+        {
+            var element = ctx.visualElement;
+            if (element == null || !element.ClassListContains("inspector-scanlines-on"))
+                return;
+            var rect = element.contentRect;
+            if (rect.width <= 1f || rect.height <= 1f) return;
+            var paint = ctx.painter2D;
+            paint.strokeColor = new Color(0.56f, 0.86f, 1f, 0.16f);
+            paint.lineWidth = 1f;
+            for (var y = 2f; y < rect.height; y += 5f)
+            {
+                paint.BeginPath();
+                paint.MoveTo(new Vector2(0f, y));
+                paint.LineTo(new Vector2(rect.width, y));
+                paint.Stroke();
+            }
         }
 
         void ApplyItemTransform(VisualElement item)

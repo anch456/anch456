@@ -216,6 +216,7 @@ namespace DetectiveFiles.UI
             frame.AddToClassList("suspect-portrait-frame");
             frame.AddToClassList("expression-" + expression.ToLowerInvariant());
             frame.Add(PortraitElement(suspect, "suspect-portrait"));
+            UiTransitionHelper.PlayEnter(frame);
             left.Add(frame);
 
             var badge = new Label(expression) { name = "expression-badge" };
@@ -254,6 +255,7 @@ namespace DetectiveFiles.UI
                 banner.AddToClassList("contradiction-banner");
                 var heading = new Label("CONTRADICTION EXPOSED");
                 heading.AddToClassList("contradiction-banner-title");
+                UiTransitionHelper.PlayStamp(heading);
                 banner.Add(heading);
                 banner.Add(Body(_bannerTitle));
                 banner.Add(Body(_bannerExplanation));
@@ -372,6 +374,7 @@ namespace DetectiveFiles.UI
 
             if (!any)
                 drawer.Add(Body("The evidence drawer is empty. Collect a room mark or extract a device record first."));
+            UiTransitionHelper.PlayEnter(drawer);
             return drawer;
         }
 
@@ -380,31 +383,11 @@ namespace DetectiveFiles.UI
             var portrait = new VisualElement { name = className };
             portrait.AddToClassList(className);
             portrait.pickingMode = PickingMode.Ignore;
-            var texture = LoadPortrait(suspect);
+            var texture = PortraitArt.Load(suspect);
             if (className == "suspect-portrait")
                 _portrait = texture;
-            if (texture != null)
-                ApplyPortraitCover(portrait, texture);
-            else
-            {
-                portrait.style.backgroundColor = new Color(0.09f, 0.11f, 0.14f);
-            }
-
+            PortraitArt.Apply(portrait, texture);
             return portrait;
-        }
-
-        static Texture2D LoadPortrait(SuspectData suspect)
-        {
-            if (suspect == null) return null;
-            if (!string.IsNullOrWhiteSpace(suspect.portraitResourcePath))
-            {
-                var loaded = Resources.Load<Texture2D>(suspect.portraitResourcePath);
-                if (loaded != null) return loaded;
-            }
-
-            if (!string.IsNullOrWhiteSpace(suspect.portraitKey))
-                return Resources.Load<Texture2D>("Portraits/" + suspect.portraitKey);
-            return null;
         }
 
         void EnsureNode(SuspectData suspect)
@@ -549,14 +532,5 @@ namespace DetectiveFiles.UI
             return hud;
         }
 
-        static void ApplyPortraitCover(VisualElement portrait, Texture2D texture)
-        {
-            portrait.style.backgroundImage = new StyleBackground(texture);
-            portrait.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Cover);
-            portrait.style.unityBackgroundScaleMode = ScaleMode.ScaleAndCrop;
-            portrait.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Center);
-            portrait.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Top);
-            portrait.style.backgroundRepeat = new BackgroundRepeat(Repeat.NoRepeat, Repeat.NoRepeat);
-        }
     }
 }
