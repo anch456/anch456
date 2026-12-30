@@ -111,8 +111,8 @@ namespace DetectiveFiles.Audio
             if (service == null)
                 return;
             var muted = settings != null && settings.isMuted;
-            service._ambientGain = muted ? 0f : Mathf.Clamp01(settings == null ? 0.35f : settings.ambientVolume);
-            service._sfxGain = muted ? 0f : Mathf.Clamp01(settings == null ? 0.7f : settings.sfxVolume);
+            service._ambientGain = MixGain(settings == null ? 0.35f : settings.ambientVolume, muted);
+            service._sfxGain = MixGain(settings == null ? 0.7f : settings.sfxVolume, muted);
             if (service._sfx != null)
                 service._sfx.volume = service._sfxGain;
             service.ApplyAmbientVolumes();
@@ -160,6 +160,11 @@ namespace DetectiveFiles.Audio
         public static void PlayLinkInvalid() => PlaySfx(SfxLinkInvalid);
         public static void PlayTimeline() => PlaySfx(SfxTimeline);
         public static void PlayVerdict() => PlaySfx(SfxVerdict);
+
+        public static float MixGain(float volume, bool muted)
+        {
+            return muted ? 0f : Mathf.Clamp01(volume);
+        }
 
         public static AudioClip LoadClip(string id)
         {

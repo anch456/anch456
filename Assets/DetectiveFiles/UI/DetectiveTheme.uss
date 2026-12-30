@@ -59,6 +59,9 @@
 .dossier-column {
     flex-grow: 0;
     width: 46%;
+    max-height: 100%;
+    min-height: 0;
+    overflow: auto;
     background-color: rgba(20, 29, 44, 0.86);
     border-width: 1px;
     border-color: #3A4658;
@@ -318,6 +321,11 @@
     border-radius: 4px;
     font-size: 18px;
     -unity-font-style: bold;
+    overflow: hidden;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
 }
 
 .menu-button:hover {
@@ -337,9 +345,25 @@
 
 .compact-button {
     min-width: 0;
+    min-height: 48px;
     width: 100%;
     margin-right: 0;
     border-radius: 8px;
+    overflow: hidden;
+}
+
+.row .compact-button {
+    width: auto;
+    flex-grow: 1;
+    min-width: 132px;
+    margin-right: 8px;
+}
+
+.unity-button__label {
+    overflow: hidden;
+    white-space: nowrap;
+    padding-left: 4px;
+    padding-right: 4px;
 }
 
 .primary-button {
@@ -407,7 +431,7 @@
 
 .scene-stage {
     flex-grow: 1;
-    min-height: 420px;
+    min-height: 240px;
     background-color: #10151C;
     border-width: 1px;
     border-color: #3E5166;
@@ -434,7 +458,7 @@
 }
 
 .scene-stage-full {
-    min-height: 520px;
+    min-height: 0;
     margin-bottom: 0;
     border-width: 0;
 }
@@ -482,6 +506,7 @@
     flex-wrap: wrap;
     align-items: center;
     margin-bottom: 8px;
+    min-height: 48px;
 }
 
 .category-pill {
@@ -514,6 +539,11 @@
     border-radius: 24px;
     font-size: 16px;
     -unity-font-style: bold;
+    overflow: hidden;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
 }
 
 .hud-pill-active {
@@ -585,11 +615,13 @@
 .inspector-modal {
     width: 62%;
     max-width: 760px;
+    max-height: 92%;
     background-color: var(--navy);
     border-width: 1px;
     border-color: #3A4658;
     border-radius: 12px;
     padding: 20px;
+    overflow: auto;
 }
 
 .inspector-stage {
@@ -816,6 +848,7 @@
 
 .investigation-screen {
     flex-grow: 1;
+    min-height: 0;
 }
 
 .investigation-title {
@@ -873,6 +906,7 @@
 
 .inventory-scroll {
     flex-grow: 1;
+    min-height: 0;
     margin-bottom: 8px;
 }
 
@@ -1069,7 +1103,7 @@
 }
 
 .device-app-tab {
-    min-height: 44px;
+    min-height: 48px;
     margin-bottom: 6px;
     background-color: #17202E;
     color: var(--paper);
@@ -1086,6 +1120,7 @@
 .device-scroll,
 .device-reader {
     flex-grow: 1;
+    min-height: 0;
 }
 
 .chat-bubble {
@@ -1157,6 +1192,7 @@
 .pin-key {
     width: 72px;
     height: 52px;
+    min-height: 52px;
     margin: 4px;
     background-color: #17202E;
     color: var(--paper);
@@ -1179,6 +1215,8 @@
     flex-direction: row;
     flex-wrap: wrap;
     flex-grow: 1;
+    min-height: 0;
+    overflow: auto;
 }
 
 .suspect-card {
@@ -1238,15 +1276,21 @@
 .interrogation-layout {
     flex-direction: row;
     flex-grow: 1;
+    min-height: 0;
+    overflow: hidden;
 }
 
 .interrogation-left {
     width: 38%;
     margin-right: 16px;
+    min-height: 0;
+    overflow: auto;
 }
 
 .interrogation-right {
     width: 62%;
+    min-height: 0;
+    overflow: auto;
 }
 
 .suspect-portrait-frame {
@@ -1301,6 +1345,12 @@
     padding-bottom: 10px;
     padding-left: 10px;
     margin-bottom: 8px;
+}
+
+.evidence-picker {
+    max-height: 280px;
+    overflow: auto;
+    min-height: 0;
 }
 
 .statement-confrontable {
@@ -1390,7 +1440,7 @@
 
 .board-hud-button {
     min-width: 88px;
-    min-height: 44px;
+    min-height: 48px;
     margin-right: 8px;
     margin-bottom: 6px;
 }
@@ -1614,7 +1664,7 @@
 
 .desk-final-badge {
     min-width: 148px;
-    min-height: 44px;
+    min-height: 48px;
     margin-top: 4px;
     background-color: #1A1410;
     border-width: 1px;
@@ -1635,7 +1685,7 @@
 
 .timeline-hud-button {
     min-width: 88px;
-    min-height: 44px;
+    min-height: 48px;
     margin-right: 8px;
     margin-bottom: 6px;
 }
@@ -1694,7 +1744,8 @@
 
 .timeline-rail {
     flex-grow: 1;
-    min-height: 220px;
+    min-height: 0;
+    overflow: auto;
 }
 
 .timeline-card {
@@ -1812,7 +1863,7 @@
 }
 
 .evidence-chip {
-    min-height: 44px;
+    min-height: 48px;
     margin-right: 8px;
     margin-bottom: 8px;
     padding-left: 10px;
@@ -1911,7 +1962,7 @@
 
 .desk-lead-pill {
     min-width: 88px;
-    min-height: 44px;
+    min-height: 48px;
     margin-right: 8px;
     margin-top: 4px;
 }
@@ -1945,6 +1996,8 @@
     padding: 16px;
     margin-top: 12px;
     margin-bottom: 8px;
+    max-height: 88%;
+    overflow: auto;
 }
 
 .lead-copy {

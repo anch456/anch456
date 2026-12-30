@@ -23,7 +23,11 @@ namespace DetectiveFiles.Core
 
         public bool OpenCaseForTest(string caseId) => _ui != null && _ui.StartCaseForTest(caseId);
         public bool OpenInvestigationDeskForTest() => _ui != null && _ui.OpenInvestigationDeskForTest();
+        public bool OpenSettingsForTest() => _ui != null && _ui.OpenSettingsForTest();
+        public bool SaveSettingsForTest() => _ui != null && _ui.SaveSettingsForTest();
         public bool OpenStudyForTest() => _ui != null && _ui.OpenStudyForTest();
+        public bool OpenLocationForTest(string sceneId) => _ui != null && _ui.OpenLocationForTest(sceneId);
+        public GameSettings SettingsForTest => _ui?.SettingsForTest;
         public bool ZoomInForTest() => _ui != null && _ui.ZoomInForTest();
         public float LocationZoomForTest => _ui == null ? 0f : _ui.LocationZoomForTest;
         public bool HiddenCarpetVisibleForTest => _ui != null && _ui.HiddenCarpetVisibleForTest;
@@ -224,16 +228,19 @@ namespace DetectiveFiles.Core
 
         void Update()
         {
-            if (_ui != null && (Screen.width != _lastWidth || Screen.height != _lastHeight))
-            {
-                _lastWidth = Screen.width;
-                _lastHeight = Screen.height;
-                _ui.ApplySafeArea();
-            }
+            if (_ui == null) return;
+            var safe = Screen.safeArea;
+            if (Screen.width == _lastWidth && Screen.height == _lastHeight && safe == _lastSafe)
+                return;
+            _lastWidth = Screen.width;
+            _lastHeight = Screen.height;
+            _lastSafe = safe;
+            _ui.ApplySafeArea();
         }
 
         int _lastWidth;
         int _lastHeight;
+        Rect _lastSafe;
 
         void OnUiReload(PanelRenderer renderer, VisualElement root, int version)
         {
@@ -263,6 +270,7 @@ namespace DetectiveFiles.Core
             CurrentHeading = _ui.CurrentHeading;
             _lastWidth = Screen.width;
             _lastHeight = Screen.height;
+            _lastSafe = Screen.safeArea;
         }
 
         void EnsurePanel()

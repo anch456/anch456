@@ -19,6 +19,7 @@ namespace DetectiveFiles.Editor
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(output) ?? "Builds");
+            MobileAssetOptimizer.Optimize();
             EditorUserBuildSettings.buildAppBundle = false;
             EditorUserBuildSettings.androidBuildSystem = AndroidBuildSystem.Gradle;
             PlayerSettings.Android.useCustomKeystore = false;

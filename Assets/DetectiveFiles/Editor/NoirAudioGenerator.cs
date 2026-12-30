@@ -70,8 +70,10 @@ namespace DetectiveFiles.Editor
             importer.loadInBackground = false;
             var settings = importer.defaultSampleSettings;
             settings.compressionFormat = AudioCompressionFormat.Vorbis;
-            settings.quality = ambient ? 0.42f : 0.35f;
-            settings.loadType = AudioClipLoadType.CompressedInMemory;
+            settings.quality = ambient ? 0.5f : 0.6f;
+            settings.loadType = ambient
+                ? AudioClipLoadType.CompressedInMemory
+                : AudioClipLoadType.DecompressOnLoad;
             settings.sampleRateSetting = AudioSampleRateSetting.OverrideSampleRate;
             settings.sampleRateOverride = Rate;
             importer.defaultSampleSettings = settings;

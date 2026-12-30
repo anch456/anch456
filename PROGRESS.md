@@ -1,12 +1,19 @@
 # Progress
 
-Last updated: 30 Dec 2026, 05:50 IST
+Last updated: 30 Dec 2026, 21:43 IST
 
 ## Current status
 
-Phase 9 adds offline procedural noir audio (ambient room beds + SFX) and a dossier Settings screen for Ambient / SFX / Mute All / Reduce Motion. Phase 8 portraits, evidence art, and UI transitions stay in place.
+Phase 8 polish adds Android safe-area padding, mid-range mobile import settings, landscape touch heights, and automated tests. Phase 9 offline audio and Phase 8 portraits/evidence stay in place.
 
 The Missing Blue Diamond is a complete 15–25 minute offline case. Marcus Hale remains the culprit (hidden debt). Vault PIN 1847 is on the burned note. Encrypted letter code 7304 is on the study blotter.
+
+## Phase 8 polish
+
+- `SafeAreaHelper` converts `Screen.safeArea` (bottom-left pixels) into UI Toolkit padding. Punch-hole and gesture-bar insets reapply on size or safe-area change. Dossier screens pad the shell; other screens pad the root.
+- Decorative overlays (fade, study backdrop, vignette, UV glow, scanlines, scan ring, portraits) keep `pickingMode = Ignore` so taps reach pins and buttons.
+- `Detective Files/Optimize Mobile Assets` (also runs from the Android APK build): Locations max 1536, no mipmaps, not readable, Android `ASTC_6x6`; portraits and evidence max 512, same; `ambient_*.wav` CompressedInMemory Vorbis 0.5 mono; `sfx_*.wav` DecompressOnLoad Vorbis 0.6 mono.
+- USS: primary buttons/tabs 48px min height, button labels no longer overflow, inspector/roster/worksheet/device lists scroll on 1280×720 / 2340×1080 / 2400×1080 landscape.
 
 ## Phase 9 audio
 
@@ -47,16 +54,25 @@ The Missing Blue Diamond is a complete 15–25 minute offline case. Marcus Hale 
 
 | Check | Result |
 |---|---|
-| Edit Mode | **80 of 80 passed** (5 new Phase 9 audio/settings tests). Ran 30 Dec 2026, **05:20 IST** via `unity test --mode EditMode`. |
-| Play Mode | **12 of 12 passed**. Ran 30 Dec 2026, **05:21 IST** via `unity test --mode PlayMode`. |
-| Audio bake | `Detective Files/Generate Noir Audio` wrote 16 mono WAVs (~0.88 MB uncompressed) under `Resources/Audio/`. |
+| Edit Mode | **83 of 83 passed**. Ran 30 Dec 2026, **21:42 IST** / **16:12 UTC** via `unity test --mode EditMode`. |
+| Play Mode | **13 of 13 passed**. Ran 30 Dec 2026, **21:42 IST** / **16:12 UTC** via `unity test --mode PlayMode`. |
+| Asset bake | `DetectiveFiles.Editor.MobileAssetOptimizer.BakeThenOptimize` regenerated portraits, evidence, audio, then applied Android import rules. |
 | Save compatibility | Case schema still version 1. Settings schema 2. Older `musicVolume` JSON copies into `ambientVolume`. Missing `isMuted` loads false. |
-| Android APK | Unchanged this pass. Version code **7**. Path `Builds/DetectiveFiles-HiddenTruth.apk`. |
+| Android APK | **35 MB** (35,923,553 bytes), version code **9**. Path `Builds/DetectiveFiles-HiddenTruth.apk`. Built 30 Dec 2026, **21:43 IST** / **16:13 UTC**. |
+
+Local commands:
+
+```
+unity run /agent/repos/anch456 -- -nographics -executeMethod DetectiveFiles.Editor.MobileAssetOptimizer.BakeThenOptimize
+unity test /agent/repos/anch456 --mode EditMode --output /tmp/editmode-phase8.xml -- -nographics
+unity test /agent/repos/anch456 --mode PlayMode --output /tmp/playmode-phase8.xml -- -nographics
+unity build /agent/repos/anch456 --target Android --execute-method DetectiveFiles.Editor.AndroidPlayerBuild.PerformBuild --allow-dirty-build --android-debug-key
+```
 
 ## Test on the phone
 
 Use `PLAYTEST_BLUE_DIAMOND.md`. Short version:
 
-1. Airplane mode. Landscape. Open Briefing, then the desk. Confirm chips, Lead, Final Deduction.
+1. Airplane mode. Landscape. Open Briefing, then the desk. Confirm chips, Lead, Final Deduction. Punch-hole / gesture bar should not cover tabs or Scan.
 2. Walk study / corridor / terrace, vault 1847, blotter 7304, interviews, board, timeline, accuse Marcus / Hidden Debt.
-3. Force-close and Resume. Replay Case. Best score stays.
+3. Force-close and Resume. Replay Case. Best score stays. Settings volume / mute / reduce motion survive a restart.

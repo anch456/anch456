@@ -76,14 +76,30 @@ namespace DetectiveFiles.UI
             return _navigator.Current == AppScreen.InvestigationHub;
         }
 
-        public bool OpenStudyForTest()
+        public GameSettings SettingsForTest => _settings;
+
+        public bool OpenSettingsForTest()
+        {
+            Go(AppScreen.Settings);
+            return _navigator.Current == AppScreen.Settings;
+        }
+
+        public bool SaveSettingsForTest()
+        {
+            SaveSettings();
+            return true;
+        }
+
+        public bool OpenStudyForTest() => OpenLocationForTest("study");
+
+        public bool OpenLocationForTest(string sceneId)
         {
             RestoreProgressIfNeeded();
             EnsureInvestigation();
-            if (_progress == null) return false;
-            _progress.currentSceneId = "study";
+            if (_progress == null || string.IsNullOrWhiteSpace(sceneId)) return false;
+            _progress.currentSceneId = sceneId;
             Go(AppScreen.Location);
-            return _navigator.Current == AppScreen.Location;
+            return _navigator.Current == AppScreen.Location && _progress.currentSceneId == sceneId;
         }
 
         public bool ZoomInForTest()
@@ -402,32 +418,24 @@ namespace DetectiveFiles.UI
 
         public void ApplySafeArea()
         {
-            var safe = Screen.safeArea;
-            var width = Mathf.Max(1f, Screen.width);
-            var height = Mathf.Max(1f, Screen.height);
             var panelWidth = _root.resolvedStyle.width > 1f ? _root.resolvedStyle.width : 1920f;
             var panelHeight = _root.resolvedStyle.height > 1f ? _root.resolvedStyle.height : 1080f;
-            var scaleX = panelWidth / width;
-            var scaleY = panelHeight / height;
-            var left = Mathf.Max(28f, safe.xMin * scaleX + 16f);
-            var right = Mathf.Max(28f, (width - safe.xMax) * scaleX + 16f);
-            var top = Mathf.Max(40f, (height - safe.yMax) * scaleY + 20f);
-            var bottom = Mathf.Max(24f, safe.yMin * scaleY + 12f);
+            var insets = SafeAreaHelper.FromScreenPixels(
+                Screen.safeArea,
+                Screen.width,
+                Screen.height,
+                panelWidth,
+                panelHeight);
             var dossier = UsesDossierLayout(_navigator.Current);
-            _root.style.paddingLeft = dossier ? 0f : left;
-            _root.style.paddingRight = dossier ? 0f : right;
-            _root.style.paddingTop = dossier ? 0f : top;
-            _root.style.paddingBottom = dossier ? 0f : bottom;
+            if (dossier)
+                SafeAreaHelper.ClearPadding(_root);
+            else
+                SafeAreaHelper.ApplyTo(_root, insets);
             _root.style.overflow = Overflow.Visible;
 
             var shell = _root.Q(className: "dossier-shell");
             if (shell != null)
-            {
-                shell.style.paddingLeft = left;
-                shell.style.paddingRight = right;
-                shell.style.paddingTop = top;
-                shell.style.paddingBottom = bottom;
-            }
+                SafeAreaHelper.ApplyTo(shell, insets);
         }
 
         public void ShowStatus(string message, bool warning = false)
@@ -1224,7 +1232,11 @@ namespace DetectiveFiles.UI
             row.AddToClassList("slider-row");
             var caption = new Label(label);
             caption.AddToClassList("slider-label");
-            var slider = new Slider(0f, 1f) { value = Mathf.Clamp01(value) };
+            var slider = new Slider(0f, 1f)
+            {
+                value = Mathf.Clamp01(value),
+                name = label.Replace(" ", "-").ToLowerInvariant()
+            };
             slider.style.flexGrow = 1;
             slider.RegisterValueChangedCallback(evt => onChanged(evt.newValue));
             row.Add(caption);
