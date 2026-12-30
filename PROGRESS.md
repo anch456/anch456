@@ -1,12 +1,12 @@
 # Progress
 
-Last updated: 28 Dec 2026, 22:40 IST
+Last updated: 28 Dec 2026, 22:35 IST
 
 ## Current status
 
-Phase 6 data is in. Cases can describe timeline cards, motive options, scoring rules, and a written solution without replacing the Phase 1–5 field names.
+Phase 6 case data is in for The Missing Blue Diamond. The file now lists six gated timeline hours, four motive choices, five scoring rules that add to 100, and the written solution (Marcus, hidden debt).
 
-`TimelineDeductionService` unlocks timeline cards as clues, contradictions, and board strings are found. It checks a submitted order, counts how many hours sit in the right place, and scores a final accusation across suspect, motive, evidence (precision and recall), timeline, and contradictions. Wrong guesses from interviews, the board, the timeline, and the accusation cut the score. A clean run can still reach 100 (S).
+A clean run that unlocks every gate, verifies the six hours, and names only the five decisive clues scores 100 (S). Dumping every collected clue scores lower. Naming the wrong guest, or skipping the timeline check, cannot reach S.
 
 The timeline table and the accusation screen are not on the desk yet.
 
@@ -14,8 +14,9 @@ The timeline table and the accusation screen are not on the desk yet.
 
 | Check | Result |
 |---|---|
-| Edit Mode tests | 54 of 54 passed. |
-| Play Mode tests | 10 of 10 passed. |
+| `blue_diamond/case.json` | Parses. `CaseValidator` reports zero errors. |
+| Edit Mode tests | 57 of 57 passed. |
+| Play Mode tests | Not rerun on this branch. |
 | Android APK | Not rebuilt on this branch. |
 
 ## Test in the editor
