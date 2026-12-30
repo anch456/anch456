@@ -119,6 +119,22 @@ namespace DetectiveFiles.Save
 
         public void ClearProgress() => _store.Delete(ProgressKey);
 
+        public static PlayerProgress ResetCaseProgress(PlayerProgress current)
+        {
+            var next = new PlayerProgress();
+            if (current == null)
+                return next;
+
+            next.caseId = current.caseId;
+            next.difficulty = current.difficulty;
+            next.screen = AppScreen.Briefing;
+            next.currentSceneId = "study";
+            next.bestScore = current.bestScore;
+            next.bestRating = current.bestRating;
+            Normalize(next);
+            return next;
+        }
+
         public static void Normalize(PlayerProgress progress)
         {
             if (progress == null) return;
@@ -143,6 +159,8 @@ namespace DetectiveFiles.Save
                 progress.wrongDeductionAttemptCount = 0;
             if (progress.bestScore < 0)
                 progress.bestScore = 0;
+            if (progress.hintsUsedCount < 0)
+                progress.hintsUsedCount = 0;
         }
 
         public GameSettings LoadSettings()

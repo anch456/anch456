@@ -86,7 +86,7 @@ namespace DetectiveFiles.Investigation
             {
                 progress.wrongTimelineAttemptCount++;
                 result.WrongTimelineAttemptCount = progress.wrongTimelineAttemptCount;
-                result.Response = "Some cards on this table are still locked.";
+                result.Response = "Some hours are still locked. Collect clues, break alibis, and pin board strings first.";
                 return result;
             }
 

@@ -31,6 +31,7 @@ namespace DetectiveFiles.UI
         readonly GameSettings _settings;
         PlayerProgress _progress;
         bool _reducedMotion;
+        bool _confirmReset;
 
         public GameUiController(
             VisualElement root,
@@ -345,6 +346,20 @@ namespace DetectiveFiles.UI
         public bool ShowingDeductionResultsForTest => _deduction != null && _deduction.ShowingResults;
         public int BestScoreForTest => _progress == null ? 0 : _progress.bestScore;
         public bool IsCaseSolvedForTest => _progress != null && _progress.isCaseSolved;
+        public int HintsUsedForTest => _progress == null ? 0 : _progress.hintsUsedCount;
+
+        public bool OpenLeadForTest()
+        {
+            EnsureInvestigation();
+            return _investigation != null && _investigation.OpenLeadForTest();
+        }
+
+        public bool ResetCaseForTest()
+        {
+            RestoreProgressIfNeeded();
+            ConfirmResetCase();
+            return _progress != null && (_progress.collectedEvidenceIds == null || _progress.collectedEvidenceIds.Length == 0);
+        }
 
         bool FindRecordSelected()
         {
@@ -411,12 +426,14 @@ namespace DetectiveFiles.UI
             try
             {
                 RenderScreen();
+                if (_confirmReset)
+                    _root.Add(ResetConfirmPanel());
             }
-            catch (System.Exception exception)
+            catch (System.Exception)
             {
                 _root.Clear();
-                _root.Add(new Label("The investigation desk could not open."));
-                ShowStatus(exception.Message, true);
+                _root.Add(new Label("The investigation desk could not open. Return to the menu and reopen the file."));
+                ShowStatus("The desk hit a snag. Progress is still saved.", true);
                 _root.Add(_status);
             }
         }
@@ -582,6 +599,8 @@ namespace DetectiveFiles.UI
                 if (!string.IsNullOrWhiteSpace(objective))
                     left.Add(Objective(objective));
             }
+            if (HasCaseProgress())
+                left.Add(CompactButton("Replay Case", RequestResetCase));
             var openDesk = CompactButton("Open investigation desk", OpenInvestigationDesk, true);
             openDesk.RegisterCallback<PointerUpEvent>(_ => OpenInvestigationDesk());
             left.Add(openDesk);
@@ -751,7 +770,7 @@ namespace DetectiveFiles.UI
         {
             if (_progress == null) return;
             if (_deduction != null && _deductionProgress == _progress) return;
-            _deduction = new DeductionResultsUi(_library, _progress, message => ShowStatus(message), Render, Persist);
+            _deduction = new DeductionResultsUi(_library, _progress, message => ShowStatus(message), Render, Persist, RequestResetCase);
             _deductionProgress = _progress;
         }
 
@@ -784,9 +803,68 @@ namespace DetectiveFiles.UI
 
             var row = Row();
             row.Add(Button("Save settings", SaveSettings, true));
+            if (HasCaseProgress())
+                row.Add(Button("Reset Case Progress", RequestResetCase));
             row.Add(Button("Back", () => _navigator.Back()));
             _root.Add(row);
             ShowStatus("Preferences stay on this device.");
+        }
+
+        bool HasCaseProgress()
+        {
+            RestoreProgressIfNeeded();
+            return _progress != null && !string.IsNullOrWhiteSpace(_progress.caseId);
+        }
+
+        void RequestResetCase()
+        {
+            _confirmReset = true;
+            Render();
+        }
+
+        VisualElement ResetConfirmPanel()
+        {
+            var panel = new VisualElement { name = "reset-confirm" };
+            panel.AddToClassList("lead-modal");
+            var title = new Label("Replay this file?");
+            title.AddToClassList("crest");
+            panel.Add(title);
+            var copy = new Label("The desk returns to a clean case. Best score is kept if you have already solved it.");
+            copy.AddToClassList("lead-copy");
+            panel.Add(copy);
+            var row = Row();
+            var yes = Button("Confirm Replay", ConfirmResetCase, true);
+            yes.name = "confirm-replay";
+            row.Add(yes);
+            row.Add(Button("Cancel", () =>
+            {
+                _confirmReset = false;
+                Render();
+            }));
+            panel.Add(row);
+            return panel;
+        }
+
+        void ConfirmResetCase()
+        {
+            RestoreProgressIfNeeded();
+            _progress = SaveService.ResetCaseProgress(_progress);
+            _confirmReset = false;
+            _investigation = null;
+            _investigationProgress = null;
+            _interrogation = null;
+            _interrogationProgress = null;
+            _board = null;
+            _boardProgress = null;
+            _timeline = null;
+            _timelineProgress = null;
+            _deduction = null;
+            _deductionProgress = null;
+            if (_library.ActiveCase == null && !string.IsNullOrWhiteSpace(_progress.caseId))
+                _library.Activate(_progress.caseId);
+            _navigator.ResetTo(AppScreen.MainMenu);
+            _navigator.Push(AppScreen.Briefing);
+            Persist();
         }
 
         void ContinueSavedCase()
@@ -801,14 +879,29 @@ namespace DetectiveFiles.UI
             _progress = load.progress;
             _library.Activate(_progress.caseId);
             _settings.difficulty = load.progress.difficulty;
-            var screen = load.progress.screen;
-            if (screen == AppScreen.Title || screen == AppScreen.MainMenu || screen == AppScreen.Settings)
-                screen = AppScreen.Briefing;
-            if (screen == AppScreen.Interrogation && string.IsNullOrWhiteSpace(_progress.currentSuspectId))
-                screen = AppScreen.Suspects;
+            var screen = SafeResumeScreen(load.progress.screen);
             _navigator.ResetTo(AppScreen.MainMenu);
             _navigator.Push(screen);
             Persist();
+        }
+
+        AppScreen SafeResumeScreen(AppScreen screen)
+        {
+            if (screen == AppScreen.Title || screen == AppScreen.MainMenu || screen == AppScreen.Settings)
+                return AppScreen.Briefing;
+            if (screen == AppScreen.Interrogation && string.IsNullOrWhiteSpace(_progress?.currentSuspectId))
+                return AppScreen.Suspects;
+            if ((screen == AppScreen.Inspect || screen == AppScreen.Forensic)
+                && string.IsNullOrWhiteSpace(_progress?.currentHotspotId))
+                return AppScreen.Location;
+            if (screen == AppScreen.Location && string.IsNullOrWhiteSpace(_progress?.currentSceneId))
+            {
+                if (_progress != null) _progress.currentSceneId = "study";
+            }
+
+            if (screen == AppScreen.Device && string.IsNullOrWhiteSpace(_progress?.currentDeviceId) && _progress != null)
+                _progress.currentDeviceId = "phone_marcus";
+            return screen;
         }
 
         void StartCase(string caseId)
@@ -819,12 +912,23 @@ namespace DetectiveFiles.UI
                 return;
             }
 
+            var bestScore = 0;
+            string bestRating = null;
+            var prior = _save.TryLoadProgress();
+            if (prior.found && !prior.corrupt && prior.progress != null && prior.progress.caseId == caseId)
+            {
+                bestScore = prior.progress.bestScore;
+                bestRating = prior.progress.bestRating;
+            }
+
             _progress = new PlayerProgress
             {
                 caseId = caseId,
                 screen = AppScreen.Briefing,
                 difficulty = _settings.difficulty,
-                currentSceneId = "study"
+                currentSceneId = "study",
+                bestScore = bestScore,
+                bestRating = bestRating
             };
             _navigator.Push(AppScreen.Briefing);
             Persist();

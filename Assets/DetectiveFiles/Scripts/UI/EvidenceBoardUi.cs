@@ -153,6 +153,21 @@ namespace DetectiveFiles.UI
                 _lineLayer.MarkDirtyRepaint();
             });
             LayoutCards();
+            var visible = EvidenceBoardService.GetVisibleNodes(_library.ActiveCase, _progress).Count;
+            var total = _library.ActiveCase?.boardNodes?.Length ?? 0;
+            if (visible < total)
+            {
+                var guide = new Label("Some pins stay in the drawer until you collect the matching clue or break the matching claim.");
+                guide.AddToClassList("lead-copy");
+                root.Add(guide);
+            }
+            else if (VerifiedCount == 0)
+            {
+                var guide = new Label("Turn on Connect Mode and pin two cards that belong to the same hour.");
+                guide.AddToClassList("lead-copy");
+                root.Add(guide);
+            }
+
             _status(ProgressText());
         }
 

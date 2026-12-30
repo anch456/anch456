@@ -93,6 +93,12 @@ namespace DetectiveFiles.UI
                 empty.AddToClassList("subtitle");
                 rail.Add(empty);
             }
+            else if (UnlockedCount < TotalCount)
+            {
+                var locked = new Label((TotalCount - UnlockedCount) + " hours are still locked. Break the remaining claims and pin the board strings they need.");
+                locked.AddToClassList("lead-copy");
+                rail.Add(locked);
+            }
 
             root.Add(rail);
 

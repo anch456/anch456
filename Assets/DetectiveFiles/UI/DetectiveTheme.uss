@@ -1252,6 +1252,10 @@
 
 .dialogue-choice-locked {
     opacity: 0.55;
+    flex-direction: column;
+    align-items: stretch;
+    height: auto;
+    min-height: 48px;
 }
 
 .requires-clue {
@@ -1818,4 +1822,55 @@
     margin-top: 12px;
     margin-bottom: 8px;
     white-space: normal;
+}
+
+.desk-header-actions {
+    flex-direction: row;
+    align-items: center;
+}
+
+.desk-lead-pill {
+    min-width: 88px;
+    min-height: 44px;
+    margin-right: 8px;
+    margin-top: 4px;
+}
+
+.desk-final-ready {
+    background-color: #2A2114;
+}
+
+.desk-progress {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+.desk-progress-chip {
+    background-color: rgba(20, 29, 44, 0.86);
+    border-width: 1px;
+    border-color: var(--brass);
+    border-radius: 999px;
+    color: var(--paper);
+    font-size: 12px;
+    padding: 6px 10px;
+    margin-right: 6px;
+    margin-bottom: 6px;
+}
+
+.lead-modal {
+    background-color: rgba(15, 19, 26, 0.96);
+    border-width: 1px;
+    border-color: var(--brass);
+    padding: 16px;
+    margin-top: 12px;
+    margin-bottom: 8px;
+}
+
+.lead-copy {
+    color: var(--paper-dim);
+    font-size: 14px;
+    white-space: normal;
+    margin-top: 6px;
+    margin-bottom: 8px;
 }

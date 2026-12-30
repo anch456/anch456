@@ -263,7 +263,7 @@ namespace DetectiveFiles.UI
             var title = new Label("Locked Vault");
             title.AddToClassList("card-title");
             vault.Add(title);
-            var hint = new Label("Enter the 4-digit PIN found in the case.");
+            var hint = new Label(CaseHintService.PinGuidance(_library.ActiveCase, record));
             hint.AddToClassList("subtitle");
             vault.Add(hint);
             AddPinPad(vault);
@@ -349,7 +349,7 @@ namespace DetectiveFiles.UI
                 }
                 else
                 {
-                    detail.Add(Body("Enter the 4-digit code found in the case to open this file."));
+                    detail.Add(Body(CaseHintService.PinGuidance(_library.ActiveCase, selected)));
                     AddPinPad(detail);
                 }
 

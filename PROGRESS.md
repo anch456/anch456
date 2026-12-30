@@ -1,12 +1,19 @@
 # Progress
 
-Last updated: 29 Dec 2026, 07:50 IST
+Last updated: 29 Dec 2026, 07:30 IST
 
 ## Current status
 
-The Missing Blue Diamond is a complete 15–25 minute offline case. Clues, red herrings, times, and interviews line up on one culprit: Marcus Hale, taking the stone as debt collateral.
+Phase 7 wires the first playable case from Title → Briefing → Desk → rooms, devices, interviews, board, timeline → Final Deduction → Results. Locked screens show in-universe guidance instead of blank or error text. The desk header tracks Clues, Contradictions, Board Links, and Timeline, with a Lead pill and a Final Deduction button (usable early, with a warning). Replay / Reset Case Progress clears the investigation and keeps best score.
 
-The vault PIN 1847 is on the burned note. The encrypted debt letter uses code 7304 from the study blotter. Elena’s earring, Priya’s missing-key story, and Jonah’s camera gap are innocent secrets you can rule out with timestamps.
+The Missing Blue Diamond is a complete 15–25 minute offline case. Marcus Hale remains the culprit (hidden debt). Vault PIN 1847 is on the burned note. Encrypted letter code 7304 is on the study blotter.
+
+## Phase 7
+
+- Soft-lock copy on Locations, Devices, Suspects, Board, Timeline, and Deduction (PIN vault, locked questions, empty evidence picker, locked hours).
+- Offline `CaseHintService` picks the next non-spoiler nudge. Desk Lead pill opens a modal and increments `hintsUsedCount` (defaults to 0 on older saves).
+- Resume keeps clues, vaults, contradictions, board pins/links, and timeline/deduction drafts. Replay on Results, Settings, and Briefing is confirmed.
+- No leftover `"Coming Soon"` / `"TODO"` / `"placeholder"` copy in UI scripts or `blue_diamond/case.json`.
 
 ## Case counts
 
@@ -27,13 +34,14 @@ The vault PIN 1847 is on the burned note. The encrypted debt letter uses code 73
 
 | Check | Result |
 |---|---|
-| catalog.json / case.json | Parse clean. |
-| Edit Mode tests | 62 of 62 passed. |
-| Android APK | Not rebuilt (case data only). |
+| C# compile / Edit Mode | **67 of 67 passed** (includes 5 new Phase 7 tests). Ran 29 Dec 2026, 07:28 IST via `unity test --mode EditMode`. |
+| Play Mode | Not re-run this pass (no APK / scene change). |
+| Save compatibility | Schema still version 1. Missing `hintsUsedCount` loads as 0. Reset keeps `bestScore` / `bestRating`. |
+| Android APK | Not rebuilt (flow and save only). |
 
 ## Test on the phone
 
-1. Open the case file card and confirm Detective · 15–25 min · Offline.
-2. Zoom the study blotter, enter 7304 on the encrypted debt letter, and 1847 on the phone vault.
-3. Show Elena the earring and Priya the glove — they should dismiss them. Front-hall 21:12 and the archive door log clear them.
-4. Accuse Marcus with Hidden Debt after the timeline is in order.
+1. Open the desk and confirm Clues / Contradictions / Board Links / Timeline chips, plus Lead and Final Deduction.
+2. Tap Lead. Follow the note. Close and reopen the app — clues, vault, board pins, and timeline draft should still be there.
+3. Accuse early if you want. The desk should warn, not freeze.
+4. On Results, Settings, or Briefing, Replay Case. Best score stays. The investigation starts clean.
