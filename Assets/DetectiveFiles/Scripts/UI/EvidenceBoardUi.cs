@@ -276,6 +276,10 @@ namespace DetectiveFiles.UI
                 {
                     portrait.style.backgroundImage = new StyleBackground(texture);
                     portrait.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Cover);
+                    portrait.style.unityBackgroundScaleMode = ScaleMode.ScaleAndCrop;
+                    portrait.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Center);
+                    portrait.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Top);
+                    portrait.style.backgroundRepeat = new BackgroundRepeat(Repeat.NoRepeat, Repeat.NoRepeat);
                 }
                 card.Add(portrait);
             }

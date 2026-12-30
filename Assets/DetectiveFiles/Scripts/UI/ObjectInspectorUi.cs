@@ -63,12 +63,31 @@ namespace DetectiveFiles.UI
 
             var stage = new VisualElement { name = "inspector-stage" };
             stage.AddToClassList("inspector-stage");
+            var card = new VisualElement();
+            card.AddToClassList("evidence-inspect-card");
+            var category = new Label(CategoryName(evidence));
+            category.AddToClassList("evidence-inspect-category");
+            var paper = new VisualElement();
+            paper.AddToClassList("evidence-inspect-paper");
+            var grid = new VisualElement();
+            grid.AddToClassList("evidence-inspect-grid");
+            grid.pickingMode = PickingMode.Ignore;
             var item = new Label(InspectFace(evidence, false));
             item.AddToClassList("inspector-object");
             item.name = "inspector-object";
             ApplyItemTransform(item);
             BindInspectDrag(item, detail, evidence);
-            stage.Add(item);
+            var glow = new VisualElement { name = "inspector-glow" };
+            glow.AddToClassList("inspector-glow");
+            if (_toolOn)
+                glow.AddToClassList("inspector-glow-on");
+            glow.pickingMode = PickingMode.Ignore;
+            paper.Add(grid);
+            paper.Add(item);
+            paper.Add(glow);
+            card.Add(category);
+            card.Add(paper);
+            stage.Add(card);
             modal.Add(stage);
 
             var note = new Label { name = "forensic-note" };
@@ -201,6 +220,24 @@ namespace DetectiveFiles.UI
             button.AddToClassList("hud-pill");
             if (active) button.AddToClassList("hud-pill-active");
             return button;
+        }
+
+        static string CategoryName(EvidenceData evidence)
+        {
+            if (evidence == null) return "Physical";
+            switch (evidence.kind)
+            {
+                case EvidenceKind.Digital:
+                    return "Digital";
+                case EvidenceKind.Forensic:
+                    return "Forensic";
+                case EvidenceKind.Document:
+                    return "Document";
+                case EvidenceKind.Testimony:
+                    return "Testimony";
+                default:
+                    return "Physical";
+            }
         }
     }
 }

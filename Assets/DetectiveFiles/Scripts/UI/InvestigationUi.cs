@@ -81,16 +81,7 @@ namespace DetectiveFiles.UI
             nav.AddToClassList("desk-nav");
             nav.Add(DeskTab("Locations", () => OpenFirstLocation(go), true));
             nav.Add(DeskTab("Devices", () => OpenDevice(go, "phone_marcus")));
-            var inventoryGroup = new VisualElement();
-            inventoryGroup.AddToClassList("inventory-tab");
-            var inventory = DeskTab("Inventory", () => go(AppScreen.Inventory));
-            inventory.style.marginRight = 6;
-            inventoryGroup.Add(inventory);
-            var badge = new Label(Count(_progress.collectedEvidenceIds).ToString());
-            badge.AddToClassList("clue-badge");
-            badge.name = "inventory-count";
-            inventoryGroup.Add(badge);
-            nav.Add(inventoryGroup);
+            nav.Add(InventoryTab(() => go(AppScreen.Inventory), Count(_progress.collectedEvidenceIds)));
             nav.Add(DeskTab("Suspects", () => go(AppScreen.Suspects)));
             nav.Add(DeskTab("Board", () => go(AppScreen.Board)));
             nav.Add(DeskTab("Timeline", () => go(AppScreen.Timeline)));
@@ -128,9 +119,13 @@ namespace DetectiveFiles.UI
             var badge = new Label(found + " / " + total + " clues found");
             badge.AddToClassList("clue-badge");
             badge.pickingMode = PickingMode.Ignore;
+            var enter = new Label("Enter Room");
+            enter.AddToClassList("location-enter");
+            enter.pickingMode = PickingMode.Ignore;
             card.Add(title);
             card.Add(copy);
             card.Add(badge);
+            card.Add(enter);
             return card;
         }
 
@@ -157,6 +152,25 @@ namespace DetectiveFiles.UI
         {
             var button = ActionButton(text, action, primary);
             button.AddToClassList("desk-tab");
+            return button;
+        }
+
+        static Button InventoryTab(Action action, int count)
+        {
+            var button = new Button(action) { text = string.Empty };
+            button.AddToClassList("menu-button");
+            button.AddToClassList("desk-tab");
+            var inner = new VisualElement();
+            inner.AddToClassList("desk-tab-inner");
+            inner.pickingMode = PickingMode.Ignore;
+            var label = new Label("Inventory");
+            label.pickingMode = PickingMode.Ignore;
+            var badge = new Label(count.ToString()) { name = "inventory-count" };
+            badge.AddToClassList("inventory-count-pill");
+            badge.pickingMode = PickingMode.Ignore;
+            inner.Add(label);
+            inner.Add(badge);
+            button.Add(inner);
             return button;
         }
 
@@ -355,7 +369,10 @@ namespace DetectiveFiles.UI
         public void BuildInventory(VisualElement root, Action<AppScreen> go)
         {
             root.AddToClassList("investigation-screen");
-            root.Add(Heading("INVENTORY", "Collected evidence"));
+            var hud = ScreenHud();
+            hud.Add(HudPill("Back to Desk", () => go(AppScreen.InvestigationHub)));
+            hud.Add(Heading("INVENTORY", "Collected evidence"));
+            root.Add(hud);
             var scroll = new ScrollView();
             scroll.AddToClassList("inventory-scroll");
             if (_progress.collectedEvidenceIds == null || _progress.collectedEvidenceIds.Length == 0)
@@ -374,6 +391,7 @@ namespace DetectiveFiles.UI
                     title.AddToClassList("card-title");
                     var body = new Label(evidence.description);
                     body.AddToClassList("subtitle");
+                    card.Add(CategoryPill(evidence.kind));
                     card.Add(title);
                     card.Add(body);
                     scroll.Add(card);
@@ -388,7 +406,6 @@ namespace DetectiveFiles.UI
             }
 
             root.Add(scroll);
-            root.Add(ActionButton("Back to desk", () => go(AppScreen.InvestigationHub), true));
             _status("Inventory stays with the saved investigation.");
         }
 
@@ -678,6 +695,37 @@ namespace DetectiveFiles.UI
             var button = new Button(action) { text = text };
             button.AddToClassList("hud-pill");
             return button;
+        }
+
+        static VisualElement ScreenHud()
+        {
+            var hud = new VisualElement();
+            hud.AddToClassList("screen-hud");
+            return hud;
+        }
+
+        static Label CategoryPill(EvidenceKind kind)
+        {
+            var label = new Label(CategoryName(kind));
+            label.AddToClassList("category-pill");
+            return label;
+        }
+
+        static string CategoryName(EvidenceKind kind)
+        {
+            switch (kind)
+            {
+                case EvidenceKind.Digital:
+                    return "Digital";
+                case EvidenceKind.Forensic:
+                    return "Forensic";
+                case EvidenceKind.Document:
+                    return "Document";
+                case EvidenceKind.Testimony:
+                    return "Testimony";
+                default:
+                    return "Physical";
+            }
         }
     }
 }
