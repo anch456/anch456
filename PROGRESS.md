@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: 30 Dec 2026, 05:27 IST
+Last updated: 30 Dec 2026, 21:43 IST
 
 ## Current status
 
@@ -54,11 +54,11 @@ The Missing Blue Diamond is a complete 15–25 minute offline case. Marcus Hale 
 
 | Check | Result |
 |---|---|
-| Edit Mode | **83 of 83 passed** (3 new Phase 8 polish tests: safe-area math, settings clamp/mute persist, resource load). Ran 30 Dec 2026, **05:25 IST** via `unity test --mode EditMode`. |
-| Play Mode | **13 of 13 passed** (new Settings persist + Study/Corridor/Terrace inspector art/UV). Ran 30 Dec 2026, **05:25 IST** via `unity test --mode PlayMode`. |
-| Asset bake | `Detective Files/Bake And Optimize Mobile Assets` regenerated portraits, evidence, audio, then applied Android import rules. |
+| Edit Mode | **83 of 83 passed**. Ran 30 Dec 2026, **21:42 IST** / **16:12 UTC** via `unity test --mode EditMode`. |
+| Play Mode | **13 of 13 passed**. Ran 30 Dec 2026, **21:42 IST** / **16:12 UTC** via `unity test --mode PlayMode`. |
+| Asset bake | `DetectiveFiles.Editor.MobileAssetOptimizer.BakeThenOptimize` regenerated portraits, evidence, audio, then applied Android import rules. |
 | Save compatibility | Case schema still version 1. Settings schema 2. Older `musicVolume` JSON copies into `ambientVolume`. Missing `isMuted` loads false. |
-| Android APK | **35 MB**, version code **8**. Path `Builds/DetectiveFiles-HiddenTruth.apk`. Built 30 Dec 2026, **05:27 IST**. |
+| Android APK | **35 MB** (35,923,553 bytes), version code **9**. Path `Builds/DetectiveFiles-HiddenTruth.apk`. Built 30 Dec 2026, **21:43 IST** / **16:13 UTC**. |
 
 Local commands:
 
