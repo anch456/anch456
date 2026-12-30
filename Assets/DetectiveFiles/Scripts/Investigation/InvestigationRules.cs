@@ -86,6 +86,14 @@ namespace DetectiveFiles.Investigation
                 notes.Add("The 21:31 terrace photo matches the fresh print left in the wet soil.");
             if (Contains(collected, "ev_umbrella") && Contains(collected, "ev_place"))
                 notes.Add("The damp umbrella and the 21:22 location history both place someone outside after the house was closed.");
+            if (Contains(collected, "ev_badge") && Contains(collected, "ev_cctv"))
+                notes.Add("Priya Shah's badge stayed in the archive from 20:41 to 22:05, covering the east-camera gap.");
+            if (Contains(collected, "ev_front_hall") && Contains(collected, "ev_msg_elena"))
+                notes.Add("Elena locked the study at 21:10 and left through the front hall at 21:12.");
+            if (Contains(collected, "ev_earring") && Contains(collected, "ev_front_hall"))
+                notes.Add("Elena's earring fell at dinner. The front-hall camera has her leaving at 21:12, too early for the theft.");
+            if (Contains(collected, "ev_blotter") && Contains(collected, "ev_pay"))
+                notes.Add("The blotter code 7304 opens the sealed debt letter that names the Blue Diamond as security.");
             return notes.ToArray();
         }
 
